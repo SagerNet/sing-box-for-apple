@@ -9,6 +9,9 @@ public struct RemoteDashboardView: View {
     private let commandClient: CommandClient
     @ObservedObject private var cardConfiguration: DashboardCardConfiguration
     @State private var isConnected = false
+    #if os(iOS)
+        @Environment(\.tabBottomInset) private var bottomInset
+    #endif
 
     #if os(tvOS)
         @State private var showCardManagement = false
@@ -26,11 +29,32 @@ public struct RemoteDashboardView: View {
     public var body: some View {
         Group {
             if isConnected {
-                ScrollView {
-                    cardGrid
-                        .padding()
-                        .environmentObject(commandClient)
-                }
+                #if os(iOS)
+                    if #available(iOS 17.0, *) {
+                        ScrollView {
+                            cardGrid
+                                .padding()
+                                .environment(\.tabBottomInset, 0)
+                                .environmentObject(commandClient)
+                        }
+                        .contentMargins(.bottom, bottomInset > 0 ? bottomInset : nil, for: .scrollContent)
+                        .contentMargins(.bottom, bottomInset > 0 ? bottomInset : nil, for: .scrollIndicators)
+                    } else {
+                        ScrollView {
+                            cardGrid
+                                .padding()
+                                .padding(.bottom, bottomInset)
+                                .environment(\.tabBottomInset, 0)
+                                .environmentObject(commandClient)
+                        }
+                    }
+                #else
+                    ScrollView {
+                        cardGrid
+                            .padding()
+                            .environmentObject(commandClient)
+                    }
+                #endif
             } else {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

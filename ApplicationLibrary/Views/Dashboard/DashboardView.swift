@@ -67,7 +67,12 @@ public struct DashboardView: View {
         }
         #else
         .sheet(item: $environments.pendingImportRemoteProfile) { request in
-            importRemoteProfileSheet(for: request)
+            #if os(iOS)
+                importRemoteProfileSheet(for: request)
+                    .environment(\.tabBottomInset, 0)
+            #else
+                importRemoteProfileSheet(for: request)
+            #endif
         }
         #endif
         #if os(macOS)

@@ -15,7 +15,7 @@ struct LogTextView: View {
     let searchText: String
 
     #if os(iOS)
-        @Environment(\.logBottomInset) private var bottomInset
+        @Environment(\.tabBottomInset) private var bottomInset
     #endif
 
     var body: some View {

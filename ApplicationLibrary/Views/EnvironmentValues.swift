@@ -82,16 +82,16 @@ public extension EnvironmentValues {
         }
     }
 
-    private struct logBottomInsetKey: EnvironmentKey {
+    private struct tabBottomInsetKey: EnvironmentKey {
         static var defaultValue: CGFloat = 0
     }
 
-    var logBottomInset: CGFloat {
+    var tabBottomInset: CGFloat {
         get {
-            self[logBottomInsetKey.self]
+            self[tabBottomInsetKey.self]
         }
         set {
-            self[logBottomInsetKey.self] = newValue
+            self[tabBottomInsetKey.self] = newValue
         }
     }
 

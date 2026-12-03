@@ -27,7 +27,6 @@ struct MainView: View {
     @State private var showConnections = false
     @State private var buttonState = ButtonVisibilityState()
     @State private var initializedTabs: Set<NavigationPage> = []
-    @State private var logsAccessoryHeight: CGFloat = 0
     @State private var remoteServers: [RemoteServer] = []
 
     private let profileEditor: (Binding<String>, Bool) -> AnyView = { text, isEditable in
@@ -197,8 +196,26 @@ struct MainView: View {
                 }
             }
         if page == .logs {
+            TabAccessoryContainer(
+                content: content.navigationBarTitleDisplayMode(.inline),
+                accessory: accessory
+            )
+        } else {
+            TabAccessoryContainer(
+                content: content,
+                accessory: accessory
+            )
+        }
+    }
+
+    private struct TabAccessoryContainer<Content: View, Accessory: View>: View {
+        @State private var accessoryHeight: CGFloat = 0
+        let content: Content
+        let accessory: Accessory
+
+        var body: some View {
             content
-                .navigationBarTitleDisplayMode(.inline)
+                .environment(\.tabBottomInset, accessoryHeight)
                 .overlay(alignment: .bottom) {
                     accessory.background(
                         GeometryReader { proxy in
@@ -207,13 +224,8 @@ struct MainView: View {
                     )
                 }
                 .onPreferenceChange(AccessoryHeightKey.self) { newValue in
-                    logsAccessoryHeight = newValue
+                    accessoryHeight = newValue
                 }
-                .environment(\.logBottomInset, logsAccessoryHeight)
-        } else {
-            content.safeAreaInset(edge: .bottom, spacing: 0) {
-                accessory
-            }
         }
     }
 

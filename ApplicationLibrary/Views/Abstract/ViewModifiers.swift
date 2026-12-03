@@ -45,6 +45,7 @@ private struct PlatformSheetModifier<SheetContent: View>: ViewModifier {
                 NavigationStackCompat {
                     self.content()
                 }
+                .environment(\.tabBottomInset, 0)
             }
         #elseif os(macOS)
             content.sheet(isPresented: $isPresented, onDismiss: onDismiss) {
@@ -75,6 +76,7 @@ private struct PlatformSheetItemModifier<Item: Identifiable, SheetContent: View>
                 NavigationStackCompat {
                     self.content(item)
                 }
+                .environment(\.tabBottomInset, 0)
             }
         #elseif os(macOS)
             content.sheet(item: $item, onDismiss: onDismiss) { item in

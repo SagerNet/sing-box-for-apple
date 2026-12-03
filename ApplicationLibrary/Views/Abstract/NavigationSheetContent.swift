@@ -18,6 +18,7 @@ public struct SheetContent<Content: View>: View {
                     .navigationTitle(title)
                 #if os(iOS)
                     .navigationBarTitleDisplayMode(.inline)
+                    .environment(\.tabBottomInset, 0)
                 #endif
             }
             .presentationDetentsIfAvailable()

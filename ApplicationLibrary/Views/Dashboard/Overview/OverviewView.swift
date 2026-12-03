@@ -9,6 +9,9 @@ public struct OverviewView: View {
     @EnvironmentObject private var profile: ExtensionProfile
     @StateObject private var coordinator = OverviewViewModel()
     @ObservedObject private var configuration: DashboardCardConfiguration
+    #if os(iOS)
+        @Environment(\.tabBottomInset) private var bottomInset
+    #endif
 
     @Binding private var profileList: [ProfilePreview]
     @Binding private var selectedProfileID: Int64
@@ -34,10 +37,29 @@ public struct OverviewView: View {
             if configuration.isLoading {
                 ProgressView()
             } else {
-                ScrollView {
-                    cardGrid
-                        .padding()
-                }
+                #if os(iOS)
+                    if #available(iOS 17.0, *) {
+                        ScrollView {
+                            cardGrid
+                                .padding()
+                                .environment(\.tabBottomInset, 0)
+                        }
+                        .contentMargins(.bottom, bottomInset > 0 ? bottomInset : nil, for: .scrollContent)
+                        .contentMargins(.bottom, bottomInset > 0 ? bottomInset : nil, for: .scrollIndicators)
+                    } else {
+                        ScrollView {
+                            cardGrid
+                                .padding()
+                                .padding(.bottom, bottomInset)
+                                .environment(\.tabBottomInset, 0)
+                        }
+                    }
+                #else
+                    ScrollView {
+                        cardGrid
+                            .padding()
+                    }
+                #endif
             }
         }
         .alert($coordinator.alert)
