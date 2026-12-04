@@ -2,7 +2,7 @@ import SwiftUI
 
 func NavigationDestinationCompat(isPresented: Binding<Bool>, @ViewBuilder destination: () -> some View) -> some View {
     NavigationLink(
-        destination: {
+        destination: Group {
             #if os(iOS)
                 destination()
                     .environment(\.tabBottomInset, 0)
