@@ -68,7 +68,7 @@ public struct MainView: View {
             }
             .environment(\.cardConfigurationVersion, cardConfigurationVersion)
             .environment(\.settingsNavigationPath, $settingsNavigationPath)
-            .navigationSplitViewColumnWidth(650)
+            .navigationSplitViewColumnWidth(min: 650, ideal: 650)
         }
         .frame(minHeight: Variant.screenshotMode ? 0 : 500)
         .background(WindowAccessor { window in

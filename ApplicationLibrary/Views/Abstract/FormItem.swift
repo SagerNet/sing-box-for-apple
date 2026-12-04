@@ -36,6 +36,7 @@ public struct FormView<Content: View>: View {
                 content
             }
             .formStyle(.grouped)
+            .unboundedFormWidth()
         #else
             Form {
                 content
@@ -206,9 +207,9 @@ public func FormLink(destination: URL, @ViewBuilder label: () -> some View) -> s
 
 public func FormNavigationLink(@ViewBuilder destination: () -> some View, @ViewBuilder label: () -> some View) -> some View {
     #if !os(tvOS)
-        return NavigationLink(destination: destination, label: label)
+        NavigationLink(destination: destination, label: label)
     #else
-        return NavigationLink(destination: {
+        NavigationLink(destination: {
             destination()
                 .toolbar {
                     ToolbarItemGroup(placement: .topBarLeading) {
