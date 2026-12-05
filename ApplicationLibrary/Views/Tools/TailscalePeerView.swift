@@ -17,6 +17,7 @@ public struct TailscalePeerView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var copiedAddress: String?
+    @State private var alert: AlertState?
     @StateModel private var pingViewModel = TailscalePingViewModel()
     #if !os(tvOS)
         @State private var sshPromptPresented = false
@@ -56,6 +57,18 @@ public struct TailscalePeerView: View {
                                 addressRow(endpoint.networkName, label: "Network")
                             }
                             if !endpoint.keyAuth {
+                                FormButton {
+                                    Task {
+                                        do {
+                                            try await viewModel.reauthenticate(endpointTag: endpointTag)
+                                            dismiss()
+                                        } catch {
+                                            alert = AlertState(action: "reauthenticate", error: error)
+                                        }
+                                    }
+                                } label: {
+                                    Label("Reauthenticate", systemImage: "key")
+                                }
                                 FormButton(role: .destructive) {
                                     Task {
                                         await viewModel.logout(endpointTag: endpointTag)
@@ -207,6 +220,7 @@ public struct TailscalePeerView: View {
                 }
             }
             .navigationTitle(peer?.displayName ?? "")
+            .alert($alert)
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #elseif os(macOS)
