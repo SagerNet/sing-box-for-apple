@@ -2,16 +2,18 @@ import ApplicationLibrary
 import Libbox
 import Library
 import NetworkExtension
+import Perception
 import SwiftUI
 
 @MainActor
-public final class MacApplicationState: ObservableObject {
-    @Published fileprivate var showMenuBarExtra = false
-    @Published fileprivate var menuBarExtraSpeedMode = MenuBarExtraSpeedMode.enabled.rawValue
+@Perceptible
+public final class MacApplicationState {
+    fileprivate var showMenuBarExtra = false
+    fileprivate var menuBarExtraSpeedMode = MenuBarExtraSpeedMode.enabled.rawValue
     fileprivate let environments = ExtensionEnvironments()
-    fileprivate var statusBarController: StatusBarController?
+    @PerceptionIgnored fileprivate var statusBarController: StatusBarController?
 
-    private var isInitialized = false
+    @PerceptionIgnored private var isInitialized = false
 
     func initialize() async {
         guard !isInitialized else { return }
@@ -26,12 +28,12 @@ public final class MacApplicationState: ObservableObject {
 
 public struct MacApplication: Scene {
     @State private var isInitialized = false
-    @ObservedObject private var applicationState: MacApplicationState
-    @StateObject private var peerStore = TailscaleSSHPeerStore()
-    @StateObject private var tailscaleViewModel = TailscaleStatusViewModel()
-    @StateObject private var taildropSendManager = TaildropSendManager()
-    @StateObject private var taildropInbox = TaildropInboxViewModel()
-    @StateObject private var updateManager = UpdateManager()
+    @Perception.Bindable private var applicationState: MacApplicationState
+    @State private var peerStore = TailscaleSSHPeerStore()
+    @State private var tailscaleViewModel = TailscaleStatusViewModel()
+    @State private var taildropSendManager = TaildropSendManager()
+    @State private var taildropInbox = TaildropInboxViewModel()
+    @State private var updateManager = UpdateManager()
     @State private var showUpdateCheckPrompt = false
 
     private let profileEditor: (Binding<String>, Bool) -> AnyView = { text, isEditable in
@@ -43,99 +45,102 @@ public struct MacApplication: Scene {
     }
 
     public var body: some Scene {
-        Window("sing-box", id: "main", content: {
-            MainView()
-                .onAppear {
-                    Task {
-                        await initialize()
-                    }
-                }
-                .environment(\.showMenuBarExtra, $applicationState.showMenuBarExtra)
-                .environment(\.menuBarExtraSpeedMode, $applicationState.menuBarExtraSpeedMode)
-                .tailscaleStatusSubscription(tailscaleViewModel, environments: applicationState.environments, peerStore: peerStore)
-                .environmentObject(applicationState.environments)
-                .environmentObject(peerStore)
-                .environmentObject(tailscaleViewModel)
-                .environmentObject(taildropSendManager)
-                .environmentObject(taildropInbox)
-                .environmentObject(updateManager)
-                .alert(
-                    "Check Update",
-                    isPresented: $showUpdateCheckPrompt
-                ) {
-                    Button("Ok") {
+        WithPerceptionTracking {
+            @Perception.Bindable var updateManager = updateManager
+            Window("sing-box", id: "main", content: {
+                MainView()
+                    .onAppear {
                         Task {
-                            await SharedPreferences.updateCheckPrompted.set(true)
-                            await SharedPreferences.checkUpdateEnabled.set(true)
-                            await runAutomaticUpdateCheck()
+                            await initialize()
                         }
                     }
-                    Button("No, thanks", role: .cancel) {
+                    .environment(\.showMenuBarExtra, $applicationState.showMenuBarExtra)
+                    .environment(\.menuBarExtraSpeedMode, $applicationState.menuBarExtraSpeedMode)
+                    .tailscaleStatusSubscription(tailscaleViewModel, environments: applicationState.environments, peerStore: peerStore)
+                    .environmentModel(applicationState.environments)
+                    .environmentModel(peerStore)
+                    .environmentModel(tailscaleViewModel)
+                    .environmentModel(taildropSendManager)
+                    .environmentModel(taildropInbox)
+                    .environmentModel(updateManager)
+                    .alert(
+                        "Check Update",
+                        isPresented: $showUpdateCheckPrompt
+                    ) {
+                        Button("Ok") {
+                            Task {
+                                await SharedPreferences.updateCheckPrompted.set(true)
+                                await SharedPreferences.checkUpdateEnabled.set(true)
+                                await runAutomaticUpdateCheck()
+                            }
+                        }
+                        Button("No, thanks", role: .cancel) {
+                            Task {
+                                await SharedPreferences.updateCheckPrompted.set(true)
+                            }
+                        }
+                    } message: {
+                        Text("Would you like to enable automatic update checking from **GitHub**?")
+                    }
+                    .sheet(isPresented: $updateManager.isUpdateSheetPresented, onDismiss: {
+                        updateManager.dismissUpdateSheet()
+                    }) {
+                        UpdateSheet(updateManager: updateManager)
+                            .environmentModel(applicationState.environments)
+                    }
+                    .onChangeCompat(of: applicationState.showMenuBarExtra) { newValue in
+                        applicationState.statusBarController?.updateVisibility(newValue)
                         Task {
-                            await SharedPreferences.updateCheckPrompted.set(true)
+                            await SharedPreferences.showMenuBarExtra.set(newValue)
                         }
                     }
-                } message: {
-                    Text("Would you like to enable automatic update checking from **GitHub**?")
-                }
-                .sheet(isPresented: $updateManager.isUpdateSheetPresented, onDismiss: {
-                    updateManager.dismissUpdateSheet()
-                }) {
-                    UpdateSheet(updateManager: updateManager)
-                        .environmentObject(applicationState.environments)
-                }
-                .onChangeCompat(of: applicationState.showMenuBarExtra) { newValue in
-                    applicationState.statusBarController?.updateVisibility(newValue)
-                    Task {
-                        await SharedPreferences.showMenuBarExtra.set(newValue)
+                    .onChangeCompat(of: applicationState.menuBarExtraSpeedMode) { newValue in
+                        applicationState.statusBarController?.updateSpeedMode(newValue)
+                        Task {
+                            await SharedPreferences.menuBarExtraSpeedMode.set(newValue)
+                        }
+                    }
+            })
+            .windowResizability(.contentSize)
+            .commands {
+                if applicationState.showMenuBarExtra {
+                    CommandGroup(replacing: .appTermination) {
+                        Button("Quit sing-box") {
+                            hide(closeApp: true)
+                        }
+                        .keyboardShortcut("q", modifiers: [.command])
+                    }
+                    CommandGroup(replacing: .saveItem) {
+                        Button("Close") {
+                            hide(closeApp: false)
+                        }
+                        .keyboardShortcut("w", modifiers: [.command])
                     }
                 }
-                .onChangeCompat(of: applicationState.menuBarExtraSpeedMode) { newValue in
-                    applicationState.statusBarController?.updateSpeedMode(newValue)
-                    Task {
-                        await SharedPreferences.menuBarExtraSpeedMode.set(newValue)
+                SidebarCommands()
+                CommandGroup(replacing: .appSettings) {
+                    Button("Settings") {
+                        applicationState.environments.openSettings.send()
                     }
-                }
-        })
-        .windowResizability(.contentSize)
-        .commands {
-            if applicationState.showMenuBarExtra {
-                CommandGroup(replacing: .appTermination) {
-                    Button("Quit sing-box") {
-                        hide(closeApp: true)
-                    }
-                    .keyboardShortcut("q", modifiers: [.command])
-                }
-                CommandGroup(replacing: .saveItem) {
-                    Button("Close") {
-                        hide(closeApp: false)
-                    }
-                    .keyboardShortcut("w", modifiers: [.command])
+                    .keyboardShortcut(",", modifiers: [.command])
                 }
             }
-            SidebarCommands()
-            CommandGroup(replacing: .appSettings) {
-                Button("Settings") {
-                    applicationState.environments.openSettings.send()
-                }
-                .keyboardShortcut(",", modifiers: [.command])
+
+            WindowGroup(for: EditProfileContentView.Context.self) { $context in
+                EditProfileContentWindow(context: context)
+                    .environment(\.profileEditor, profileEditor)
             }
-        }
+            .windowResizability(.contentMinSize)
+            .defaultSize(width: 700, height: 500)
 
-        WindowGroup(for: EditProfileContentView.Context.self) { $context in
-            EditProfileContentWindow(context: context)
-                .environment(\.profileEditor, profileEditor)
-        }
-        .windowResizability(.contentMinSize)
-        .defaultSize(width: 700, height: 500)
-
-        WindowGroup(for: TailscaleSSHPresentedSession.self) { $session in
-            TailscaleSSHTerminalWindow(session: session)
-                .environmentObject(peerStore)
-        }
-        .defaultSize(width: 880, height: 560)
-        .commands {
-            TerminalCommands()
+            WindowGroup(for: TailscaleSSHPresentedSession.self) { $session in
+                TailscaleSSHTerminalWindow(session: session)
+                    .environmentModel(peerStore)
+            }
+            .defaultSize(width: 880, height: 560)
+            .commands {
+                TerminalCommands()
+            }
         }
     }
 

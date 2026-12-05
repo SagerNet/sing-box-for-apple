@@ -1,5 +1,6 @@
 import Foundation
 import Library
+import Perception
 import SwiftUI
 #if canImport(UIKit)
     import UIKit
@@ -20,17 +21,19 @@ public struct ProfileShareButton<Label: View>: View {
     }
 
     public var body: some View {
-        #if os(iOS)
-            if #available(iOS 17.4, *) {
+        WithPerceptionTracking {
+            #if os(iOS)
+                if #available(iOS 17.4, *) {
+                    bodyCompat
+                } else if #available(iOS 16.0, *) {
+                    ShareLink(item: profile, subject: Text(profile.name), preview: SharePreview("Share profile"), label: label)
+                } else if UIDevice.current.userInterfaceIdiom != .pad {
+                    bodyCompat
+                }
+            #else
                 bodyCompat
-            } else if #available(iOS 16.0, *) {
-                ShareLink(item: profile, subject: Text(profile.name), preview: SharePreview("Share profile"), label: label)
-            } else if UIDevice.current.userInterfaceIdiom != .pad {
-                bodyCompat
-            }
-        #else
-            bodyCompat
-        #endif
+            #endif
+        }
     }
 
     private var bodyCompat: some View {

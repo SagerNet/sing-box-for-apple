@@ -1,4 +1,5 @@
 import Library
+import Perception
 import SwiftUI
 
 public extension View {
@@ -12,21 +13,23 @@ public extension View {
 }
 
 private struct TailscaleStatusSubscriptionModifier: ViewModifier {
-    @ObservedObject var environments: ExtensionEnvironments
+    let environments: ExtensionEnvironments
     let peerStore: TailscaleSSHPeerStore
     let viewModel: TailscaleStatusViewModel
 
     func body(content: Content) -> some View {
-        content
-            .onAppear {
-                viewModel.peerStore = peerStore
-                viewModel.environments = environments
-            }
-            .modifier(ConnectionLifecycleObserver(
-                profile: environments.extensionProfile,
-                remoteServerID: environments.remoteServer?.id,
-                onActive: { viewModel.subscribe() },
-                onInactive: { viewModel.cancel() }
-            ))
+        WithPerceptionTracking {
+            content
+                .onAppear {
+                    viewModel.peerStore = peerStore
+                    viewModel.environments = environments
+                }
+                .modifier(ConnectionLifecycleObserver(
+                    profile: environments.extensionProfile,
+                    remoteServerID: environments.remoteServer?.id,
+                    onActive: { viewModel.subscribe() },
+                    onInactive: { viewModel.cancel() }
+                ))
+        }
     }
 }

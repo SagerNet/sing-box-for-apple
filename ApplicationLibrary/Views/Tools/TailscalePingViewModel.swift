@@ -1,22 +1,24 @@
 import Foundation
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
+@Perceptible
 public final class TailscalePingViewModel: BaseViewModel {
-    @Published public var isRunning = false
-    @Published public var latencyMs: Double = 0
-    @Published public var isDirect: Bool = false
-    @Published public var derpRegionCode: String = ""
-    @Published public var endpoint: String = ""
-    @Published public var peerRelay: String = ""
-    @Published public var hasResult = false
-    @Published public var pingError: String = ""
-    @Published public var latencyHistory: [CGFloat] = []
+    public var isRunning = false
+    public var latencyMs: Double = 0
+    public var isDirect: Bool = false
+    public var derpRegionCode: String = ""
+    public var endpoint: String = ""
+    public var peerRelay: String = ""
+    public var hasResult = false
+    public var pingError: String = ""
+    public var latencyHistory: [CGFloat] = []
 
     private let maxHistorySize = 30
-    private var pingSession: LibboxTailscalePingSession?
+    @PerceptionIgnored private var pingSession: LibboxTailscalePingSession?
 
     public func start(endpointTag: String, peerIP: String) {
         latencyHistory = []

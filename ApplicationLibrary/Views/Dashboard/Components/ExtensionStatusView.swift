@@ -1,12 +1,13 @@
 import Libbox
 import Library
+import Perception
 import SwiftUI
 #if canImport(UIKit)
     import UIKit
 #endif
 
 public struct ExtensionStatusView: View {
-    @EnvironmentObject private var commandClient: CommandClient
+    @EnvironmentModel private var commandClient: CommandClient
 
     @State private var columnCount: Int = 4
     @State private var alert: AlertState?
@@ -15,12 +16,14 @@ public struct ExtensionStatusView: View {
 
     public init() {}
     public var body: some View {
-        if columnCount == 1 {
-            ScrollView {
+        WithPerceptionTracking {
+            if columnCount == 1 {
+                ScrollView {
+                    body0
+                }
+            } else {
                 body0
             }
-        } else {
-            body0
         }
     }
 

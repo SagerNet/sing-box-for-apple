@@ -1,5 +1,6 @@
 import Foundation
 import Library
+import Perception
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -10,7 +11,8 @@ import UniformTypeIdentifiers
 #if !os(tvOS)
 
     @MainActor
-    public final class TaildropSendManager: ObservableObject {
+    @Perceptible
+    public final class TaildropSendManager {
         public struct SendingSession: Identifiable {
             public let id: UUID
             public let endpointTag: String
@@ -20,9 +22,9 @@ import UniformTypeIdentifiers
             public var errorMessage: String?
         }
 
-        @Published public private(set) var sendingSessions: [SendingSession] = []
+        public private(set) var sendingSessions: [SendingSession] = []
 
-        private var activeSessions: [UUID: TaildropSendSession] = [:]
+        @PerceptionIgnored private var activeSessions: [UUID: TaildropSendSession] = [:]
 
         public init() {}
 
@@ -144,7 +146,7 @@ import UniformTypeIdentifiers
         private let peerStableID: String
         private let peerName: String
 
-        @EnvironmentObject private var sendManager: TaildropSendManager
+        @EnvironmentModel private var sendManager: TaildropSendManager
         @State private var importerPresented = false
         @State private var dropTargeted = false
         @State private var navigationTag: String?

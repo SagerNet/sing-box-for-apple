@@ -2,6 +2,7 @@ import Foundation
 import Libbox
 import Library
 import Network
+import Perception
 import SwiftUI
 
 public enum MaxRuntimeOption: Int, CaseIterable, Identifiable {
@@ -18,21 +19,22 @@ public enum MaxRuntimeOption: Int, CaseIterable, Identifiable {
 }
 
 @MainActor
+@Perceptible
 public final class NetworkQualityViewModel: BaseViewModel, OutboundSelectable {
-    @Published public var phase: Int32 = -1
-    @Published public var idleLatencyMs: Int32 = 0
-    @Published public var downloadCapacity: Int64 = 0
-    @Published public var uploadCapacity: Int64 = 0
-    @Published public var downloadRPM: Int32 = 0
-    @Published public var uploadRPM: Int32 = 0
-    @Published public var downloadCapacityAccuracy: Int32 = 0
-    @Published public var uploadCapacityAccuracy: Int32 = 0
-    @Published public var downloadRPMAccuracy: Int32 = 0
-    @Published public var uploadRPMAccuracy: Int32 = 0
-    @Published public var isRunning = false
-    @Published public var selectedOutbound: String = ""
+    public var phase: Int32 = -1
+    public var idleLatencyMs: Int32 = 0
+    public var downloadCapacity: Int64 = 0
+    public var uploadCapacity: Int64 = 0
+    public var downloadRPM: Int32 = 0
+    public var uploadRPM: Int32 = 0
+    public var downloadCapacityAccuracy: Int32 = 0
+    public var uploadCapacityAccuracy: Int32 = 0
+    public var downloadRPMAccuracy: Int32 = 0
+    public var uploadRPMAccuracy: Int32 = 0
+    public var isRunning = false
+    public var selectedOutbound: String = ""
 
-    @Published public var configURL: String = LibboxNetworkQualityDefaultConfigURL {
+    public var configURL: String = LibboxNetworkQualityDefaultConfigURL {
         didSet {
             guard !isLoadingPreferences else { return }
             saveConfigURLTask?.cancel()
@@ -44,7 +46,7 @@ public final class NetworkQualityViewModel: BaseViewModel, OutboundSelectable {
         }
     }
 
-    @Published public var serial: Bool = false {
+    public var serial: Bool = false {
         didSet {
             guard !isLoadingPreferences else { return }
             Task {
@@ -53,7 +55,7 @@ public final class NetworkQualityViewModel: BaseViewModel, OutboundSelectable {
         }
     }
 
-    @Published public var http3: Bool = false {
+    public var http3: Bool = false {
         didSet {
             guard !isLoadingPreferences else { return }
             Task {
@@ -62,7 +64,7 @@ public final class NetworkQualityViewModel: BaseViewModel, OutboundSelectable {
         }
     }
 
-    @Published public var maxRuntime: MaxRuntimeOption = .thirty {
+    public var maxRuntime: MaxRuntimeOption = .thirty {
         didSet {
             guard !isLoadingPreferences else { return }
             Task {
@@ -71,11 +73,11 @@ public final class NetworkQualityViewModel: BaseViewModel, OutboundSelectable {
         }
     }
 
-    private var isLoadingPreferences = false
-    private var saveConfigURLTask: Task<Void, Never>?
-    private var standaloneTest: LibboxNetworkQualityTest?
-    private var nqSession: LibboxNetworkQualityTestSession?
-    private var runningTask: Task<Void, Never>?
+    @PerceptionIgnored private var isLoadingPreferences = false
+    @PerceptionIgnored private var saveConfigURLTask: Task<Void, Never>?
+    @PerceptionIgnored private var standaloneTest: LibboxNetworkQualityTest?
+    @PerceptionIgnored private var nqSession: LibboxNetworkQualityTestSession?
+    @PerceptionIgnored private var runningTask: Task<Void, Never>?
     public func loadPreferences() async {
         isLoadingPreferences = true
         let savedURL = await SharedPreferences.nqConfigURL.get()

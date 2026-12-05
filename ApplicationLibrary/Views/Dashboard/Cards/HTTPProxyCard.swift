@@ -2,7 +2,6 @@ import Library
 import SwiftUI
 
 public struct HTTPProxyCard: View {
-    @EnvironmentObject private var profile: ExtensionProfile
     @Binding private var systemProxyAvailable: Bool
     @Binding private var systemProxyEnabled: Bool
     private let onToggle: (Bool) async -> Void

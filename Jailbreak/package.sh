@@ -20,9 +20,9 @@ STAGE="$REPO_ROOT/build/jailbreak/stage"
 ENT="$REPO_ROOT/Jailbreak"
 DAEMON_BIN="$DERIVED_DATA/Build/Products/Release-iphoneos/sfajb-roothelper"
 HELPER_PLIST="io.nekohasekai.sfajb.helper.plist"
-XCODEBUILD_FLAGS=()
+XCODEBUILD_FLAGS=(-skipMacroValidation)
 if [[ -n "${XCODEBUILD_CLONED_SOURCE_PACKAGES_DIR_PATH:-}" ]]; then
-	XCODEBUILD_FLAGS=(-clonedSourcePackagesDirPath "$XCODEBUILD_CLONED_SOURCE_PACKAGES_DIR_PATH")
+	XCODEBUILD_FLAGS+=(-clonedSourcePackagesDirPath "$XCODEBUILD_CLONED_SOURCE_PACKAGES_DIR_PATH")
 fi
 
 echo "Building $PRODUCT_NAME (JAILBREAK, $BASE_PACKAGE_IDENTIFIER)"

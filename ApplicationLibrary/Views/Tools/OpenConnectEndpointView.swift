@@ -1,4 +1,5 @@
 import Library
+import Perception
 import SwiftUI
 
 private struct OpenConnectBrowserSession: Identifiable {
@@ -12,7 +13,7 @@ private struct OpenConnectBrowserSession: Identifiable {
 
 @MainActor
 public struct OpenConnectEndpointView: View {
-    @ObservedObject var viewModel: OpenConnectStatusViewModel
+    @Bindable var viewModel: OpenConnectStatusViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var browserSession: OpenConnectBrowserSession?
     let endpointTag: String
@@ -38,136 +39,138 @@ public struct OpenConnectEndpointView: View {
     }
 
     public var body: some View {
-        FormView {
-            if let endpoint {
-                Section("Status") {
-                    EndpointStateRow(state: endpoint.state, stateText: endpoint.stateText)
-                    if endpoint.state == "connected", let tunnelInfo = endpoint.tunnelInfo {
-                        if !tunnelInfo.server.isEmpty {
-                            FormTextItem("Server", tunnelInfo.server)
-                        }
-                        if !tunnelInfo.flavor.isEmpty {
-                            FormTextItem("Flavor", tunnelInfo.flavor)
-                        }
-                        if !tunnelInfo.transport.isEmpty {
-                            FormTextItem("Transport", tunnelInfo.transport)
-                        }
-                        if !tunnelInfo.ipv4.isEmpty {
-                            FormTextItem("IPv4", tunnelInfo.ipv4.joined(separator: ", "))
-                        }
-                        if !tunnelInfo.ipv6.isEmpty {
-                            FormTextItem("IPv6", tunnelInfo.ipv6.joined(separator: ", "))
-                        }
-                        if !tunnelInfo.dns.isEmpty {
-                            FormTextItem("DNS", tunnelInfo.dns.joined(separator: ", "))
-                        }
-                        if tunnelInfo.mtu > 0 {
-                            FormTextItem("MTU", String(tunnelInfo.mtu))
-                        }
-                        if tunnelInfo.connectedSince > 0 {
-                            FormTextItem("Connected", relativeTime(tunnelInfo.connectedSince))
+        WithPerceptionTracking {
+            FormView {
+                if let endpoint {
+                    Section("Status") {
+                        EndpointStateRow(state: endpoint.state, stateText: endpoint.stateText)
+                        if endpoint.state == "connected", let tunnelInfo = endpoint.tunnelInfo {
+                            if !tunnelInfo.server.isEmpty {
+                                FormTextItem("Server", tunnelInfo.server)
+                            }
+                            if !tunnelInfo.flavor.isEmpty {
+                                FormTextItem("Flavor", tunnelInfo.flavor)
+                            }
+                            if !tunnelInfo.transport.isEmpty {
+                                FormTextItem("Transport", tunnelInfo.transport)
+                            }
+                            if !tunnelInfo.ipv4.isEmpty {
+                                FormTextItem("IPv4", tunnelInfo.ipv4.joined(separator: ", "))
+                            }
+                            if !tunnelInfo.ipv6.isEmpty {
+                                FormTextItem("IPv6", tunnelInfo.ipv6.joined(separator: ", "))
+                            }
+                            if !tunnelInfo.dns.isEmpty {
+                                FormTextItem("DNS", tunnelInfo.dns.joined(separator: ", "))
+                            }
+                            if tunnelInfo.mtu > 0 {
+                                FormTextItem("MTU", String(tunnelInfo.mtu))
+                            }
+                            if tunnelInfo.connectedSince > 0 {
+                                FormTextItem("Connected", relativeTime(tunnelInfo.connectedSince))
+                            }
                         }
                     }
-                }
-                if let authChallenge {
-                    Section("Authentication") {
-                        if !authChallenge.banner.isEmpty {
-                            Text(authChallenge.banner)
-                                .foregroundStyle(.secondary)
-                        }
-                        if !authChallenge.message.isEmpty {
-                            Text(authChallenge.message)
-                        }
-                        if authChallenge.browser != nil {
-                            #if !os(tvOS)
-                                FormButton("Continue") {
-                                    if let browser = authChallenge.browser {
-                                        browserSession = OpenConnectBrowserSession(
-                                            challengeID: authChallenge.id,
-                                            request: browser
-                                        )
+                    if let authChallenge {
+                        Section("Authentication") {
+                            if !authChallenge.banner.isEmpty {
+                                Text(authChallenge.banner)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if !authChallenge.message.isEmpty {
+                                Text(authChallenge.message)
+                            }
+                            if authChallenge.browser != nil {
+                                #if !os(tvOS)
+                                    FormButton("Continue") {
+                                        if let browser = authChallenge.browser {
+                                            browserSession = OpenConnectBrowserSession(
+                                                challengeID: authChallenge.id,
+                                                request: browser
+                                            )
+                                        }
                                     }
-                                }
-                                FormButton(role: .destructive) {
-                                    cancelAuthChallenge(authChallenge)
-                                } label: {
-                                    Text("Cancel")
-                                }
-                            #else
-                                Text("Browser authentication is not supported on tvOS.")
-                                    .foregroundStyle(.red)
-                                Button("Cancel") {
-                                    cancelAuthChallenge(authChallenge)
-                                }
-                            #endif
-                        } else if let form = authChallenge.form {
-                            OpenConnectAuthFormContent(
-                                viewModel: viewModel,
-                                endpointTag: endpointTag,
-                                challenge: authChallenge,
-                                form: form
+                                    FormButton(role: .destructive) {
+                                        cancelAuthChallenge(authChallenge)
+                                    } label: {
+                                        Text("Cancel")
+                                    }
+                                #else
+                                    Text("Browser authentication is not supported on tvOS.")
+                                        .foregroundStyle(.red)
+                                    Button("Cancel") {
+                                        cancelAuthChallenge(authChallenge)
+                                    }
+                                #endif
+                            } else if let form = authChallenge.form {
+                                OpenConnectAuthFormContent(
+                                    viewModel: viewModel,
+                                    endpointTag: endpointTag,
+                                    challenge: authChallenge,
+                                    form: form
+                                )
+                                .id(authChallenge.id)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(navigationTitleKey)
+            .alert($viewModel.alert)
+            #if !os(tvOS)
+                .platformSheet(item: $browserSession) { session in
+                    OpenConnectBrowserView(
+                        challengeID: session.challengeID,
+                        endpointTag: endpointTag,
+                        request: session.request
+                    ) { result in
+                        guard browserSession?.challengeID == session.challengeID else { return }
+                        browserSession = nil
+                        let stableViewModel = viewModel
+                        let stableEndpointTag = endpointTag
+                        Task {
+                            let message = await stableViewModel.submitBrowserResponse(
+                                endpointTag: stableEndpointTag,
+                                challengeID: session.challengeID,
+                                result: result
                             )
-                            .id(authChallenge.id)
+                            if let message {
+                                stableViewModel.alert = AlertState(errorMessage: message)
+                            }
                         }
                     }
                 }
-            }
-        }
-        .navigationTitle(navigationTitleKey)
-        .alert($viewModel.alert)
-        #if !os(tvOS)
-            .platformSheet(item: $browserSession) { session in
-                OpenConnectBrowserView(
-                    challengeID: session.challengeID,
-                    endpointTag: endpointTag,
-                    request: session.request
-                ) { result in
-                    guard browserSession?.challengeID == session.challengeID else { return }
+            #endif
+                .onChangeCompat(of: authChallenge?.id ?? "") { challengeID in
+                    guard let browserSession, browserSession.challengeID != challengeID else { return }
+                    self.browserSession = nil
+                }
+                .onChangeCompat(of: endpoint?.error ?? "") { error in
+                    if !error.isEmpty {
+                        viewModel.alert = AlertState(errorMessage: error)
+                    }
+                }
+                .onChangeCompat(of: authChallenge?.error ?? "") { error in
+                    if !error.isEmpty {
+                        viewModel.alert = AlertState(errorMessage: error)
+                    }
+                }
+                .onAppear {
+                    if let error = endpoint?.error, !error.isEmpty {
+                        viewModel.alert = AlertState(errorMessage: error)
+                    } else if let error = authChallenge?.error, !error.isEmpty {
+                        viewModel.alert = AlertState(errorMessage: error)
+                    }
+                }
+                .onChangeCompat(of: endpoint == nil) { isNil in
+                    if isNil {
+                        dismiss()
+                    }
+                }
+                .onDisappear {
                     browserSession = nil
-                    let stableViewModel = viewModel
-                    let stableEndpointTag = endpointTag
-                    Task {
-                        let message = await stableViewModel.submitBrowserResponse(
-                            endpointTag: stableEndpointTag,
-                            challengeID: session.challengeID,
-                            result: result
-                        )
-                        if let message {
-                            stableViewModel.alert = AlertState(errorMessage: message)
-                        }
-                    }
                 }
-            }
-        #endif
-            .onChangeCompat(of: authChallenge?.id ?? "") { challengeID in
-                guard let browserSession, browserSession.challengeID != challengeID else { return }
-                self.browserSession = nil
-            }
-            .onChangeCompat(of: endpoint?.error ?? "") { error in
-                if !error.isEmpty {
-                    viewModel.alert = AlertState(errorMessage: error)
-                }
-            }
-            .onChangeCompat(of: authChallenge?.error ?? "") { error in
-                if !error.isEmpty {
-                    viewModel.alert = AlertState(errorMessage: error)
-                }
-            }
-            .onAppear {
-                if let error = endpoint?.error, !error.isEmpty {
-                    viewModel.alert = AlertState(errorMessage: error)
-                } else if let error = authChallenge?.error, !error.isEmpty {
-                    viewModel.alert = AlertState(errorMessage: error)
-                }
-            }
-            .onChangeCompat(of: endpoint == nil) { isNil in
-                if isNil {
-                    dismiss()
-                }
-            }
-            .onDisappear {
-                browserSession = nil
-            }
+        }
     }
 
     private func cancelAuthChallenge(_ challenge: OpenConnectAuthChallengeData) {
@@ -232,7 +235,7 @@ private struct EndpointStateRow: View {
 
 @MainActor
 private struct OpenConnectAuthFormContent: View {
-    @ObservedObject var viewModel: OpenConnectStatusViewModel
+    let viewModel: OpenConnectStatusViewModel
     let endpointTag: String
     let challenge: OpenConnectAuthChallengeData
     let form: OpenConnectAuthFormData

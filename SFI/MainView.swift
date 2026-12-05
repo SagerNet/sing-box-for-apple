@@ -2,13 +2,14 @@ import ApplicationLibrary
 import Libbox
 import Library
 import NetworkExtension
+import Perception
 import SwiftUI
 
 struct MainView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @EnvironmentObject private var environments: ExtensionEnvironments
-    @EnvironmentObject private var sendManager: TaildropSendManager
+    @EnvironmentModel private var environments: ExtensionEnvironments
+    @EnvironmentModel private var sendManager: TaildropSendManager
 
     @State private var selection: NavigationPage = {
         if Variant.screenshotMode,
@@ -38,14 +39,16 @@ struct MainView: View {
     }
 
     private var tabViewContent: some View {
-        TabView(selection: $selection) {
+        let toolsBadgeCount = environments.toolsBadgeCount + sendManager.failedSessionCount
+        let accessory = accessoryInset
+        return TabView(selection: $selection) {
             ForEach(NavigationPage.tabPages, id: \.self) { page in
                 NavigationStackCompat {
-                    tabContent(for: page)
+                    tabContent(for: page, accessoryInset: accessory)
                 }
                 .tag(page)
                 .tabItem { page.label }
-                .badge(page == .tools ? environments.toolsBadgeCount + sendManager.failedSessionCount : 0)
+                .badge(page == .tools ? toolsBadgeCount : 0)
             }
         }
     }
@@ -171,15 +174,17 @@ struct MainView: View {
     }
 
     var body: some View {
-        if Variant.screenshotMode {
-            mainBody.preferredColorScheme(.dark)
-        } else {
-            mainBody
+        WithPerceptionTracking {
+            if Variant.screenshotMode {
+                mainBody.preferredColorScheme(.dark)
+            } else {
+                mainBody
+            }
         }
     }
 
     @ViewBuilder
-    private func tabContent(for page: NavigationPage) -> some View {
+    private func tabContent(for page: NavigationPage, accessoryInset: some View) -> some View {
         let accessory = accessoryInset
             .transaction { transaction in
                 if !initializedTabs.contains(page) {
@@ -304,14 +309,16 @@ struct MainView: View {
     }
 
     private struct RemoteStatusText: View {
-        @ObservedObject var commandClient: CommandClient
+        let commandClient: CommandClient
         let serverName: String
 
         var body: some View {
-            statusText
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+            WithPerceptionTracking {
+                statusText
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
         }
 
         private var statusText: Text {
@@ -369,38 +376,15 @@ struct MainView: View {
     private var mainBody: some View {
         rootContent
             .onAppear {
-                updateButtonVisibility()
                 Task { await reloadRemoteServers() }
             }
             .onReceive(NotificationCenter.default.publisher(for: .remoteServersUpdated)) { _ in
                 Task { await reloadRemoteServers() }
             }
-            .onReceive(environments.commandClient.$groups) { _ in
-                Task { @MainActor in updateButtonVisibility() }
-            }
-            .onReceive(environments.commandClient.$connections) { _ in
-                Task { @MainActor in updateButtonVisibility() }
-            }
-            .onReceive(environments.commandClient.$hasAnyConnection) { _ in
-                Task { @MainActor in updateButtonVisibility() }
-            }
-            .onReceive(environments.commandClient.$isConnected) { _ in
-                Task { @MainActor in updateButtonVisibility() }
-            }
-            .onReceive(environments.commandClient.statusPublisher) { _ in
-                Task { @MainActor in updateButtonVisibility() }
-            }
-            .onReceive(environments.$remoteServer) { _ in
-                Task { @MainActor in updateButtonVisibility() }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .NEVPNStatusDidChange)) { _ in
-                Task { @MainActor in updateButtonVisibility() }
-            }
-            .onReceive(environments.$extensionProfile) { _ in
-                Task { @MainActor in updateButtonVisibility() }
-            }
-            .onReceive(environments.$emptyProfiles) { _ in
-                Task { @MainActor in updateButtonVisibility() }
+            .task { [environments] in
+                for await newState in Perceptions({ Self.currentButtonState(environments) }) where newState != buttonState {
+                    buttonState = newState
+                }
             }
             .sheet(isPresented: $showGroups) {
                 GroupsSheetContent()
@@ -453,19 +437,17 @@ struct MainView: View {
             .onOpenURL(perform: openURL)
     }
 
-    private func updateButtonVisibility() {
-        var newState = buttonState
+    private static func currentButtonState(_ environments: ExtensionEnvironments) -> ButtonVisibilityState {
+        var state = ButtonVisibilityState()
         if environments.remoteServer != nil {
-            newState.update(remoteClient: environments.commandClient)
+            state.update(remoteClient: environments.commandClient)
         } else {
-            newState.update(
+            state.update(
                 profile: environments.extensionProfile,
                 commandClient: environments.commandClient
             )
         }
-        if newState != buttonState {
-            buttonState = newState
-        }
+        return state
     }
 
     private struct AccessoryHeightKey: PreferenceKey {
@@ -476,50 +458,54 @@ struct MainView: View {
     }
 
     private struct AccessoryInset<StatusBar: View, FAB: View>: View {
-        @ObservedObject var profile: ExtensionProfile
+        let profile: ExtensionProfile
         @ViewBuilder let statusBar: () -> StatusBar
         @ViewBuilder let fab: () -> FAB
 
         var body: some View {
-            ZStack(alignment: .bottomTrailing) {
-                if profile.status == .disconnected {
-                    fab()
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                } else {
-                    statusBar()
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+            WithPerceptionTracking {
+                ZStack(alignment: .bottomTrailing) {
+                    if profile.status == .disconnected {
+                        fab()
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    } else {
+                        statusBar()
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
                 }
+                .animation(.spring(response: 0.35, dampingFraction: 0.8), value: profile.status)
             }
-            .animation(.spring(response: 0.35, dampingFraction: 0.8), value: profile.status)
         }
     }
 
     private struct FABStartButton: View {
-        @EnvironmentObject private var environments: ExtensionEnvironments
+        @EnvironmentModel private var environments: ExtensionEnvironments
         @State private var alert: AlertState?
 
         var body: some View {
-            Button {
-                guard let profile = environments.extensionProfile else { return }
-                Task {
-                    do {
-                        try await profile.start()
-                    } catch {
-                        alert = AlertState(action: "start service", error: error)
+            WithPerceptionTracking {
+                Button {
+                    guard let profile = environments.extensionProfile else { return }
+                    Task {
+                        do {
+                            try await profile.start()
+                        } catch {
+                            alert = AlertState(action: "start service", error: error)
+                        }
                     }
+                } label: {
+                    Label("Start", systemImage: "play.fill")
+                        .labelStyle(.iconOnly)
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(.primary)
+                        .frame(width: 56, height: 56)
+                        .modifier(FABBackgroundModifier())
+                        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
-            } label: {
-                Label("Start", systemImage: "play.fill")
-                    .labelStyle(.iconOnly)
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(.primary)
-                    .frame(width: 56, height: 56)
-                    .modifier(FABBackgroundModifier())
-                    .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .buttonStyle(.plain)
+                .disabled(environments.extensionProfile == nil || environments.emptyProfiles)
+                .alert($alert)
             }
-            .buttonStyle(.plain)
-            .disabled(environments.extensionProfile == nil || environments.emptyProfiles)
-            .alert($alert)
         }
 
         private struct FABBackgroundModifier: ViewModifier {
@@ -534,14 +520,16 @@ struct MainView: View {
     }
 
     private struct StatusText: View {
-        @ObservedObject var profile: ExtensionProfile
+        let profile: ExtensionProfile
 
         var body: some View {
-            statusText
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .fixedSize()
+            WithPerceptionTracking {
+                statusText
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
         }
 
         private var statusText: Text {

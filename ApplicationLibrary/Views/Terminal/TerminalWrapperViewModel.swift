@@ -5,6 +5,7 @@
     import GhosttyTheme
     import Libbox
     import Library
+    import Perception
     import SwiftUI
     import UserNotifications
 
@@ -28,34 +29,35 @@
     }
 
     @MainActor
-    public final class TerminalWrapperViewModel: ObservableObject {
+    @Perceptible
+    public final class TerminalWrapperViewModel {
         public enum Phase: Equatable {
             case connecting
             case running
             case finished(reason: TailscaleSSHEndReason)
         }
 
-        @Published public private(set) var phase: Phase = .connecting
-        @Published public private(set) var authBanner: String?
-        @Published public private(set) var hasReceivedOutput = false
+        public private(set) var phase: Phase = .connecting
+        public private(set) var authBanner: String?
+        public private(set) var hasReceivedOutput = false
 
-        @Published public private(set) var terminalState: TerminalViewState?
-        @Published public private(set) var backgroundColor: TerminalColor?
+        public private(set) var terminalState: TerminalViewState?
+        public private(set) var backgroundColor: TerminalColor?
         public let extras = TailsshTerminalExtras()
-        public var onWindowClose: (() -> Void)?
+        @PerceptionIgnored public var onWindowClose: (() -> Void)?
         private let terminalSession: InMemoryTerminalSession
         private let relay: TerminalRelay
-        private var commandClient: LibboxCommandClient?
-        private var libboxSession: LibboxTailscaleSSHSession?
-        private var hasStarted = false
-        private var isDisconnected = false
-        private var inputContinuation: AsyncStream<Data>.Continuation?
-        private var resizeContinuation: AsyncStream<TerminalResize>.Continuation?
-        private var inputTask: Task<Void, Never>?
-        private var resizeTask: Task<Void, Never>?
+        @PerceptionIgnored private var commandClient: LibboxCommandClient?
+        @PerceptionIgnored private var libboxSession: LibboxTailscaleSSHSession?
+        @PerceptionIgnored private var hasStarted = false
+        @PerceptionIgnored private var isDisconnected = false
+        @PerceptionIgnored private var inputContinuation: AsyncStream<Data>.Continuation?
+        @PerceptionIgnored private var resizeContinuation: AsyncStream<TerminalResize>.Continuation?
+        @PerceptionIgnored private var inputTask: Task<Void, Never>?
+        @PerceptionIgnored private var resizeTask: Task<Void, Never>?
         private let startedAt = Date()
-        private var notificationAuthorizationRequested = false
-        private var extrasCancellable: AnyCancellable?
+        @PerceptionIgnored private var notificationAuthorizationRequested = false
+        @PerceptionIgnored private var backgroundColorCancellable: AnyCancellable?
 
         public init() {
             let relay = TerminalRelay()
@@ -76,9 +78,6 @@
             relay.viewModel = self
             extras.onDesktopNotification = { [weak self] title, body in
                 self?.postSystemNotification(title: title, body: body)
-            }
-            extrasCancellable = extras.objectWillChange.sink { [weak self] _ in
-                self?.objectWillChange.send()
             }
         }
 
@@ -135,7 +134,9 @@
             )
             state.configuration = TerminalSurfaceOptions(backend: .inMemory(terminalSession))
             extras.state = state
-            state.$backgroundColor.map { Optional($0) }.assign(to: &$backgroundColor)
+            backgroundColorCancellable = state.$backgroundColor.sink { [weak self] color in
+                self?.backgroundColor = color
+            }
             terminalState = state
 
             let options = LibboxTailscaleSSHOptions()

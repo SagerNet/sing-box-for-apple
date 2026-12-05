@@ -1,4 +1,5 @@
 import Library
+import Perception
 import SwiftUI
 
 #if os(macOS)
@@ -34,8 +35,8 @@ public struct AppView: View {
         @State private var systemExtensionInstalled = false
         @State private var helperStatusLoaded = false
         @State private var rootHelperRegistrationStatus: SMAppService.Status = .notRegistered
-        @EnvironmentObject private var environments: ExtensionEnvironments
-        @EnvironmentObject private var updateManager: UpdateManager
+        @EnvironmentModel private var environments: ExtensionEnvironments
+        @EnvironmentModel private var updateManager: UpdateManager
         @State private var updateTrack: UpdateTrack = .stable
         @State private var githubToken = ""
         @State private var checkUpdateEnabled = false
@@ -45,173 +46,151 @@ public struct AppView: View {
 
     public init() {}
     public var body: some View {
-        Group {
-            if isLoading {
-                ProgressView().onAppear {
-                    Task {
-                        await loadSettings()
-                    }
-                }
-            } else {
-                FormView {
-                    #if os(tvOS)
-                        FormNavigationLink {
-                            LanguagePickerView(selection: $selectedLanguage)
-                        } label: {
-                            HStack {
-                                Text("Language")
-                                Spacer()
-                                Text(selectedLanguageName)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    #else
-                        Picker("Language", selection: $selectedLanguage) {
-                            ForEach(Self.supportedLanguages, id: \.code) { language in
-                                Text(language.name).tag(language.code)
-                            }
-                        }
-                        .onChangeCompat(of: selectedLanguage) { newValue in
-                            updateLanguage(newValue)
-                        }
-                    #endif
-
-                    #if os(macOS)
-                        FormToggle("Start At Login", "Launch the application when the system is logged in. If enabled at the same time as `Show in Menu Bar` and `Keep Menu Bar in Background`, the application interface will not be opened automatically.", $startAtLogin) { newValue in
-                            updateLoginItems(newValue)
-                        }
-
-                        Toggle("Show in Menu Bar", isOn: showMenuBarExtra)
-                            .onChangeCompat(of: showMenuBarExtra.wrappedValue) { newValue in
-                                Task {
-                                    await SharedPreferences.showMenuBarExtra.set(newValue)
-                                    if !newValue {
-                                        menuBarExtraInBackground = false
-                                    }
-                                }
-                            }
-
-                        if showMenuBarExtra.wrappedValue {
-                            Picker("Real-time Speed", selection: menuBarExtraSpeedMode) {
-                                ForEach(MenuBarExtraSpeedMode.allCases, id: \.rawValue) { mode in
-                                    Text(mode.name).tag(mode.rawValue)
-                                }
-                            }
-                            .onChangeCompat(of: menuBarExtraSpeedMode.wrappedValue) { newValue in
-                                Task {
-                                    await SharedPreferences.menuBarExtraSpeedMode.set(newValue)
-                                }
-                            }
-
-                            Toggle("Keep Menu Bar in Background", isOn: $menuBarExtraInBackground)
-                                .onChangeCompat(of: menuBarExtraInBackground) { newValue in
-                                    Task {
-                                        await SharedPreferences.menuBarExtraInBackground.set(newValue)
-                                    }
-                                }
-                        }
-
-                    #endif
-
-                    FormTextItem("Cache Size", cacheSizeText)
-                    if cacheSize > 0 {
-                        FormButton(role: .destructive) {
-                            Task.detached {
-                                let cacheDir = FilePath.cacheDirectory
-                                let workingDir = FilePath.workingDirectory
-                                if let contents = try? FileManager.default.contentsOfDirectory(
-                                    at: cacheDir,
-                                    includingPropertiesForKeys: nil
-                                ) {
-                                    for item in contents {
-                                        if item.lastPathComponent == workingDir.lastPathComponent {
-                                            continue
-                                        }
-                                        try? FileManager.default.removeItem(at: item)
-                                    }
-                                }
-                                await MainActor.run {
-                                    cacheSize = 0
-                                    cacheSizeText = ByteCountFormatter.string(fromByteCount: 0, countStyle: .file)
-                                }
-                            }
-                        } label: {
-                            Label("Clear Cache", systemImage: "trash")
-                                .foregroundColor(.red)
+        WithPerceptionTracking {
+            #if os(macOS)
+                @Bindable var updateManager = updateManager
+            #endif
+            Group {
+                if isLoading {
+                    ProgressView().onAppear {
+                        Task {
+                            await loadSettings()
                         }
                     }
-
-                    #if !os(tvOS)
-                        Section("Tailscale") {
+                } else {
+                    FormView {
+                        #if os(tvOS)
                             FormNavigationLink {
-                                GhosttyConfigurationView()
+                                LanguagePickerView(selection: $selectedLanguage)
                             } label: {
-                                Text("Ghostty Configuration")
+                                HStack {
+                                    Text("Language")
+                                    Spacer()
+                                    Text(selectedLanguageName)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        #else
+                            Picker("Language", selection: $selectedLanguage) {
+                                ForEach(Self.supportedLanguages, id: \.code) { language in
+                                    Text(language.name).tag(language.code)
+                                }
+                            }
+                            .onChangeCompat(of: selectedLanguage) { newValue in
+                                updateLanguage(newValue)
+                            }
+                        #endif
+
+                        #if os(macOS)
+                            FormToggle("Start At Login", "Launch the application when the system is logged in. If enabled at the same time as `Show in Menu Bar` and `Keep Menu Bar in Background`, the application interface will not be opened automatically.", $startAtLogin) { newValue in
+                                updateLoginItems(newValue)
+                            }
+
+                            Toggle("Show in Menu Bar", isOn: showMenuBarExtra)
+                                .onChangeCompat(of: showMenuBarExtra.wrappedValue) { newValue in
+                                    Task {
+                                        await SharedPreferences.showMenuBarExtra.set(newValue)
+                                        if !newValue {
+                                            menuBarExtraInBackground = false
+                                        }
+                                    }
+                                }
+
+                            if showMenuBarExtra.wrappedValue {
+                                Picker("Real-time Speed", selection: menuBarExtraSpeedMode) {
+                                    ForEach(MenuBarExtraSpeedMode.allCases, id: \.rawValue) { mode in
+                                        Text(mode.name).tag(mode.rawValue)
+                                    }
+                                }
+                                .onChangeCompat(of: menuBarExtraSpeedMode.wrappedValue) { newValue in
+                                    Task {
+                                        await SharedPreferences.menuBarExtraSpeedMode.set(newValue)
+                                    }
+                                }
+
+                                Toggle("Keep Menu Bar in Background", isOn: $menuBarExtraInBackground)
+                                    .onChangeCompat(of: menuBarExtraInBackground) { newValue in
+                                        Task {
+                                            await SharedPreferences.menuBarExtraInBackground.set(newValue)
+                                        }
+                                    }
+                            }
+
+                        #endif
+
+                        FormTextItem("Cache Size", cacheSizeText)
+                        if cacheSize > 0 {
+                            FormButton(role: .destructive) {
+                                Task.detached {
+                                    let cacheDir = FilePath.cacheDirectory
+                                    let workingDir = FilePath.workingDirectory
+                                    if let contents = try? FileManager.default.contentsOfDirectory(
+                                        at: cacheDir,
+                                        includingPropertiesForKeys: nil
+                                    ) {
+                                        for item in contents {
+                                            if item.lastPathComponent == workingDir.lastPathComponent {
+                                                continue
+                                            }
+                                            try? FileManager.default.removeItem(at: item)
+                                        }
+                                    }
+                                    await MainActor.run {
+                                        cacheSize = 0
+                                        cacheSizeText = ByteCountFormatter.string(fromByteCount: 0, countStyle: .file)
+                                    }
+                                }
+                            } label: {
+                                Label("Clear Cache", systemImage: "trash")
+                                    .foregroundColor(.red)
                             }
                         }
-                    #endif
 
-                    #if os(macOS)
-                        if Variant.useSystemExtension {
-                            Section("Update Settings") {
-                                Picker("Update Track", selection: $updateTrack) {
-                                    Text("Stable").tag(UpdateTrack.stable)
-                                    Text("Beta").tag(UpdateTrack.beta)
-                                }
-                                .onChangeCompat(of: updateTrack) { newValue in
-                                    Task {
-                                        await updateManager.updateTrackChanged(to: newValue)
-                                    }
-                                }
-
-                                FormItem(String(localized: "GitHub Token")) {
-                                    SecureField("GitHub Token", text: $githubToken, prompt: Text("Get higher GitHub API rate limits"))
-                                        .multilineTextAlignment(.trailing)
-                                        .onChangeCompat(of: githubToken) { newValue in
-                                            Task {
-                                                let token = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
-                                                await SharedPreferences.githubToken.set(token.isEmpty ? nil : token)
-                                            }
-                                        }
-                                }
-
-                                Toggle("Automatic Update Check", isOn: $checkUpdateEnabled)
-                                    .onChangeCompat(of: checkUpdateEnabled) { newValue in
-                                        Task {
-                                            await SharedPreferences.checkUpdateEnabled.set(newValue)
-                                        }
-                                    }
-
-                                FormButton {
-                                    Task {
-                                        do {
-                                            if try await updateManager.refreshUpdateInfo() != nil {
-                                                await updateManager.showUpdateSheet()
-                                            } else {
-                                                alert = AlertState(
-                                                    title: String(localized: "Check Update"),
-                                                    message: String(localized: "No updates available")
-                                                )
-                                            }
-                                        } catch {}
-                                    }
+                        #if !os(tvOS)
+                            Section("Tailscale") {
+                                FormNavigationLink {
+                                    GhosttyConfigurationView()
                                 } label: {
-                                    if updateManager.isChecking {
-                                        HStack(spacing: 6) {
-                                            ProgressView()
-                                                .controlSize(.small)
-                                            Text("Checking...")
-                                        }
-                                    } else {
-                                        Label("Check Update", systemImage: "arrow.triangle.2.circlepath")
-                                    }
+                                    Text("Ghostty Configuration")
                                 }
-                                .disabled(updateManager.isChecking)
-                                .contextMenu {
-                                    Button("Force Show Latest Version as Update") {
+                            }
+                        #endif
+
+                        #if os(macOS)
+                            if Variant.useSystemExtension {
+                                Section("Update Settings") {
+                                    Picker("Update Track", selection: $updateTrack) {
+                                        Text("Stable").tag(UpdateTrack.stable)
+                                        Text("Beta").tag(UpdateTrack.beta)
+                                    }
+                                    .onChangeCompat(of: updateTrack) { newValue in
+                                        Task {
+                                            await updateManager.updateTrackChanged(to: newValue)
+                                        }
+                                    }
+
+                                    FormItem(String(localized: "GitHub Token")) {
+                                        SecureField("GitHub Token", text: $githubToken, prompt: Text("Get higher GitHub API rate limits"))
+                                            .multilineTextAlignment(.trailing)
+                                            .onChangeCompat(of: githubToken) { newValue in
+                                                Task {
+                                                    let token = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                                                    await SharedPreferences.githubToken.set(token.isEmpty ? nil : token)
+                                                }
+                                            }
+                                    }
+
+                                    Toggle("Automatic Update Check", isOn: $checkUpdateEnabled)
+                                        .onChangeCompat(of: checkUpdateEnabled) { newValue in
+                                            Task {
+                                                await SharedPreferences.checkUpdateEnabled.set(newValue)
+                                            }
+                                        }
+
+                                    FormButton {
                                         Task {
                                             do {
-                                                if try await updateManager.refreshUpdateInfo(force: true) != nil {
+                                                if try await updateManager.refreshUpdateInfo() != nil {
                                                     await updateManager.showUpdateSheet()
                                                 } else {
                                                     alert = AlertState(
@@ -221,128 +200,155 @@ public struct AppView: View {
                                                 }
                                             } catch {}
                                         }
+                                    } label: {
+                                        if updateManager.isChecking {
+                                            HStack(spacing: 6) {
+                                                ProgressView()
+                                                    .controlSize(.small)
+                                                Text("Checking...")
+                                            }
+                                        } else {
+                                            Label("Check Update", systemImage: "arrow.triangle.2.circlepath")
+                                        }
                                     }
                                     .disabled(updateManager.isChecking)
-                                }
-
-                                if let info = updateManager.updateInfo {
-                                    FormButton {
-                                        Task {
-                                            await updateManager.showUpdateSheet()
-                                        }
-                                    } label: {
-                                        HStack {
-                                            Label("Update", systemImage: "arrow.down.circle")
-                                            Spacer()
-                                            Text(verbatim: "v\(info.versionName)")
-                                                .foregroundStyle(.secondary)
-                                        }
-                                    }
-                                }
-                            }
-
-                            Section("System Extension") {
-                                if systemExtensionInstalled {
-                                    FormButton {
-                                        Task {
-                                            await updateSystemExtension()
-                                        }
-                                    } label: {
-                                        Label("Update", systemImage: "arrow.down.doc.fill")
-                                    }
-                                    FormButton(role: .destructive) {
-                                        Task {
-                                            await uninstallSystemExtension()
-                                        }
-                                    } label: {
-                                        Label("Uninstall", systemImage: "trash.fill").foregroundColor(.red)
-                                    }
-                                } else {
-                                    FormButton {
-                                        Task {
-                                            await installSystemExtension()
-                                        }
-                                    } label: {
-                                        Label("Install", systemImage: "lock.doc.fill")
-                                    }
-                                }
-                            }
-
-                            Section {
-                                if !helperStatusLoaded {
-                                    ProgressView()
-                                } else if rootHelperRegistrationStatus == .enabled {
-                                    FormButton {
-                                        Task {
-                                            do {
-                                                try HelperServiceManager.unregisterRootHelper()
-                                                try await Task.sleep(for: .seconds(1))
-                                                try HelperServiceManager.registerRootHelper()
-                                                refreshHelperStatus()
-                                            } catch {
-                                                refreshHelperStatus()
-                                                if rootHelperRegistrationStatus == .requiresApproval {
-                                                    HelperServiceManager.openApprovalSettings()
-                                                } else {
-                                                    alert = AlertState(action: "update helper service", error: error)
-                                                }
+                                    .contextMenu {
+                                        Button("Force Show Latest Version as Update") {
+                                            Task {
+                                                do {
+                                                    if try await updateManager.refreshUpdateInfo(force: true) != nil {
+                                                        await updateManager.showUpdateSheet()
+                                                    } else {
+                                                        alert = AlertState(
+                                                            title: String(localized: "Check Update"),
+                                                            message: String(localized: "No updates available")
+                                                        )
+                                                    }
+                                                } catch {}
                                             }
                                         }
-                                    } label: {
-                                        Label("Update", systemImage: "arrow.down.doc.fill")
+                                        .disabled(updateManager.isChecking)
                                     }
-                                    FormButton(role: .destructive) {
-                                        performHelperAction(actionName: "uninstall helper service") {
-                                            try HelperServiceManager.unregisterRootHelper()
+
+                                    if let info = updateManager.updateInfo {
+                                        FormButton {
+                                            Task {
+                                                await updateManager.showUpdateSheet()
+                                            }
+                                        } label: {
+                                            HStack {
+                                                Label("Update", systemImage: "arrow.down.circle")
+                                                Spacer()
+                                                Text(verbatim: "v\(info.versionName)")
+                                                    .foregroundStyle(.secondary)
+                                            }
                                         }
-                                    } label: {
-                                        Label("Uninstall", systemImage: "trash.fill").foregroundColor(.red)
-                                    }
-                                } else if rootHelperRegistrationStatus == .requiresApproval {
-                                    FormButton {
-                                        HelperServiceManager.openApprovalSettings()
-                                    } label: {
-                                        Label("Enable", systemImage: "switch.2")
-                                    }
-                                } else {
-                                    FormButton {
-                                        performHelperAction(actionName: "install helper service") {
-                                            try HelperServiceManager.registerRootHelper()
-                                        }
-                                    } label: {
-                                        Label("Install", systemImage: "square.and.arrow.down.fill")
                                     }
                                 }
-                            } header: {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text("Helper Service")
-                                    Text("This helper service provides process lookup for `process_name` and `process_path` routing rules, and manages the working directory.")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                        .textCase(nil)
+
+                                Section("System Extension") {
+                                    if systemExtensionInstalled {
+                                        FormButton {
+                                            Task {
+                                                await updateSystemExtension()
+                                            }
+                                        } label: {
+                                            Label("Update", systemImage: "arrow.down.doc.fill")
+                                        }
+                                        FormButton(role: .destructive) {
+                                            Task {
+                                                await uninstallSystemExtension()
+                                            }
+                                        } label: {
+                                            Label("Uninstall", systemImage: "trash.fill").foregroundColor(.red)
+                                        }
+                                    } else {
+                                        FormButton {
+                                            Task {
+                                                await installSystemExtension()
+                                            }
+                                        } label: {
+                                            Label("Install", systemImage: "lock.doc.fill")
+                                        }
+                                    }
+                                }
+
+                                Section {
+                                    if !helperStatusLoaded {
+                                        ProgressView()
+                                    } else if rootHelperRegistrationStatus == .enabled {
+                                        FormButton {
+                                            Task {
+                                                do {
+                                                    try HelperServiceManager.unregisterRootHelper()
+                                                    try await Task.sleep(for: .seconds(1))
+                                                    try HelperServiceManager.registerRootHelper()
+                                                    refreshHelperStatus()
+                                                } catch {
+                                                    refreshHelperStatus()
+                                                    if rootHelperRegistrationStatus == .requiresApproval {
+                                                        HelperServiceManager.openApprovalSettings()
+                                                    } else {
+                                                        alert = AlertState(action: "update helper service", error: error)
+                                                    }
+                                                }
+                                            }
+                                        } label: {
+                                            Label("Update", systemImage: "arrow.down.doc.fill")
+                                        }
+                                        FormButton(role: .destructive) {
+                                            performHelperAction(actionName: "uninstall helper service") {
+                                                try HelperServiceManager.unregisterRootHelper()
+                                            }
+                                        } label: {
+                                            Label("Uninstall", systemImage: "trash.fill").foregroundColor(.red)
+                                        }
+                                    } else if rootHelperRegistrationStatus == .requiresApproval {
+                                        FormButton {
+                                            HelperServiceManager.openApprovalSettings()
+                                        } label: {
+                                            Label("Enable", systemImage: "switch.2")
+                                        }
+                                    } else {
+                                        FormButton {
+                                            performHelperAction(actionName: "install helper service") {
+                                                try HelperServiceManager.registerRootHelper()
+                                            }
+                                        } label: {
+                                            Label("Install", systemImage: "square.and.arrow.down.fill")
+                                        }
+                                    }
+                                } header: {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("Helper Service")
+                                        Text("This helper service provides process lookup for `process_name` and `process_path` routing rules, and manages the working directory.")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .textCase(nil)
+                                    }
                                 }
                             }
-                        }
-                    #endif
+                        #endif
+                    }
                 }
             }
+            .alert($alert)
+            #if os(macOS)
+                .alert($updateManager.alert)
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                    guard Variant.useSystemExtension, helperStatusLoaded else {
+                        return
+                    }
+                    Task {
+                        await refreshHelperStatusUntilSettled()
+                    }
+                }
+            #endif
+                .navigationTitle("App")
+            #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+            #endif
         }
-        .alert($alert)
-        #if os(macOS)
-            .alert($updateManager.alert)
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-                guard Variant.useSystemExtension, helperStatusLoaded else {
-                    return
-                }
-                Task {
-                    await refreshHelperStatusUntilSettled()
-                }
-            }
-        #endif
-            .navigationTitle("App")
-        #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-        #endif
     }
 
     private func loadSettings() async {

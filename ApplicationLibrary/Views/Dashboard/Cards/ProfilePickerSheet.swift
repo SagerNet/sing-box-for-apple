@@ -1,4 +1,5 @@
 import Library
+import Perception
 import QRCode
 import SwiftUI
 #if canImport(AppKit)
@@ -7,7 +8,7 @@ import SwiftUI
 
 @MainActor
 struct ProfilePickerSheet: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
     @Environment(\.dismiss) private var dismiss
 
     @Binding var profileList: [ProfilePreview]
@@ -60,8 +61,8 @@ struct ProfilePickerSheet: View {
                 .sheet(item: $profileToEdit) { profile in
                     NavigationSheet(title: "Edit Profile") {
                         EditProfileView()
-                            .environmentObject(profile)
-                            .environmentObject(environments)
+                            .environmentModel(profile)
+                            .environmentModel(environments)
                     }
                 }
                 .alert($alert)
@@ -101,7 +102,7 @@ struct ProfilePickerSheet: View {
                             await updateProfile(profile)
                         }
                     )
-                    .environmentObject(environments)
+                    .environmentModel(environments)
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
@@ -124,8 +125,8 @@ struct ProfilePickerSheet: View {
                 .sheet(item: $profileToEdit) { profile in
                     NavigationSheet(title: "Edit Profile") {
                         EditProfileView()
-                            .environmentObject(profile)
-                            .environmentObject(environments)
+                            .environmentModel(profile)
+                            .environmentModel(environments)
                     }
                 }
                 .alert($alert)
@@ -146,8 +147,8 @@ struct ProfilePickerSheet: View {
                 }
                 .navigationDestination(item: $profileToEdit) { profile in
                     EditProfileView()
-                        .environmentObject(profile)
-                        .environmentObject(environments)
+                        .environmentModel(profile)
+                        .environmentModel(environments)
                         .toolbar {
                             ToolbarItemGroup(placement: .topBarLeading) {
                                 BackButton()
@@ -187,8 +188,8 @@ struct ProfilePickerSheet: View {
                 .sheet(item: $profileToEdit) { profile in
                     NavigationSheet {
                         EditProfileView()
-                            .environmentObject(profile)
-                            .environmentObject(environments)
+                            .environmentModel(profile)
+                            .environmentModel(environments)
                     }
                     .frame(minWidth: 500, minHeight: 400)
                 }
@@ -233,7 +234,7 @@ struct ProfilePickerSheet: View {
                                 }
                             }
                         )
-                        .environmentObject(environments)
+                        .environmentModel(environments)
                     }
                 }
                 .padding()
@@ -291,7 +292,7 @@ struct ProfilePickerSheet: View {
                             await updateProfile(profile)
                         }
                     )
-                    .environmentObject(environments)
+                    .environmentModel(environments)
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
@@ -331,7 +332,7 @@ struct ProfilePickerSheet: View {
                             await updateProfile(profile)
                         }
                     )
-                    .environmentObject(environments)
+                    .environmentModel(environments)
                 }
                 .onMove(perform: legacyMoveProfile)
                 .onDelete(perform: legacyDeleteProfile)
@@ -356,7 +357,7 @@ struct ProfilePickerSheet: View {
                             await updateProfile(profile)
                         }
                     )
-                    .environmentObject(environments)
+                    .environmentModel(environments)
                 }
             }
         }
@@ -471,7 +472,7 @@ struct ProfilePickerSheet: View {
                     }
                 }
             )
-            .environmentObject(environments)
+            .environmentModel(environments)
             .background {
                 GeometryReader { geometry in
                     Color.clear.preference(key: RowWidthKey.self, value: geometry.size.width)
@@ -504,7 +505,6 @@ struct ProfilePickerSheet: View {
 // MARK: - ProfilePickerRow
 
 private struct ProfilePickerRow: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
     #if !os(macOS)
         @Environment(\.editMode) private var editMode
     #endif
@@ -1197,7 +1197,6 @@ private struct ProfilePickerRow: View {
 
 #if os(iOS)
     private struct LegacyProfilePickerRow: View {
-        @EnvironmentObject private var environments: ExtensionEnvironments
         @Environment(\.editMode) private var editMode
 
         let profile: ProfilePreview

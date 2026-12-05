@@ -1,6 +1,7 @@
 import Foundation
 import Libbox
 import Library
+import Perception
 
 #if os(macOS)
     public struct USBLocalDeviceData: Identifiable {
@@ -58,13 +59,14 @@ import Library
     }
 
     @MainActor
+    @Perceptible
     public final class USBIPProviderViewModel: BaseViewModel {
-        @Published public var localDevices: [USBLocalDeviceData] = []
-        @Published public var providedDevices: [USBLocalProvidedDeviceData] = []
-        @Published public var isStarted = false
+        public var localDevices: [USBLocalDeviceData] = []
+        public var providedDevices: [USBLocalProvidedDeviceData] = []
+        public var isStarted = false
 
-        private var manager: LibboxUSBLocalProviderManager?
-        private var handler: ProviderHandler?
+        @PerceptionIgnored private var manager: LibboxUSBLocalProviderManager?
+        @PerceptionIgnored private var handler: ProviderHandler?
 
         deinit {
             try? manager?.close()

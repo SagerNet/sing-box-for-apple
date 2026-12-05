@@ -1,5 +1,6 @@
 #if !os(tvOS)
     import Library
+    import Perception
     import SwiftUI
     import UniformTypeIdentifiers
 
@@ -18,7 +19,7 @@
         @Environment(\.dismiss) private var dismiss
 
         #if os(iOS)
-            @StateObject private var fontStore = ImportedFontStore.shared
+            private let fontStore = ImportedFontStore.shared
             @State private var showFileImporter = false
             @State private var alert: AlertState?
             @State private var editMode: EditMode = .inactive
@@ -31,78 +32,82 @@
         }
 
         public var body: some View {
-            List {
-                if searchText.isEmpty {
-                    Section {
-                        familyRow(name: "", label: String(localized: "Follow Theme"))
-                    }
-                    #if os(iOS)
-                        if !fontStore.fonts.isEmpty {
-                            Section("Imported") {
-                                ForEach(fontStore.fonts) { font in
-                                    familyRow(name: font.familyName, label: font.familyName)
+            WithPerceptionTracking {
+                List {
+                    if searchText.isEmpty {
+                        Section {
+                            familyRow(name: "", label: String(localized: "Follow Theme"))
+                        }
+                        #if os(iOS)
+                            if !fontStore.fonts.isEmpty {
+                                Section("Imported") {
+                                    ForEach(fontStore.fonts) { font in
+                                        familyRow(name: font.familyName, label: font.familyName)
+                                    }
+                                    .onDelete { offsets in
+                                        let targets = offsets.map { fontStore.fonts[$0] }
+                                        Task { await deleteImported(targets) }
+                                    }
                                 }
-                                .onDelete { offsets in
-                                    let targets = offsets.map { fontStore.fonts[$0] }
-                                    Task { await deleteImported(targets) }
+                            }
+                        #endif
+                        ForEach(groupedKeys, id: \.self) { letter in
+                            WithPerceptionTracking {
+                                Section(letter) {
+                                    ForEach(grouped[letter] ?? [], id: \.self) { family in
+                                        familyRow(name: family, label: family)
+                                    }
                                 }
                             }
                         }
-                    #endif
-                    ForEach(groupedKeys, id: \.self) { letter in
-                        Section(letter) {
-                            ForEach(grouped[letter] ?? [], id: \.self) { family in
+                    } else {
+                        Section("Fonts") {
+                            ForEach(filteredFamilies, id: \.self) { family in
                                 familyRow(name: family, label: family)
                             }
                         }
                     }
-                } else {
-                    Section("Fonts") {
-                        ForEach(filteredFamilies, id: \.self) { family in
-                            familyRow(name: family, label: family)
-                        }
-                    }
                 }
-            }
-            .searchable(text: $searchText)
-            .navigationTitle("Font")
-            #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-                .environment(\.editMode, $editMode)
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Menu {
-                            Button {
-                                showFileImporter = true
-                            } label: {
-                                Label("Import from File", systemImage: "doc.badge.plus")
-                            }
-                            if !fontStore.fonts.isEmpty {
+                .searchable(text: $searchText)
+                .navigationTitle("Font")
+                #if os(iOS)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .environment(\.editMode, $editMode)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Menu {
                                 Button {
-                                    withAnimation {
-                                        editMode = editMode.isEditing ? .inactive : .active
-                                    }
+                                    showFileImporter = true
                                 } label: {
-                                    Label(
-                                        editMode.isEditing ? String(localized: "Done") : String(localized: "Manage Imported Fonts"),
-                                        systemImage: "slider.horizontal.3"
-                                    )
+                                    Label("Import from File", systemImage: "doc.badge.plus")
                                 }
+                                if !fontStore.fonts.isEmpty {
+                                    Button {
+                                        withAnimation {
+                                            editMode = editMode.isEditing ? .inactive : .active
+                                        }
+                                    } label: {
+                                        Label(
+                                            editMode.isEditing ? String(localized: "Done") : String(localized: "Manage Imported Fonts"),
+                                            systemImage: "slider.horizontal.3"
+                                        )
+                                    }
+                                }
+                            } label: {
+                                Label("Others", systemImage: "ellipsis.circle")
                             }
-                        } label: {
-                            Label("Others", systemImage: "ellipsis.circle")
                         }
                     }
-                }
-                .alert($alert)
-                .fileImporter(
-                    isPresented: $showFileImporter,
-                    allowedContentTypes: [.font],
-                    allowsMultipleSelection: true
-                ) { result in
-                    handleFontImport(result)
-                }
-            #endif
+                    .alert($alert)
+                    .fileImporter(
+                        isPresented: $showFileImporter,
+                        allowedContentTypes: [.font],
+                        allowsMultipleSelection: true
+                    ) { result in
+                        handleFontImport(result)
+                    }
+                #endif
+            }
         }
 
         private func familyRow(name: String, label: String) -> some View {

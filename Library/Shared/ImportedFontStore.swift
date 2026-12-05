@@ -1,17 +1,19 @@
 #if os(iOS)
     import CoreText
     import Foundation
+    import Perception
     import SwiftUI
 
     @MainActor
-    public final class ImportedFontStore: ObservableObject {
+    @Perceptible
+    public final class ImportedFontStore {
         public static let shared = ImportedFontStore()
 
-        @Published public private(set) var fonts: [ImportedFont] = []
+        public private(set) var fonts: [ImportedFont] = []
 
         private let directory: URL
         private let queue = DispatchQueue(label: "io.nekohasekai.sing-box.imported-fonts", qos: .userInitiated)
-        private var bootstrapTask: Task<Void, Never>?
+        @PerceptionIgnored private var bootstrapTask: Task<Void, Never>?
 
         private init() {
             directory = FilePath.sharedDirectory.appendingPathComponent("fonts", isDirectory: true)

@@ -1,4 +1,5 @@
 import Library
+import Perception
 import SwiftUI
 
 struct ConnectionLifecycleObserver: ViewModifier {
@@ -19,33 +20,35 @@ struct ConnectionLifecycleObserver: ViewModifier {
 }
 
 private struct LocalServiceLifecycleTrigger: View {
-    @ObservedObject var profile: ExtensionProfile
+    let profile: ExtensionProfile
     var remoteServerID: Int64?
     var onActive: () -> Void
     var onInactive: () -> Void
 
     var body: some View {
-        Color.clear
-            .allowsHitTesting(false)
-            .onAppear {
-                if remoteServerID != nil || profile.status.isConnectedStrict {
-                    onActive()
+        WithPerceptionTracking {
+            Color.clear
+                .allowsHitTesting(false)
+                .onAppear {
+                    if remoteServerID != nil || profile.status.isConnectedStrict {
+                        onActive()
+                    }
                 }
-            }
-            .onChangeCompat(of: remoteServerID) { newValue in
-                onInactive()
-                if newValue != nil || profile.status.isConnectedStrict {
-                    onActive()
-                }
-            }
-            .onChangeCompat(of: profile.status) { status in
-                guard remoteServerID == nil else { return }
-                if status.isConnectedStrict {
-                    onActive()
-                } else {
+                .onChangeCompat(of: remoteServerID) { newValue in
                     onInactive()
+                    if newValue != nil || profile.status.isConnectedStrict {
+                        onActive()
+                    }
                 }
-            }
+                .onChangeCompat(of: profile.status) { status in
+                    guard remoteServerID == nil else { return }
+                    if status.isConnectedStrict {
+                        onActive()
+                    } else {
+                        onInactive()
+                    }
+                }
+        }
     }
 }
 

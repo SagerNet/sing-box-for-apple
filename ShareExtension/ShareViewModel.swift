@@ -1,5 +1,6 @@
 import Foundation
 import Library
+import Perception
 import UniformTypeIdentifiers
 
 #if os(macOS)
@@ -7,20 +8,21 @@ import UniformTypeIdentifiers
 #endif
 
 @MainActor
-final class ShareViewModel: ObservableObject {
-    @Published private(set) var files: [TaildropSendFile] = []
-    @Published private(set) var endpoints: [TaildropTargetEndpoint] = []
-    @Published private(set) var isLoading = true
-    @Published private(set) var isSending = false
-    @Published private(set) var isFinished = false
-    @Published private(set) var unavailableMessage: String?
-    @Published var alert: AlertState?
+@Perceptible
+final class ShareViewModel {
+    private(set) var files: [TaildropSendFile] = []
+    private(set) var endpoints: [TaildropTargetEndpoint] = []
+    private(set) var isLoading = true
+    private(set) var isSending = false
+    private(set) var isFinished = false
+    private(set) var unavailableMessage: String?
+    var alert: AlertState?
 
-    var onFinish: (() -> Void)?
-    var onCancel: (() -> Void)?
+    @PerceptionIgnored var onFinish: (() -> Void)?
+    @PerceptionIgnored var onCancel: (() -> Void)?
 
-    private var loaded = false
-    private var session: TaildropSendSession?
+    @PerceptionIgnored private var loaded = false
+    @PerceptionIgnored private var session: TaildropSendSession?
 
     static func setupService() {
         do {

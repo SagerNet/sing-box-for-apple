@@ -2,15 +2,17 @@ import AppKit
 import CodeEditLanguages
 import CodeEditSourceEditor
 import CodeEditTextView
+import Perception
 import SwiftUI
 
 @MainActor
-public final class CodeEditEditorController: ObservableObject {
-    weak var controller: TextViewController?
+@Perceptible
+public final class CodeEditEditorController {
+    @PerceptionIgnored weak var controller: TextViewController?
 
-    @Published public var canUndo = false
-    @Published public var canRedo = false
-    @Published public var isCompletionPopupVisible = false
+    public var canUndo = false
+    public var canRedo = false
+    public var isCompletionPopupVisible = false
 
     public init() {}
 
@@ -152,8 +154,7 @@ struct CodeEditTextView: NSViewRepresentable {
         context.coordinator.lastIsDark = initialIsDark
         context.coordinator.setupObservation()
         containerView.onAppearanceChange = { [weak coordinator = context.coordinator] dark in
-            guard let coordinator, let controller = coordinator.controller else { return }
-            guard coordinator.lastIsDark != dark else { return }
+            guard let coordinator, let controller = coordinator.controller, coordinator.lastIsDark != dark else { return }
             coordinator.lastIsDark = dark
             controller.configuration.appearance.theme = makeTheme(isDark: dark)
         }

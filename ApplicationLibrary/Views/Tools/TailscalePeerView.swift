@@ -1,5 +1,6 @@
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 #if os(iOS) || os(tvOS)
@@ -10,13 +11,13 @@ import SwiftUI
 
 @MainActor
 public struct TailscalePeerView: View {
-    @ObservedObject var viewModel: TailscaleStatusViewModel
+    let viewModel: TailscaleStatusViewModel
     let endpointTag: String
     let stableID: String
 
     @Environment(\.dismiss) private var dismiss
     @State private var copiedAddress: String?
-    @StateObject private var pingViewModel = TailscalePingViewModel()
+    @State private var pingViewModel = TailscalePingViewModel()
     #if !os(tvOS)
         @State private var sshPromptPresented = false
         @State private var sshPresentedSession: TailscaleSSHPresentedSession?
@@ -46,217 +47,221 @@ public struct TailscalePeerView: View {
     }
 
     public var body: some View {
-        FormView {
-            if let endpoint, let peer {
-                if isSelf, !endpoint.networkName.isEmpty || !endpoint.keyAuth {
-                    Section("Network") {
-                        if !endpoint.networkName.isEmpty {
-                            addressRow(endpoint.networkName, label: "Network")
-                        }
-                        if !endpoint.keyAuth {
-                            FormButton(role: .destructive) {
-                                Task {
-                                    await viewModel.logout(endpointTag: endpointTag)
+        WithPerceptionTracking {
+            FormView {
+                if let endpoint, let peer {
+                    if isSelf, !endpoint.networkName.isEmpty || !endpoint.keyAuth {
+                        Section("Network") {
+                            if !endpoint.networkName.isEmpty {
+                                addressRow(endpoint.networkName, label: "Network")
+                            }
+                            if !endpoint.keyAuth {
+                                FormButton(role: .destructive) {
+                                    Task {
+                                        await viewModel.logout(endpointTag: endpointTag)
+                                    }
+                                } label: {
+                                    Label("Log out", systemImage: "rectangle.portrait.and.arrow.right").foregroundColor(.red)
                                 }
-                            } label: {
-                                Label("Log out", systemImage: "rectangle.portrait.and.arrow.right").foregroundColor(.red)
                             }
                         }
                     }
-                }
-                Section("Tailscale Addresses") {
-                    if !peer.dnsName.isEmpty {
-                        addressRow(LibboxFormatFQDN(peer.dnsName), label: "MagicDNS")
-                    }
-                    if !peer.hostName.isEmpty {
-                        addressRow(peer.hostName, label: String(localized: "Hostname"))
-                    }
-                    ForEach(Array(peer.tailscaleIPs.enumerated()), id: \.offset) { _, ip in
-                        if ip.contains(":") {
-                            addressRow(ip, label: "IPv6")
-                        } else {
-                            addressRow(ip, label: "IPv4")
+                    Section("Tailscale Addresses") {
+                        if !peer.dnsName.isEmpty {
+                            addressRow(LibboxFormatFQDN(peer.dnsName), label: "MagicDNS")
+                        }
+                        if !peer.hostName.isEmpty {
+                            addressRow(peer.hostName, label: String(localized: "Hostname"))
+                        }
+                        ForEach(Array(peer.tailscaleIPs.enumerated()), id: \.offset) { _, ip in
+                            if ip.contains(":") {
+                                addressRow(ip, label: "IPv6")
+                            } else {
+                                addressRow(ip, label: "IPv4")
+                            }
                         }
                     }
-                }
 
-                if !isSelf, peer.online, let peerIP = peer.tailscaleIPs.first {
-                    Section {
-                        if pingViewModel.hasResult {
-                            connectionTypeRow
-                            if pingViewModel.isDirect, !pingViewModel.endpoint.isEmpty {
-                                FormTextItem("Endpoint", pingViewModel.endpoint)
+                    if !isSelf, peer.online, let peerIP = peer.tailscaleIPs.first {
+                        Section {
+                            if pingViewModel.hasResult {
+                                connectionTypeRow
+                                if pingViewModel.isDirect, !pingViewModel.endpoint.isEmpty {
+                                    FormTextItem("Endpoint", pingViewModel.endpoint)
+                                }
+                                if !pingViewModel.isDirect, !pingViewModel.peerRelay.isEmpty {
+                                    FormTextItem("Peer relay", pingViewModel.peerRelay)
+                                }
+                                if !pingViewModel.isDirect, pingViewModel.peerRelay.isEmpty, !pingViewModel.derpRegionCode.isEmpty {
+                                    FormTextItem("DERP region", pingViewModel.derpRegionCode)
+                                }
                             }
-                            if !pingViewModel.isDirect, !pingViewModel.peerRelay.isEmpty {
-                                FormTextItem("Peer relay", pingViewModel.peerRelay)
+                            if pingViewModel.isRunning, pingViewModel.hasResult {
+                                pingChartView
                             }
-                            if !pingViewModel.isDirect, pingViewModel.peerRelay.isEmpty, !pingViewModel.derpRegionCode.isEmpty {
-                                FormTextItem("DERP region", pingViewModel.derpRegionCode)
-                            }
-                        }
-                        if pingViewModel.isRunning, pingViewModel.hasResult {
-                            pingChartView
-                        }
-                        if !pingViewModel.pingError.isEmpty {
-                            Text(pingViewModel.pingError)
-                                .foregroundStyle(.red)
-                        } else if pingViewModel.isRunning, !pingViewModel.hasResult {
-                            HStack(spacing: 8) {
-                                ProgressView()
-                                    .controlSize(.small)
-                                Text("Connecting...")
+                            if !pingViewModel.pingError.isEmpty {
+                                Text(pingViewModel.pingError)
+                                    .foregroundStyle(.red)
+                            } else if pingViewModel.isRunning, !pingViewModel.hasResult {
+                                HStack(spacing: 8) {
+                                    ProgressView()
+                                        .controlSize(.small)
+                                    Text("Connecting...")
+                                        .foregroundStyle(.secondary)
+                                }
+                            } else if !pingViewModel.hasResult {
+                                Text("No data")
                                     .foregroundStyle(.secondary)
                             }
-                        } else if !pingViewModel.hasResult {
-                            Text("No data")
-                                .foregroundStyle(.secondary)
-                        }
-                    } header: {
-                        HStack {
-                            Text("Ping")
-                            Spacer()
-                            ActionIconButton(pingViewModel.isRunning ? "stop.fill" : "play.fill") {
-                                if pingViewModel.isRunning {
-                                    pingViewModel.stop()
-                                } else {
-                                    pingViewModel.start(endpointTag: endpointTag, peerIP: peerIP)
-                                }
-                            }
-                            .textCase(nil)
-                        }
-                    }
-                }
-
-                #if !os(tvOS)
-                    if !isSelf, peer.online, peer.canReceiveFiles, endpoint.canShareFiles {
-                        Section("Taildrop") {
-                            TaildropSendZone(endpointTag: endpointTag, peerStableID: peer.stableID, peerName: peer.displayName)
-                                .listRowInsets(EdgeInsets())
-                        }
-                    }
-                #endif
-
-                Section("Details") {
-                    if peer.expired {
-                        FormTextItem("Key Expiry", "key") {
-                            Text("Expired")
-                                .foregroundStyle(.red)
-                        }
-                    } else if peer.keyExpiry > 0 {
-                        FormTextItem("Key Expiry", "key") {
-                            Text(relativeText(peer.keyExpiry))
-                        }
-                    } else {
-                        FormTextItem("Key Expiry", "key") {
-                            Text("Disabled")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    if !peer.os.isEmpty {
-                        FormTextItem("OS", "desktopcomputer") {
-                            Text(peer.os)
-                        }
-                    }
-                    if !peer.online, peer.lastSeen > 0 {
-                        FormTextItem("Last Seen", "clock") {
-                            Text(relativeText(peer.lastSeen))
-                        }
-                    }
-                    if peer.exitNode {
-                        FormTextItem("Exit Node", "arrow.triangle.turn.up.right.diamond") {
-                            Text("Active")
-                        }
-                    } else if peer.exitNodeOption {
-                        FormTextItem("Exit Node", "arrow.triangle.turn.up.right.diamond") {
-                            Text("Available")
-                        }
-                    }
-                    if peer.shareeNode {
-                        FormTextItem("Shared in", "person.crop.circle.badge.exclamationmark") {
-                            Text("Yes")
-                        }
-                    }
-                    if !peer.sshHostKeys.isEmpty {
-                        #if !os(tvOS)
-                            if peer.online, !isSelf, !peer.tailscaleIPs.isEmpty {
-                                FormButton {
-                                    sshPromptPresented = true
-                                } label: {
-                                    HStack {
-                                        Label("Connect via SSH", systemImage: "terminal")
-                                        Spacer()
-                                        Image(systemName: "chevron.right")
-                                            .font(.caption.weight(.semibold))
-                                            .foregroundStyle(.tertiary)
+                        } header: {
+                            HStack {
+                                Text("Ping")
+                                Spacer()
+                                ActionIconButton(pingViewModel.isRunning ? "stop.fill" : "play.fill") {
+                                    if pingViewModel.isRunning {
+                                        pingViewModel.stop()
+                                    } else {
+                                        pingViewModel.start(endpointTag: endpointTag, peerIP: peerIP)
                                     }
                                 }
-                            } else {
+                                .textCase(nil)
+                            }
+                        }
+                    }
+
+                    #if !os(tvOS)
+                        if !isSelf, peer.online, peer.canReceiveFiles, endpoint.canShareFiles {
+                            Section("Taildrop") {
+                                TaildropSendZone(endpointTag: endpointTag, peerStableID: peer.stableID, peerName: peer.displayName)
+                                    .listRowInsets(EdgeInsets())
+                            }
+                        }
+                    #endif
+
+                    Section("Details") {
+                        if peer.expired {
+                            FormTextItem("Key Expiry", "key") {
+                                Text("Expired")
+                                    .foregroundStyle(.red)
+                            }
+                        } else if peer.keyExpiry > 0 {
+                            FormTextItem("Key Expiry", "key") {
+                                Text(relativeText(peer.keyExpiry))
+                            }
+                        } else {
+                            FormTextItem("Key Expiry", "key") {
+                                Text("Disabled")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        if !peer.os.isEmpty {
+                            FormTextItem("OS", "desktopcomputer") {
+                                Text(peer.os)
+                            }
+                        }
+                        if !peer.online, peer.lastSeen > 0 {
+                            FormTextItem("Last Seen", "clock") {
+                                Text(relativeText(peer.lastSeen))
+                            }
+                        }
+                        if peer.exitNode {
+                            FormTextItem("Exit Node", "arrow.triangle.turn.up.right.diamond") {
+                                Text("Active")
+                            }
+                        } else if peer.exitNodeOption {
+                            FormTextItem("Exit Node", "arrow.triangle.turn.up.right.diamond") {
+                                Text("Available")
+                            }
+                        }
+                        if peer.shareeNode {
+                            FormTextItem("Shared in", "person.crop.circle.badge.exclamationmark") {
+                                Text("Yes")
+                            }
+                        }
+                        if !peer.sshHostKeys.isEmpty {
+                            #if !os(tvOS)
+                                if peer.online, !isSelf, !peer.tailscaleIPs.isEmpty {
+                                    FormButton {
+                                        sshPromptPresented = true
+                                    } label: {
+                                        HStack {
+                                            Label("Connect via SSH", systemImage: "terminal")
+                                            Spacer()
+                                            Image(systemName: "chevron.right")
+                                                .font(.caption.weight(.semibold))
+                                                .foregroundStyle(.tertiary)
+                                        }
+                                    }
+                                } else {
+                                    FormTextItem("SSH", "terminal") {
+                                        Text("Available")
+                                    }
+                                }
+                            #else
                                 FormTextItem("SSH", "terminal") {
                                     Text("Available")
                                 }
-                            }
-                        #else
-                            FormTextItem("SSH", "terminal") {
-                                Text("Available")
-                            }
-                        #endif
+                            #endif
+                        }
                     }
                 }
             }
-        }
-        .navigationTitle(peer?.displayName ?? "")
-        #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-        #elseif os(macOS)
-            .navigationSubtitle(peer?.online == true ? String(localized: "Connected") : String(localized: "Not Connected"))
-        #endif
-            .toolbar {
-                #if !os(macOS)
-                    ToolbarItem(placement: .principal) {
-                        if let peer {
-                            VStack(spacing: 4) {
-                                Text(peer.displayName)
-                                    .font(.headline)
-                                HStack(spacing: 4) {
-                                    Image(systemName: "circle.fill")
-                                        .font(.system(size: 6))
-                                        .foregroundStyle(peer.online ? .green : Color(.systemGray))
-                                    Text(peer.online ? "Connected" : "Not Connected")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+            .navigationTitle(peer?.displayName ?? "")
+            #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+            #elseif os(macOS)
+                .navigationSubtitle(peer?.online == true ? String(localized: "Connected") : String(localized: "Not Connected"))
+            #endif
+                .toolbar {
+                    #if !os(macOS)
+                        ToolbarItem(placement: .principal) {
+                            if let peer {
+                                VStack(spacing: 4) {
+                                    Text(peer.displayName)
+                                        .font(.headline)
+                                    HStack(spacing: 4) {
+                                        Image(systemName: "circle.fill")
+                                            .font(.system(size: 6))
+                                            .foregroundStyle(peer.online ? .green : Color(.systemGray))
+                                        Text(peer.online ? "Connected" : "Not Connected")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                             }
                         }
+                    #endif
+                }
+                .onDisappear {
+                    if pingViewModel.isRunning {
+                        pingViewModel.stop()
                     }
-                #endif
-            }
-            .onDisappear {
-                if pingViewModel.isRunning {
-                    pingViewModel.stop()
                 }
-            }
-            .onChangeCompat(of: peer == nil) { isNil in
-                if isNil {
-                    dismiss()
+                .onChangeCompat(of: peer == nil) { isNil in
+                    if isNil {
+                        dismiss()
+                    }
                 }
-            }
-        #if !os(tvOS)
-            .platformSheet(isPresented: $sshPromptPresented, size: PlatformSheetSize(minWidth: 360, minHeight: 220), onDismiss: {
-                if let session = pendingSSHSession {
-                    pendingSSHSession = nil
-                    sshPresentedSession = session
+            #if !os(tvOS)
+                .platformSheet(isPresented: $sshPromptPresented, size: PlatformSheetSize(minWidth: 360, minHeight: 220), onDismiss: {
+                    if let session = pendingSSHSession {
+                        pendingSSHSession = nil
+                        sshPresentedSession = session
+                    }
+                }) {
+                    WithPerceptionTracking {
+                        if let peer {
+                            TailscaleSSHPromptView(
+                                peer: peer,
+                                endpointTag: endpointTag,
+                                onConnect: { session in pendingSSHSession = session }
+                            )
+                        }
+                    }
                 }
-            }) {
-                if let peer {
-                    TailscaleSSHPromptView(
-                        peer: peer,
-                        endpointTag: endpointTag,
-                        onConnect: { session in pendingSSHSession = session }
-                    )
-                }
-            }
-            .terminalPresentation(item: $sshPresentedSession)
-        #endif
+                .terminalPresentation(item: $sshPresentedSession)
+            #endif
+        }
     }
 
     private var connectionTypeRow: some View {

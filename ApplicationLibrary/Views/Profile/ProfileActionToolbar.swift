@@ -1,16 +1,17 @@
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
 public struct ProfileActionToolbar: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
     @Environment(\.dismiss) private var dismiss
     #if os(macOS)
         @Environment(\.openWindow) private var openWindow
     #endif
-    @ObservedObject private var profile: Profile
-    @ObservedObject private var viewModel: EditProfileViewModel
+    private let profile: Profile
+    private let viewModel: EditProfileViewModel
 
     public init(profile: Profile, viewModel: EditProfileViewModel) {
         self.profile = profile
@@ -18,11 +19,13 @@ public struct ProfileActionToolbar: View {
     }
 
     public var body: some View {
-        #if os(iOS) || os(tvOS)
-            iosBody
-        #elseif os(macOS)
-            macOSBody
-        #endif
+        WithPerceptionTracking {
+            #if os(iOS) || os(tvOS)
+                iosBody
+            #elseif os(macOS)
+                macOSBody
+            #endif
+        }
     }
 
     #if os(iOS) || os(tvOS)

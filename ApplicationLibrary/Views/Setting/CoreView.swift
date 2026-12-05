@@ -1,5 +1,6 @@
 import Libbox
 import Library
+import Perception
 import SwiftUI
 #if os(iOS)
     import FileProvider
@@ -11,7 +12,7 @@ import SwiftUI
 @MainActor
 public struct CoreView: View {
     @Environment(\.scenePhase) private var scenePhase
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
     @State private var isLoading = true
     @State private var alert: AlertState?
 

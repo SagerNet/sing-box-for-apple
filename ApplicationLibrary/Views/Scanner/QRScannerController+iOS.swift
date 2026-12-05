@@ -1,36 +1,37 @@
 #if os(iOS)
 
     import AVFoundation
+    import Perception
     import SwiftUI
     import UIKit
 
     @MainActor
-    final class QRScannerController: NSObject, ObservableObject {
-        private var captureSession: AVCaptureSession?
-        private var previewLayer: AVCaptureVideoPreviewLayer?
-        private var metadataOutput: AVCaptureMetadataOutput?
-        private var didFinishScanning = false
+    @Perceptible
+    final class QRScannerController: NSObject {
+        @PerceptionIgnored private var captureSession: AVCaptureSession?
+        @PerceptionIgnored private var previewLayer: AVCaptureVideoPreviewLayer?
+        @PerceptionIgnored private var metadataOutput: AVCaptureMetadataOutput?
+        @PerceptionIgnored private var didFinishScanning = false
 
-        @Published var availableCameras: [AVCaptureDevice] = []
-        @Published var selectedCamera: AVCaptureDevice?
+        var availableCameras: [AVCaptureDevice] = []
+        var selectedCamera: AVCaptureDevice?
 
-        @Published var qrsMode = false
-        @Published var decoder: LubyTransformDecoder?
-        @Published var progress: Double = 0
-        @Published var framesScanned = 0
-        private var seenBlockIds = Set<String>()
+        var qrsMode = false
+        var decoder: LubyTransformDecoder?
+        var progress: Double = 0
+        var framesScanned = 0
+        @PerceptionIgnored private var seenBlockIds = Set<String>()
         private let decodingQueue = DispatchQueue(label: "QRSDecoding", qos: .userInitiated)
 
         let previewView = UIView()
-        var onScan: ((Result<QRScanResult, QRScanError>) -> Void)?
+        @PerceptionIgnored var onScan: ((Result<QRScanResult, QRScanError>) -> Void)?
 
         override init() {
             super.init()
             previewView.backgroundColor = .black
-            refreshCameraList()
         }
 
-        func refreshCameraList() {
+        private func refreshCameraList() {
             var deviceTypes: [AVCaptureDevice.DeviceType] = [
                 .builtInWideAngleCamera,
                 .builtInUltraWideCamera,
@@ -74,6 +75,7 @@
                 return
             }
 
+            refreshCameraList()
             switch AVCaptureDevice.authorizationStatus(for: .video) {
             case .authorized:
                 setupCaptureSession()

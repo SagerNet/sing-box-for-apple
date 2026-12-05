@@ -1,10 +1,11 @@
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
 public struct CrashReportListView: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
     @State private var isLoading = true
     @State private var alert: AlertState?
     #if os(tvOS)
@@ -19,84 +20,86 @@ public struct CrashReportListView: View {
     }
 
     public var body: some View {
-        FormView {
-            if !isLoading {
-                Section {
-                    if manager.reports.isEmpty {
-                        Text("Empty")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(manager.reports) { report in
-                            #if os(tvOS)
-                                Button {
-                                    selectedReport = report
-                                } label: {
-                                    reportLabel(report)
-                                }
-                            #else
-                                FormNavigationLink {
-                                    CrashReportDetailView(report: report)
-                                } label: {
-                                    reportLabel(report)
-                                }
-                            #endif
+        WithPerceptionTracking {
+            FormView {
+                if !isLoading {
+                    Section {
+                        if manager.reports.isEmpty {
+                            Text("Empty")
+                                .foregroundStyle(.secondary)
+                        } else {
+                            ForEach(manager.reports) { report in
+                                #if os(tvOS)
+                                    Button {
+                                        selectedReport = report
+                                    } label: {
+                                        reportLabel(report)
+                                    }
+                                #else
+                                    FormNavigationLink {
+                                        CrashReportDetailView(report: report)
+                                    } label: {
+                                        reportLabel(report)
+                                    }
+                                #endif
+                            }
                         }
+                    } header: {
+                        Text("Reports")
+                    } footer: {
+                        Text("You will receive a report when a crash occurs.")
                     }
-                } header: {
-                    Text("Reports")
-                } footer: {
-                    Text("You will receive a report when a crash occurs.")
                 }
             }
-        }
-        .overlay {
-            if isLoading {
-                ProgressView()
+            .overlay {
+                if isLoading {
+                    ProgressView()
+                }
             }
-        }
-        .onAppear {
-            Task {
-                await manager.refresh()
-                isLoading = false
+            .onAppear {
+                Task {
+                    await manager.refresh()
+                    isLoading = false
+                }
             }
-        }
-        .navigationTitle("Crash Report")
-        .alert($alert)
-        #if os(tvOS)
-            .navigationDestination(item: $selectedReport) { report in
-                CrashReportDetailView(report: report)
-                    .toolbar {
-                        ToolbarItemGroup(placement: .topBarLeading) {
-                            BackButton()
+            .navigationTitle("Crash Report")
+            .alert($alert)
+            #if os(tvOS)
+                .navigationDestination(item: $selectedReport) { report in
+                    CrashReportDetailView(report: report)
+                        .toolbar {
+                            ToolbarItemGroup(placement: .topBarLeading) {
+                                BackButton()
+                            }
+                        }
+                }
+            #endif
+            #if os(tvOS)
+            .navigationDestination(isPresented: $showCrashTrigger) {
+                CrashTriggerView()
+            }
+            .toolbar {
+                if Variant.inDebug {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            showCrashTrigger = true
+                        } label: {
+                            Image(systemName: "ant.fill")
                         }
                     }
-            }
-        #endif
-        #if os(tvOS)
-        .navigationDestination(isPresented: $showCrashTrigger) {
-            CrashTriggerView()
-        }
-        .toolbar {
-            if Variant.inDebug {
+                }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        showCrashTrigger = true
-                    } label: {
-                        Image(systemName: "ant.fill")
-                    }
+                    CrashReportDeleteButton(manager: manager)
                 }
             }
-            ToolbarItem(placement: .confirmationAction) {
-                CrashReportDeleteButton(manager: manager)
+            #else
+            .toolbar {
+                ToolbarItem {
+                    CrashReportToolbarMenu(manager: manager)
+                }
             }
+            #endif
         }
-        #else
-        .toolbar {
-            ToolbarItem {
-                CrashReportToolbarMenu(manager: manager)
-            }
-        }
-        #endif
     }
 
     private func reportLabel(_ report: CrashReport) -> some View {
@@ -107,7 +110,7 @@ public struct CrashReportListView: View {
 #if os(tvOS)
     private struct CrashTriggerView: View {
         @Environment(\.dismiss) private var dismiss
-        @EnvironmentObject private var environments: ExtensionEnvironments
+        @EnvironmentModel private var environments: ExtensionEnvironments
 
         var body: some View {
             Form {
@@ -158,24 +161,26 @@ public struct CrashReportListView: View {
     }
 #else
     private struct NetworkExtensionCrashMenu: View {
-        @EnvironmentObject private var environments: ExtensionEnvironments
-        @ObservedObject var profile: ExtensionProfile
+        @EnvironmentModel private var environments: ExtensionEnvironments
+        let profile: ExtensionProfile
 
         var body: some View {
-            if profile.status.isConnectedStrict {
-                Menu("NetworkExtension") {
-                    Button("Go Crash") {
-                        try? LibboxNewStandaloneCommandClient()?.triggerGoCrash()
-                        Task {
-                            try? await Task.sleep(nanoseconds: NSEC_PER_SEC)
-                            await environments.crashReportManager.refresh()
+            WithPerceptionTracking {
+                if profile.status.isConnectedStrict {
+                    Menu("NetworkExtension") {
+                        Button("Go Crash") {
+                            try? LibboxNewStandaloneCommandClient()?.triggerGoCrash()
+                            Task {
+                                try? await Task.sleep(nanoseconds: NSEC_PER_SEC)
+                                await environments.crashReportManager.refresh()
+                            }
                         }
-                    }
-                    Button("Native Crash") {
-                        try? LibboxNewStandaloneCommandClient()?.triggerNativeCrash()
-                        Task {
-                            try? await Task.sleep(nanoseconds: NSEC_PER_SEC)
-                            await environments.crashReportManager.refresh()
+                        Button("Native Crash") {
+                            try? LibboxNewStandaloneCommandClient()?.triggerNativeCrash()
+                            Task {
+                                try? await Task.sleep(nanoseconds: NSEC_PER_SEC)
+                                await environments.crashReportManager.refresh()
+                            }
                         }
                     }
                 }
@@ -186,7 +191,7 @@ public struct CrashReportListView: View {
 
 #if os(macOS)
     private struct RootHelperCrashMenu: View {
-        @EnvironmentObject private var environments: ExtensionEnvironments
+        @EnvironmentModel private var environments: ExtensionEnvironments
 
         var body: some View {
             if Variant.useSystemExtension, HelperServiceManager.rootHelperStatus == .enabled {
@@ -213,7 +218,7 @@ public struct CrashReportListView: View {
 
 #if os(tvOS)
     private struct CrashReportDeleteButton: View {
-        @ObservedObject var manager: CrashReportManager
+        let manager: CrashReportManager
 
         var body: some View {
             if !manager.reports.isEmpty {
@@ -230,51 +235,53 @@ public struct CrashReportListView: View {
     }
 #else
     private struct CrashReportToolbarMenu: View {
-        @EnvironmentObject private var environments: ExtensionEnvironments
-        @ObservedObject var manager: CrashReportManager
+        @EnvironmentModel private var environments: ExtensionEnvironments
+        let manager: CrashReportManager
 
         var body: some View {
-            if !manager.reports.isEmpty || Variant.inDebug {
-                Menu {
-                    if Variant.inDebug {
-                        Menu {
-                            Menu("Application") {
-                                Button("Go Crash") {
-                                    LibboxTriggerGoPanic()
-                                }
-                                Button("Native Crash") {
-                                    DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(200)) {
-                                        fatalError("debug native crash")
+            WithPerceptionTracking {
+                if !manager.reports.isEmpty || Variant.inDebug {
+                    Menu {
+                        if Variant.inDebug {
+                            Menu {
+                                Menu("Application") {
+                                    Button("Go Crash") {
+                                        LibboxTriggerGoPanic()
+                                    }
+                                    Button("Native Crash") {
+                                        DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(200)) {
+                                            fatalError("debug native crash")
+                                        }
+                                    }
+                                    Button("Hang (Swift)") {
+                                        Thread.sleep(forTimeInterval: 5)
+                                    }
+                                    Button("Hang (Go)") {
+                                        LibboxTriggerGoHang(5)
                                     }
                                 }
-                                Button("Hang (Swift)") {
-                                    Thread.sleep(forTimeInterval: 5)
+                                if let profile = environments.extensionProfile {
+                                    NetworkExtensionCrashMenu(profile: profile)
                                 }
-                                Button("Hang (Go)") {
-                                    LibboxTriggerGoHang(5)
+                                #if os(macOS)
+                                    RootHelperCrashMenu()
+                                #endif
+                            } label: {
+                                Label("Crash Trigger", systemImage: "ant.fill")
+                            }
+                        }
+                        if !manager.reports.isEmpty {
+                            Button(role: .destructive) {
+                                Task {
+                                    await manager.deleteAll()
                                 }
+                            } label: {
+                                Label("Delete All", systemImage: "trash.fill")
                             }
-                            if let profile = environments.extensionProfile {
-                                NetworkExtensionCrashMenu(profile: profile)
-                            }
-                            #if os(macOS)
-                                RootHelperCrashMenu()
-                            #endif
-                        } label: {
-                            Label("Crash Trigger", systemImage: "ant.fill")
                         }
+                    } label: {
+                        Label("Others", systemImage: "line.3.horizontal.circle")
                     }
-                    if !manager.reports.isEmpty {
-                        Button(role: .destructive) {
-                            Task {
-                                await manager.deleteAll()
-                            }
-                        } label: {
-                            Label("Delete All", systemImage: "trash.fill")
-                        }
-                    }
-                } label: {
-                    Label("Others", systemImage: "line.3.horizontal.circle")
                 }
             }
         }

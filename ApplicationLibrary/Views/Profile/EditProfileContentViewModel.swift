@@ -1,17 +1,19 @@
 import Foundation
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
+@Perceptible
 public final class EditProfileContentViewModel: BaseViewModel {
-    @Published public var profile: Profile?
-    @Published public var profileContent = ""
-    @Published public var isChanged = false
-    @Published public var configurationError: String?
+    public var profile: Profile?
+    public var profileContent = ""
+    public var isChanged = false
+    public var configurationError: String?
 
     private let profileID: Int64?
-    private var validationTask: Task<Void, Never>?
+    @PerceptionIgnored private var validationTask: Task<Void, Never>?
 
     public init(profileID: Int64?) {
         self.profileID = profileID

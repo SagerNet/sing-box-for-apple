@@ -2,6 +2,7 @@
 
     import AVFoundation
     import Library
+    import Perception
     import SwiftUI
 
     #if os(macOS)
@@ -12,7 +13,7 @@
     public struct QRScannerView: View {
         @Environment(\.dismiss) private var dismiss
         @State private var alert: AlertState?
-        @StateObject private var controller = QRScannerController()
+        @State private var controller = QRScannerController()
 
         private let onScan: (QRScanResult) -> Void
 
@@ -21,11 +22,13 @@
         }
 
         public var body: some View {
-            #if os(iOS)
-                iOSBody
-            #elseif os(macOS)
-                macOSBody
-            #endif
+            WithPerceptionTracking {
+                #if os(iOS)
+                    iOSBody
+                #elseif os(macOS)
+                    macOSBody
+                #endif
+            }
         }
 
         #if os(iOS)
@@ -50,13 +53,15 @@
                                 if controller.availableCameras.count > 1 {
                                     Menu("Camera") {
                                         ForEach(controller.availableCameras, id: \.uniqueID) { camera in
-                                            Button {
-                                                controller.selectCamera(camera)
-                                            } label: {
-                                                if camera.uniqueID == controller.selectedCamera?.uniqueID {
-                                                    Label(camera.localizedName, systemImage: "checkmark")
-                                                } else {
-                                                    Text(camera.localizedName)
+                                            WithPerceptionTracking {
+                                                Button {
+                                                    controller.selectCamera(camera)
+                                                } label: {
+                                                    if camera.uniqueID == controller.selectedCamera?.uniqueID {
+                                                        Label(camera.localizedName, systemImage: "checkmark")
+                                                    } else {
+                                                        Text(camera.localizedName)
+                                                    }
                                                 }
                                             }
                                         }
@@ -91,8 +96,9 @@
 
                     HStack {
                         if controller.availableCameras.count > 1 {
+                            let selectedCamera = controller.selectedCamera
                             Picker("Camera", selection: Binding(
-                                get: { controller.selectedCamera },
+                                get: { selectedCamera },
                                 set: { camera in
                                     if let camera {
                                         controller.selectCamera(camera)

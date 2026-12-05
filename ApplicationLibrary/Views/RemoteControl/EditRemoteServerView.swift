@@ -1,4 +1,5 @@
 import Library
+import Perception
 import SwiftUI
 
 private enum ProbeState: Equatable {
@@ -7,7 +8,7 @@ private enum ProbeState: Equatable {
 
 @MainActor
 public struct EditRemoteServerView: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
     @Environment(\.dismiss) private var dismiss
 
     private let origin: RemoteServer?

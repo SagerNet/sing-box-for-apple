@@ -2,13 +2,15 @@ import AppKit
 import ApplicationLibrary
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
+@Perceptible
 public class MainViewModel: BaseViewModel {
-    @Published public var selection: NavigationPage
-    @Published public var importProfile: LibboxProfileContent?
-    @Published public var importRemoteProfile: LibboxImportRemoteProfile?
+    public var selection: NavigationPage
+    public var importProfile: LibboxProfileContent?
+    public var importRemoteProfile: LibboxImportRemoteProfile?
 
     public init(selection: NavigationPage = .dashboard) {
         self.selection = selection

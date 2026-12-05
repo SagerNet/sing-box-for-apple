@@ -1,6 +1,7 @@
 import Foundation
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 #if !os(tvOS)
@@ -29,6 +30,7 @@ import SwiftUI
     }
 
     @MainActor
+    @Perceptible
     public final class TaildropInboxViewModel: BaseViewModel {
         public struct Inbox: Equatable {
             public var files: [TaildropFileData] = []
@@ -36,11 +38,11 @@ import SwiftUI
             public var received = false
         }
 
-        @Published public private(set) var inboxes: [String: Inbox] = [:]
+        public private(set) var inboxes: [String: Inbox] = [:]
 
-        private var subscriptions: [String: LibboxTaildropInboxSubscription] = [:]
-        private var subscriptionIDs: [String: UUID] = [:]
-        private var retainCounts: [String: Int] = [:]
+        @PerceptionIgnored private var subscriptions: [String: LibboxTaildropInboxSubscription] = [:]
+        @PerceptionIgnored private var subscriptionIDs: [String: UUID] = [:]
+        @PerceptionIgnored private var retainCounts: [String: Int] = [:]
 
         override public init() {
             super.init()

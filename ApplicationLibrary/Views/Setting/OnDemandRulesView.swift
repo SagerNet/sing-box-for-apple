@@ -1,5 +1,6 @@
 import Foundation
 import Library
+import Perception
 import SwiftUI
 
 private enum OnDemandMode: String, CaseIterable, Identifiable {
@@ -58,7 +59,7 @@ private extension EvaluateConnectionRuleAction {
 }
 
 public struct OnDemandRulesView: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
     @State private var isLoading = true
     @State private var alert: AlertState?
     @State private var mode: OnDemandMode = .disabled
@@ -176,7 +177,6 @@ public struct OnDemandRulesView: View {
         }
     }
 
-    @ViewBuilder
     private func ruleRow(_ rule: OnDemandRule) -> some View {
         #if os(tvOS)
             FormNavigationLink {

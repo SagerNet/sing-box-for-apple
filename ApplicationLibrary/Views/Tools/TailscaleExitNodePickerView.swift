@@ -1,10 +1,11 @@
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
 public struct TailscaleExitNodePickerView: View {
-    @ObservedObject var viewModel: TailscaleStatusViewModel
+    let viewModel: TailscaleStatusViewModel
     let endpointTag: String
 
     @State private var searchText = ""
@@ -34,45 +35,16 @@ public struct TailscaleExitNodePickerView: View {
     }
 
     public var body: some View {
-        List {
-            Button {
-                select(stableID: "")
-            } label: {
-                HStack {
-                    Text("Disabled")
-                        .foregroundStyle(.foreground)
-                    Spacer()
-                    if endpoint?.exitNode == nil {
-                        Image(systemName: "checkmark")
-                            .foregroundStyle(Color.accentColor)
-                    }
-                }
-                .contentShape(Rectangle())
-            }
-            #if os(macOS)
-            .buttonStyle(.plain)
-            #endif
-
-            ForEach(Array(candidates.enumerated()), id: \.offset) { _, row in
+        WithPerceptionTracking {
+            List {
                 Button {
-                    select(stableID: row.peer.stableID)
+                    select(stableID: "")
                 } label: {
                     HStack {
-                        Image(systemName: "circle.fill")
-                            .font(.system(size: 8))
-                            .foregroundStyle(row.peer.online ? .green : Color(.systemGray))
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(row.peer.displayName)
-                                .foregroundStyle(.foreground)
-                                .lineLimit(1)
-                            if let firstIP = row.peer.tailscaleIPs.first {
-                                Text(firstIP)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
+                        Text("Disabled")
+                            .foregroundStyle(.foreground)
                         Spacer()
-                        if endpoint?.exitNode?.stableID == row.peer.stableID {
+                        if endpoint?.exitNode == nil {
                             Image(systemName: "checkmark")
                                 .foregroundStyle(Color.accentColor)
                         }
@@ -82,17 +54,50 @@ public struct TailscaleExitNodePickerView: View {
                 #if os(macOS)
                 .buttonStyle(.plain)
                 #endif
+
+                ForEach(Array(candidates.enumerated()), id: \.offset) { _, row in
+                    WithPerceptionTracking {
+                        Button {
+                            select(stableID: row.peer.stableID)
+                        } label: {
+                            HStack {
+                                Image(systemName: "circle.fill")
+                                    .font(.system(size: 8))
+                                    .foregroundStyle(row.peer.online ? .green : Color(.systemGray))
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(row.peer.displayName)
+                                        .foregroundStyle(.foreground)
+                                        .lineLimit(1)
+                                    if let firstIP = row.peer.tailscaleIPs.first {
+                                        Text(firstIP)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                                Spacer()
+                                if endpoint?.exitNode?.stableID == row.peer.stableID {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(Color.accentColor)
+                                }
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        #if os(macOS)
+                        .buttonStyle(.plain)
+                        #endif
+                    }
+                }
             }
-        }
-        #if os(iOS)
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
-        #else
-        .searchable(text: $searchText)
-        #endif
-        .navigationTitle("Exit Node")
-        .onChangeCompat(of: endpoint?.backendState != "Running") { notRunning in
-            if notRunning {
-                dismiss()
+            #if os(iOS)
+            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
+            #else
+            .searchable(text: $searchText)
+            #endif
+            .navigationTitle("Exit Node")
+            .onChangeCompat(of: endpoint?.backendState != "Running") { notRunning in
+                if notRunning {
+                    dismiss()
+                }
             }
         }
     }

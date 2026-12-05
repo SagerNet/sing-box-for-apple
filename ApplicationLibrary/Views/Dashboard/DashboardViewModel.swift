@@ -3,6 +3,7 @@ import Libbox
 import Library
 import NetworkExtension
 import os
+import Perception
 import SwiftUI
 
 #if os(macOS)
@@ -12,17 +13,18 @@ import SwiftUI
 private let logger = Logger(category: "DashboardViewModel")
 
 @MainActor
+@Perceptible
 public final class DashboardViewModel: BaseViewModel {
-    @Published public var profileList: [ProfilePreview] = []
-    @Published public var selectedProfileID: Int64 = 0
-    @Published public var systemProxyAvailable = false
-    @Published public var systemProxyEnabled = false
+    public var profileList: [ProfilePreview] = []
+    public var selectedProfileID: Int64 = 0
+    public var systemProxyAvailable = false
+    public var systemProxyEnabled = false
 
     #if os(macOS)
-        @Published public var systemExtensionInstalled = true
+        public var systemExtensionInstalled = true
     #endif
 
-    private weak var environments: ExtensionEnvironments?
+    @PerceptionIgnored private weak var environments: ExtensionEnvironments?
 
     public func setEnvironments(_ environments: ExtensionEnvironments) {
         self.environments = environments

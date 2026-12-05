@@ -1,12 +1,13 @@
 import Foundation
 import Libbox
 import Library
+import Perception
 import SwiftUI
 import UniformTypeIdentifiers
 
 @MainActor
 public struct NewProfileMenuView: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
     @Environment(\.dismiss) private var dismiss
     @State private var alert: AlertState?
     @State private var importRequest: NewProfileView.ImportRequest?
@@ -76,14 +77,14 @@ public struct NewProfileMenuView: View {
                     await SharedPreferences.selectedProfileID.set(profile.mustID)
                     complete()
                 })
-                .environmentObject(environments)
+                .environmentModel(environments)
             }
             .sheet(item: $localImportRequest) { request in
                 NewProfileView(localImportRequest: request, onSuccess: { profile in
                     await SharedPreferences.selectedProfileID.set(profile.mustID)
                     complete()
                 })
-                .environmentObject(environments)
+                .environmentModel(environments)
             }
             .sheet(isPresented: $showQRScanner) {
                 QRScannerView { result in
@@ -96,7 +97,7 @@ public struct NewProfileMenuView: View {
                     await SharedPreferences.selectedProfileID.set(profile.mustID)
                     complete()
                 })
-                .environmentObject(environments)
+                .environmentModel(environments)
             }
         }
     #endif
@@ -108,13 +109,13 @@ public struct NewProfileMenuView: View {
                     await SharedPreferences.selectedProfileID.set(profile.mustID)
                     complete()
                 })
-                .environmentObject(environments)
+                .environmentModel(environments)
             } else if let request = localImportRequest {
                 NewProfileView(localImportRequest: request, onSuccess: { profile in
                     await SharedPreferences.selectedProfileID.set(profile.mustID)
                     complete()
                 })
-                .environmentObject(environments)
+                .environmentModel(environments)
             } else {
                 menuContent
             }
@@ -161,7 +162,7 @@ public struct NewProfileMenuView: View {
                         ImportProfileView(onComplete: {
                             complete()
                         })
-                        .environmentObject(environments)
+                        .environmentModel(environments)
                     } label: {
                         Label("Import from iPhone or iPad", systemImage: "iphone.and.arrow.forward")
                     }
@@ -197,7 +198,7 @@ public struct NewProfileMenuView: View {
                             await SharedPreferences.selectedProfileID.set(profile.mustID)
                             $manualCreateSucceeded.wrappedValue = true
                         })
-                        .environmentObject(environments)
+                        .environmentModel(environments)
                     } label: {
                         Label("Create Manually", systemImage: "square.and.pencil")
                     }

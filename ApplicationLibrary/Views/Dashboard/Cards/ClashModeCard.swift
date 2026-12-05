@@ -1,9 +1,10 @@
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 public struct ClashModeCard: View {
-    @EnvironmentObject private var commandClient: CommandClient
+    @EnvironmentModel private var commandClient: CommandClient
     @State private var clashMode: String = ""
     @State private var alert: AlertState?
     #if !os(tvOS)
@@ -15,49 +16,51 @@ public struct ClashModeCard: View {
     public init() {}
 
     public var body: some View {
-        if shouldShowPicker {
-            DashboardCardView(title: "") {
-                VStack(alignment: .leading, spacing: 12) {
-                    DashboardCardHeader(icon: "circle.grid.2x2.fill", title: "Mode")
-                    #if os(tvOS)
-                        modeMenu
-                    #else
-                        if tabsFit {
-                            modeTabBar
-                        } else {
+        WithPerceptionTracking {
+            if shouldShowPicker {
+                DashboardCardView(title: "") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        DashboardCardHeader(icon: "circle.grid.2x2.fill", title: "Mode")
+                        #if os(tvOS)
                             modeMenu
+                        #else
+                            if tabsFit {
+                                modeTabBar
+                            } else {
+                                modeMenu
+                            }
+                        #endif
+                    }
+                    #if !os(tvOS)
+                    .background(
+                        GeometryReader { geo in
+                            Color.clear.preference(key: AvailableWidthKey.self, value: geo.size.width)
                         }
+                    )
+                    .onPreferenceChange(AvailableWidthKey.self) { newValue in
+                        availableWidth = newValue
+                    }
+                    .background(
+                        tabBarContent
+                            .fixedSize()
+                            .hidden()
+                            .background(GeometryReader { geo in
+                                Color.clear.preference(key: TabBarWidthKey.self, value: geo.size.width)
+                            })
+                    )
+                    .onPreferenceChange(TabBarWidthKey.self) { newValue in
+                        tabBarWidth = newValue
+                    }
                     #endif
                 }
-                #if !os(tvOS)
-                .background(
-                    GeometryReader { geo in
-                        Color.clear.preference(key: AvailableWidthKey.self, value: geo.size.width)
-                    }
-                )
-                .onPreferenceChange(AvailableWidthKey.self) { newValue in
-                    availableWidth = newValue
+                .onAppear {
+                    clashMode = commandClient.clashMode
                 }
-                .background(
-                    tabBarContent
-                        .fixedSize()
-                        .hidden()
-                        .background(GeometryReader { geo in
-                            Color.clear.preference(key: TabBarWidthKey.self, value: geo.size.width)
-                        })
-                )
-                .onPreferenceChange(TabBarWidthKey.self) { newValue in
-                    tabBarWidth = newValue
+                .onChangeCompat(of: commandClient.clashMode) { newValue in
+                    clashMode = newValue
                 }
-                #endif
+                .alert($alert)
             }
-            .onAppear {
-                clashMode = commandClient.clashMode
-            }
-            .onChangeCompat(of: commandClient.clashMode) { newValue in
-                clashMode = newValue
-            }
-            .alert($alert)
         }
     }
 

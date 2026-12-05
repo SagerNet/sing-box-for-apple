@@ -1,13 +1,15 @@
+import Perception
 import Runestone
 import SwiftUI
 import TreeSitterJSON5Runestone
 
 @MainActor
-public final class RunestoneEditorController: ObservableObject {
-    weak var textView: TextView?
+@Perceptible
+public final class RunestoneEditorController {
+    @PerceptionIgnored weak var textView: TextView?
 
-    @Published public var canUndo = false
-    @Published public var canRedo = false
+    public var canUndo = false
+    public var canRedo = false
 
     public init() {}
 

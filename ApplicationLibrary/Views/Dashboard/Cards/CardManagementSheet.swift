@@ -1,18 +1,26 @@
 import Library
+import Perception
 import SwiftUI
 
 @MainActor public struct CardManagementSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @StateObject private var configuration = DashboardCardConfiguration()
+    @State private var configuration = DashboardCardConfiguration()
 
     public init() {}
 
     public var body: some View {
-        #if os(macOS)
-            macOSBody
-        #else
-            iOSBody
-        #endif
+        WithPerceptionTracking {
+            Group {
+                #if os(macOS)
+                    macOSBody
+                #else
+                    iOSBody
+                #endif
+            }
+            .onAppear {
+                Task { await configuration.reload() }
+            }
+        }
     }
 
     #if os(macOS)
@@ -79,13 +87,15 @@ import SwiftUI
     private var listContent: some View {
         List {
             ForEach(configuration.cardOrder) { card in
-                CardRow(
-                    card: card,
-                    isEnabled: configuration.isEnabled(card),
-                    onToggle: {
-                        configuration.toggleCard(card)
-                    }
-                )
+                WithPerceptionTracking {
+                    CardRow(
+                        card: card,
+                        isEnabled: configuration.isEnabled(card),
+                        onToggle: {
+                            configuration.toggleCard(card)
+                        }
+                    )
+                }
             }
             .onMove { source, destination in
                 Task {
@@ -99,7 +109,7 @@ import SwiftUI
 
 #if os(tvOS)
     @MainActor public struct CardManagementView: View {
-        @StateObject private var configuration = DashboardCardConfiguration()
+        @State private var configuration = DashboardCardConfiguration()
         @FocusState private var focusedCard: DashboardCard?
         @State private var movingCard: DashboardCard?
         private let onDisappear: (() -> Void)?
@@ -171,6 +181,9 @@ import SwiftUI
                     await configuration.moveCard(from: IndexSet(integer: currentIndex), to: newIndex > currentIndex ? newIndex + 1 : newIndex)
                 }
                 focusedCard = movingCard
+            }
+            .onAppear {
+                Task { await configuration.reload() }
             }
             .onDisappear {
                 onDisappear?()

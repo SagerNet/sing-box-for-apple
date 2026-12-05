@@ -1,12 +1,13 @@
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
 public struct DashboardView: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
-    @StateObject private var coordinator = DashboardViewModel()
-    @StateObject private var cardConfiguration = DashboardCardConfiguration()
+    @EnvironmentModel private var environments: ExtensionEnvironments
+    @State private var coordinator = DashboardViewModel()
+    @State private var cardConfiguration = DashboardCardConfiguration()
 
     #if os(iOS)
         @Environment(\.remoteControlInToolbar) private var remoteControlInToolbar
@@ -22,68 +23,75 @@ public struct DashboardView: View {
     public init() {}
 
     public var body: some View {
-        content
-            .alert($coordinator.alert)
-            .onAppear {
-                coordinator.setEnvironments(environments)
-                #if os(macOS)
-                    Task { await coordinator.reload() }
+        WithPerceptionTracking {
+            @Bindable var environments = environments
+            @Bindable var coordinator = coordinator
+            content
+                .alert($coordinator.alert)
+                .onAppear {
+                    coordinator.setEnvironments(environments)
+                    if cardConfiguration.isLoading {
+                        Task { await cardConfiguration.reload() }
+                    }
+                    #if os(macOS)
+                        Task { await coordinator.reload() }
+                    #endif
+                }
+            #if os(iOS)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        othersMenu
+                    }
+                }
+                .onAppear {
+                    Task { await reloadRemoteServers() }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: .remoteServersUpdated)) { _ in
+                    Task { await reloadRemoteServers() }
+                }
+                .sheet(isPresented: $showCardManagement, onDismiss: {
+                    Task { await cardConfiguration.reload() }
+                }, content: {
+                    if #available(iOS 16.0, *) {
+                        CardManagementSheet().presentationDetents([.large]).presentationDragIndicator(.visible)
+                    } else {
+                        CardManagementSheet()
+                    }
+                })
+            #endif
+            #if os(tvOS)
+                .navigationDestination(item: $environments.pendingImportRemoteProfile) { request in
+                    NewProfileView(.init(name: request.name, url: request.url))
+                        .environmentModel(environments)
+                        .onDisappear {
+                            environments.profileUpdate.send()
+                        }
+                        .toolbar {
+                            ToolbarItemGroup(placement: .topBarLeading) {
+                                BackButton()
+                            }
+                        }
+            }
+            #else
+            .sheet(item: $environments.pendingImportRemoteProfile) { request in
+                #if os(iOS)
+                    importRemoteProfileSheet(for: request)
+                        .environment(\.tabBottomInset, 0)
+                #else
+                    importRemoteProfileSheet(for: request)
                 #endif
             }
-        #if os(iOS)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    othersMenu
-                }
+            #endif
+            #if os(macOS)
+                .onChangeCompat(of: controlActiveState) { state in
+                    guard state != .inactive, Variant.useSystemExtension, !coordinator.isLoading else { return }
+                    Task { await coordinator.reload() }
             }
-            .onAppear {
-                Task { await reloadRemoteServers() }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .remoteServersUpdated)) { _ in
-                Task { await reloadRemoteServers() }
-            }
-            .sheet(isPresented: $showCardManagement, onDismiss: {
+            .onChangeCompat(of: cardConfigurationVersion) { _ in
                 Task { await cardConfiguration.reload() }
-            }, content: {
-                if #available(iOS 16.0, *) {
-                    CardManagementSheet().presentationDetents([.large]).presentationDragIndicator(.visible)
-                } else {
-                    CardManagementSheet()
-                }
-            })
-        #endif
-        #if os(tvOS)
-            .navigationDestination(item: $environments.pendingImportRemoteProfile) { request in
-                NewProfileView(.init(name: request.name, url: request.url))
-                    .environmentObject(environments)
-                    .onDisappear {
-                        environments.profileUpdate.send()
-                    }
-                    .toolbar {
-                        ToolbarItemGroup(placement: .topBarLeading) {
-                            BackButton()
-                        }
-                    }
-        }
-        #else
-        .sheet(item: $environments.pendingImportRemoteProfile) { request in
-            #if os(iOS)
-                importRemoteProfileSheet(for: request)
-                    .environment(\.tabBottomInset, 0)
-            #else
-                importRemoteProfileSheet(for: request)
+            }
             #endif
         }
-        #endif
-        #if os(macOS)
-            .onChangeCompat(of: controlActiveState) { state in
-                guard state != .inactive, Variant.useSystemExtension, !coordinator.isLoading else { return }
-                Task { await coordinator.reload() }
-        }
-        .onChangeCompat(of: cardConfigurationVersion) { _ in
-            Task { await cardConfiguration.reload() }
-        }
-        #endif
     }
 
     #if os(iOS)
@@ -119,7 +127,7 @@ public struct DashboardView: View {
             environments.profileUpdate.send()
         }, content: {
             NewProfileView(.init(name: request.name, url: request.url))
-                .environmentObject(environments)
+                .environmentModel(environments)
         })
     }
 
@@ -148,7 +156,7 @@ public struct DashboardView: View {
             ProgressView()
         } else if let profile = environments.extensionProfile {
             activeDashboardView
-                .environmentObject(profile)
+                .environmentModel(profile)
                 .onChangeCompat(of: profile.status) { status in
                     #if os(macOS)
                         if Variant.useSystemExtension, status == .connected {

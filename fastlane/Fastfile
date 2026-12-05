@@ -104,7 +104,8 @@ platform :mac do
         reinstall_app: false,
         app_identifier: BASE_PACKAGE_IDENTIFIER,
         only_testing: ["SFMUITests/SnapshotTests"],
-        number_of_retries: 0
+        number_of_retries: 0,
+        xcargs: "-skipMacroValidation"
       )
 
       copied = {}
@@ -284,7 +285,8 @@ platform :tvos do
         only_testing: ["SFTUITests/SnapshotTests"],
         number_of_retries: 0,
         cloned_source_packages_path: "/tmp/fastlane_source_packages",
-        derived_data_path: "/tmp/fastlane_derived_data"
+        derived_data_path: "/tmp/fastlane_derived_data",
+        xcargs: "-skipMacroValidation"
       )
 
       Dir.glob("#{screenshots_cache}/*.png").each do |file|

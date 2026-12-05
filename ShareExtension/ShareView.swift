@@ -1,36 +1,39 @@
 import Library
+import Perception
 import SwiftUI
 
 struct ShareView: View {
-    @ObservedObject var viewModel: ShareViewModel
+    @Perception.Bindable var viewModel: ShareViewModel
 
     var body: some View {
-        NavigationStack {
-            content
-                .navigationTitle("Taildrop")
-            #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-            #endif
-                .toolbar {
-                    if viewModel.isFinished {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") {
-                                viewModel.onFinish?()
+        WithPerceptionTracking {
+            NavigationStack {
+                content
+                    .navigationTitle("Taildrop")
+                #if os(iOS)
+                    .navigationBarTitleDisplayMode(.inline)
+                #endif
+                    .toolbar {
+                        if viewModel.isFinished {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") {
+                                    viewModel.onFinish?()
+                                }
                             }
-                        }
-                    } else {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancel") {
-                                viewModel.cancel()
+                        } else {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button("Cancel") {
+                                    viewModel.cancel()
+                                }
                             }
                         }
                     }
-                }
-                .alert($viewModel.alert)
+                    .alert($viewModel.alert)
+            }
+            #if os(macOS)
+            .frame(minWidth: 420, minHeight: 480)
+            #endif
         }
-        #if os(macOS)
-        .frame(minWidth: 420, minHeight: 480)
-        #endif
     }
 
     @ViewBuilder

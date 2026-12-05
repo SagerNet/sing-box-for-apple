@@ -1,12 +1,13 @@
 #if canImport(GhosttyTerminal) && os(macOS)
     import GhosttyTerminal
     import Library
+    import Perception
     import SwiftUI
 
     @MainActor
     public struct TerminalWrapperView: View {
         private let presentedSession: TailscaleSSHPresentedSession
-        @EnvironmentObject private var peerStore: TailscaleSSHPeerStore
+        @EnvironmentModel private var peerStore: TailscaleSSHPeerStore
         @Environment(\.openWindow) private var openWindow
 
         public init(_ presentedSession: TailscaleSSHPresentedSession) {
@@ -14,13 +15,15 @@
         }
 
         public var body: some View {
-            TerminalSessionView(presentedSession)
-                .focusedSceneValue(\.newTerminalWindowAction, openDuplicateWindow)
-                .focusedSceneValue(\.openTerminalWindowAction) { [openWindow] newSession in
-                    openWindow(value: newSession)
-                }
-                .focusedSceneValue(\.currentTerminalSession, presentedSession)
-                .focusedSceneValue(\.quickConnectPeers, peerStore.quickConnectPeers)
+            WithPerceptionTracking {
+                TerminalSessionView(presentedSession)
+                    .focusedSceneValue(\.newTerminalWindowAction, openDuplicateWindow)
+                    .focusedSceneValue(\.openTerminalWindowAction) { [openWindow] newSession in
+                        openWindow(value: newSession)
+                    }
+                    .focusedSceneValue(\.currentTerminalSession, presentedSession)
+                    .focusedSceneValue(\.quickConnectPeers, peerStore.quickConnectPeers)
+            }
         }
 
         private func openDuplicateWindow() {
@@ -38,7 +41,7 @@
 
     @MainActor
     private struct TerminalSessionView: View {
-        @StateObject private var viewModel = TerminalWrapperViewModel()
+        @State private var viewModel = TerminalWrapperViewModel()
         private let presentedSession: TailscaleSSHPresentedSession
         @Environment(\.dismiss) private var closeWindow
         @Environment(\.openURL) private var openURL
@@ -48,24 +51,26 @@
         }
 
         var body: some View {
-            TerminalSessionContentView(
-                viewModel: viewModel,
-                presentedSession: presentedSession,
-                onCloseSession: { closeWindow() }
-            )
-            .navigationTitle(displayedTitle)
-            .onAppear {
-                viewModel.onWindowClose = { closeWindow() }
-                viewModel.extras.onOpenURL = { urlString, _ in
-                    guard let url = URL(string: urlString) else { return }
-                    openURL(url)
+            WithPerceptionTracking {
+                TerminalSessionContentView(
+                    viewModel: viewModel,
+                    presentedSession: presentedSession,
+                    onCloseSession: { closeWindow() }
+                )
+                .navigationTitle(displayedTitle)
+                .onAppear {
+                    viewModel.onWindowClose = { closeWindow() }
+                    viewModel.extras.onOpenURL = { urlString, _ in
+                        guard let url = URL(string: urlString) else { return }
+                        openURL(url)
+                    }
                 }
-            }
-            .task {
-                await viewModel.start(presentedSession)
-            }
-            .onDisappear {
-                Task { await viewModel.disconnect() }
+                .task {
+                    await viewModel.start(presentedSession)
+                }
+                .onDisappear {
+                    Task { await viewModel.disconnect() }
+                }
             }
         }
 

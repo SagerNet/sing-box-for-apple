@@ -1,16 +1,18 @@
 import Foundation
 import GRDB
+import Perception
 
-public class RemoteServer: Record, Identifiable, ObservableObject {
+@Perceptible
+public class RemoteServer: Record, Identifiable {
     public var id: Int64?
     public var mustID: Int64 {
         id!
     }
 
-    @Published public var name: String?
+    public var name: String?
     public var order: UInt32
-    @Published public var url: String
-    @Published public var secret: String
+    public var url: String
+    public var secret: String
 
     public var displayName: String {
         if let name, !name.isEmpty {

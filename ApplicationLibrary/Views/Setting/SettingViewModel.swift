@@ -1,9 +1,11 @@
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
+@Perceptible
 final class SettingViewModel: BaseViewModel {
-    @Published var taiwanFlagAvailable = false
+    var taiwanFlagAvailable = false
 
     override init() {
         super.init()

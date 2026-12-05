@@ -1,17 +1,15 @@
 import Foundation
 import Library
+import Perception
 
 @MainActor
-public final class DashboardCardConfiguration: ObservableObject {
-    @Published public private(set) var enabledCards: [DashboardCard] = []
-    @Published public private(set) var cardOrder: [DashboardCard] = []
-    @Published public private(set) var isLoading = true
+@Perceptible
+public final class DashboardCardConfiguration {
+    public private(set) var enabledCards: [DashboardCard] = []
+    public private(set) var cardOrder: [DashboardCard] = []
+    public private(set) var isLoading = true
 
-    public init() {
-        Task {
-            await reload()
-        }
-    }
+    public init() {}
 
     public func reload() async {
         isLoading = true

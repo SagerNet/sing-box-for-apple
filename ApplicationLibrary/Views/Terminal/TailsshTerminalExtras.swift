@@ -1,11 +1,12 @@
 #if canImport(GhosttyTerminal)
-    import Combine
     import Foundation
     import GhosttyKit
     import GhosttyTerminal
+    import Perception
 
     @MainActor
-    public final class TailsshTerminalExtras: NSObject, ObservableObject,
+    @Perceptible
+    public final class TailsshTerminalExtras: NSObject,
         TerminalSurfaceTitleDelegate,
         TerminalSurfaceGridResizeDelegate,
         TerminalSurfaceFocusDelegate,
@@ -20,20 +21,20 @@
         TerminalSurfaceHoverLinkDelegate,
         TerminalSurfaceProgressReportDelegate
     {
-        public weak var state: TerminalViewState?
+        @PerceptionIgnored public weak var state: TerminalViewState?
         #if os(iOS)
-            var onCommandKey: ((String) -> Bool)?
-            var alwaysShowsSymbolBar = false
+            @PerceptionIgnored var onCommandKey: ((String) -> Bool)?
+            @PerceptionIgnored var alwaysShowsSymbolBar = false
         #endif
 
-        public var onClose: ((Bool) -> Void)?
-        public var onOpenURL: ((String, TerminalOpenURLKind) -> Void)?
-        public var onDesktopNotification: ((String, String) -> Void)?
+        @PerceptionIgnored public var onClose: ((Bool) -> Void)?
+        @PerceptionIgnored public var onOpenURL: ((String, TerminalOpenURLKind) -> Void)?
+        @PerceptionIgnored public var onDesktopNotification: ((String, String) -> Void)?
 
-        @Published public var title: String = ""
-        @Published public var hoveredLink: String?
-        @Published public var lastProgressState: TerminalProgressState?
-        @Published public var lastProgressPercent: Int?
+        public var title: String = ""
+        public var hoveredLink: String?
+        public var lastProgressState: TerminalProgressState?
+        public var lastProgressPercent: Int?
 
         override public init() {
             super.init()

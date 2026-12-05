@@ -1,10 +1,11 @@
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
 public struct CrashReportDetailView: View {
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
 
     @State private var alert: AlertState?
     @State private var files: [CrashReportFile] = []

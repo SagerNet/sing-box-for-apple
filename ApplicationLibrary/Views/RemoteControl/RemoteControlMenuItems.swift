@@ -1,9 +1,10 @@
 #if os(iOS) || os(macOS)
     import Library
+    import Perception
     import SwiftUI
 
     public struct RemoteControlMenuItems: View {
-        @EnvironmentObject private var environments: ExtensionEnvironments
+        @EnvironmentModel private var environments: ExtensionEnvironments
         private let servers: [RemoteServer]
 
         public init(servers: [RemoteServer]) {
@@ -11,20 +12,24 @@
         }
 
         public var body: some View {
-            if !servers.isEmpty {
-                Section("Remote Control") {
-                    // iOS 15 menus do not render section header text
-                    if #unavailable(iOS 16.0) {
-                        Text("Remote Control")
-                    }
-                    localDeviceButton
-                    ForEach(servers) { server in
-                        serverButton(server)
-                    }
-                    Button {
-                        NotificationCenter.default.post(name: .navigateToSettingsPage, object: SettingsPage.remoteControl)
-                    } label: {
-                        Label("Manage Servers...", systemImage: "slider.horizontal.3")
+            WithPerceptionTracking {
+                if !servers.isEmpty {
+                    Section("Remote Control") {
+                        // iOS 15 menus do not render section header text
+                        if #unavailable(iOS 16.0) {
+                            Text("Remote Control")
+                        }
+                        localDeviceButton
+                        ForEach(servers) { server in
+                            WithPerceptionTracking {
+                                serverButton(server)
+                            }
+                        }
+                        Button {
+                            NotificationCenter.default.post(name: .navigateToSettingsPage, object: SettingsPage.remoteControl)
+                        } label: {
+                            Label("Manage Servers...", systemImage: "slider.horizontal.3")
+                        }
                     }
                 }
             }

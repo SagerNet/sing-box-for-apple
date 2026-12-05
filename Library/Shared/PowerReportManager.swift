@@ -1,5 +1,6 @@
 import Foundation
 import os
+import Perception
 import SwiftUI
 
 private let logger = Logger(category: "PowerReportManager")
@@ -29,9 +30,10 @@ public struct PowerReportFile: Identifiable, Hashable, Sendable {
 }
 
 @MainActor
-public class PowerReportManager: ObservableObject {
-    @Published public private(set) var reports: [PowerReport] = []
-    @Published public private(set) var unreadCount: Int = 0
+@Perceptible
+public class PowerReportManager {
+    public private(set) var reports: [PowerReport] = []
+    public private(set) var unreadCount: Int = 0
 
     public init() {}
 

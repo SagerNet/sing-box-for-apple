@@ -1,5 +1,6 @@
 import Foundation
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
@@ -10,84 +11,87 @@ public struct EditProfileContentView: View {
     }
 
     private let readOnly: Bool
-    @StateObject private var viewModel: EditProfileContentViewModel
+    @State private var viewModel: EditProfileContentViewModel
 
     public init(_ context: Context?) {
         readOnly = context?.readOnly == true
-        _viewModel = StateObject(wrappedValue: EditProfileContentViewModel(profileID: context?.profileID))
+        _viewModel = State(initialValue: EditProfileContentViewModel(profileID: context?.profileID))
     }
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.profileEditor) private var profileEditor
 
     public var body: some View {
-        Group {
-            if viewModel.isLoading {
-                ProgressView().onAppear {
-                    Task {
-                        await viewModel.loadContent()
+        WithPerceptionTracking {
+            @Bindable var viewModel = viewModel
+            Group {
+                if viewModel.isLoading {
+                    ProgressView().onAppear {
+                        Task {
+                            await viewModel.loadContent()
+                        }
+                    }
+                } else {
+                    editorView
+                        .onChangeCompat(of: viewModel.profileContent) {
+                            viewModel.markAsChanged()
+                        }
+                }
+            }
+            .alert($viewModel.alert)
+            .navigationTitle(navigationTitle)
+            #if os(macOS)
+                .toolbar {
+                    ToolbarItemGroup(placement: .navigation) {
+                        if !readOnly {
+                            Button {
+                                Task {
+                                    await viewModel.saveContent()
+                                }
+                            } label: {
+                                Label("Save", image: "save")
+                            }
+                            .disabled(!viewModel.isChanged)
+                        } else {
+                            Button {
+                                NSPasteboard.general.setString(viewModel.profileContent, forType: .fileContents)
+                            } label: {
+                                Label("Copy", systemImage: "clipboard.fill")
+                            }
+                        }
                     }
                 }
-            } else {
-                editorView
-                    .onChangeCompat(of: viewModel.profileContent) {
-                        viewModel.markAsChanged()
+            #elseif os(iOS)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        if !readOnly {
+                            Button("Save") {
+                                Task {
+                                    await viewModel.saveContent()
+                                }
+                            }.disabled(!viewModel.isChanged)
+                        } else {
+                            Button("Copy") {
+                                UIPasteboard.general.string = viewModel.profileContent
+                            }
+                        }
                     }
-            }
+                }
+                .navigationBarTitleDisplayMode(.inline)
+            #elseif os(tvOS)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        if !readOnly {
+                            TVToolbarButton(title: String(localized: "Save"), isEnabled: viewModel.isChanged) {
+                                Task {
+                                    await viewModel.saveContent()
+                                }
+                            }
+                        }
+                    }
+                }
+            #endif
         }
-        .alert($viewModel.alert)
-        .navigationTitle(navigationTitle)
-        #if os(macOS)
-            .toolbar {
-                ToolbarItemGroup(placement: .navigation) {
-                    if !readOnly {
-                        Button {
-                            Task {
-                                await viewModel.saveContent()
-                            }
-                        } label: {
-                            Label("Save", image: "save")
-                        }
-                        .disabled(!viewModel.isChanged)
-                    } else {
-                        Button {
-                            NSPasteboard.general.setString(viewModel.profileContent, forType: .fileContents)
-                        } label: {
-                            Label("Copy", systemImage: "clipboard.fill")
-                        }
-                    }
-                }
-            }
-        #elseif os(iOS)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    if !readOnly {
-                        Button("Save") {
-                            Task {
-                                await viewModel.saveContent()
-                            }
-                        }.disabled(!viewModel.isChanged)
-                    } else {
-                        Button("Copy") {
-                            UIPasteboard.general.string = viewModel.profileContent
-                        }
-                    }
-                }
-            }
-            .navigationBarTitleDisplayMode(.inline)
-        #elseif os(tvOS)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    if !readOnly {
-                        TVToolbarButton(title: String(localized: "Save"), isEnabled: viewModel.isChanged) {
-                            Task {
-                                await viewModel.saveContent()
-                            }
-                        }
-                    }
-                }
-            }
-        #endif
     }
 
     private var navigationTitle: String {
@@ -100,6 +104,7 @@ public struct EditProfileContentView: View {
 
     @ViewBuilder
     private var editorView: some View {
+        @Bindable var viewModel = viewModel
         if let profileEditor {
             profileEditor(
                 readOnly ? .constant(viewModel.profileContent) : $viewModel.profileContent,
@@ -115,6 +120,7 @@ public struct EditProfileContentView: View {
 
     @ViewBuilder
     private var defaultEditorView: some View {
+        @Bindable var viewModel = viewModel
         #if os(tvOS)
             ScrollView {
                 TextField(text: readOnly ? .constant(viewModel.profileContent) : $viewModel.profileContent, axis: .vertical) {}

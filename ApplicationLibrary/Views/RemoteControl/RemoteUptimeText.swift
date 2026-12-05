@@ -1,41 +1,44 @@
 #if os(iOS) || os(macOS)
     import Library
+    import Perception
     import SwiftUI
 
     /// Shows the remote service uptime, mirroring the runtime duration the
     /// local service displays next to the stop button.
     public struct RemoteUptimeText: View {
-        @ObservedObject private var commandClient: CommandClient
+        private let commandClient: CommandClient
         @State private var currentTime = Date()
 
         private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
         public init(commandClient: CommandClient) {
-            _commandClient = ObservedObject(wrappedValue: commandClient)
+            self.commandClient = commandClient
         }
 
         public var body: some View {
-            // ZStack rather than Group: modifiers on a Group distribute to its
-            // children, and while uptime is nil there are no children, so
-            // onAppear/onChange would never fire and startedAt would never load.
-            ZStack {
-                if let uptime {
-                    Text(uptime)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                        .fixedSize()
+            WithPerceptionTracking {
+                // ZStack rather than Group: modifiers on a Group distribute to its
+                // children, and while uptime is nil there are no children, so
+                // onAppear/onChange would never fire and startedAt would never load.
+                ZStack {
+                    if let uptime {
+                        Text(uptime)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                            .fixedSize()
+                    }
                 }
-            }
-            .onAppear {
-                commandClient.loadStartedAt()
-            }
-            .onChangeCompat(of: commandClient.isConnected) { _ in
-                commandClient.loadStartedAt()
-            }
-            .onReceive(timer) { _ in
-                guard commandClient.startedAt != nil else { return }
-                currentTime = Date()
+                .onAppear {
+                    commandClient.loadStartedAt()
+                }
+                .onChangeCompat(of: commandClient.isConnected) { _ in
+                    commandClient.loadStartedAt()
+                }
+                .onReceive(timer) { _ in
+                    guard commandClient.startedAt != nil else { return }
+                    currentTime = Date()
+                }
             }
         }
 

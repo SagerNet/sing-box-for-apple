@@ -1,9 +1,10 @@
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
 public struct RemoteControlView: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
     @State private var isLoading = true
     @State private var servers: [RemoteServer] = []
     @State private var alert: AlertState?
@@ -103,7 +104,9 @@ public struct RemoteControlView: View {
                         .font(.callout)
                 } else {
                     ForEach(servers) { server in
-                        serverRow(server)
+                        WithPerceptionTracking {
+                            serverRow(server)
+                        }
                     }
                 }
             } header: {
@@ -151,7 +154,6 @@ public struct RemoteControlView: View {
             #endif
         }
 
-        @ViewBuilder
         private func serverSheet(_ server: RemoteServer?) -> some View {
             #if os(macOS)
                 NavigationSheet {
@@ -187,7 +189,7 @@ public struct RemoteControlView: View {
     /// the pushed view out.
     @MainActor
     private struct ServerActivateButton: View {
-        @EnvironmentObject private var environments: ExtensionEnvironments
+        @EnvironmentModel private var environments: ExtensionEnvironments
         @Environment(\.dismiss) private var dismiss
         @Environment(\.selection) private var selection
 

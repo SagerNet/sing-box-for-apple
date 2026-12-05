@@ -2,6 +2,7 @@ import CrashReporter
 import Foundation
 import Libbox
 import os
+import Perception
 import SwiftUI
 
 private let logger = Logger(category: "CrashReportManager")
@@ -30,9 +31,10 @@ public struct CrashReportFile: Identifiable, Hashable, Sendable {
 }
 
 @MainActor
-public class CrashReportManager: ObservableObject {
-    @Published public private(set) var reports: [CrashReport] = []
-    @Published public private(set) var unreadCount: Int = 0
+@Perceptible
+public class CrashReportManager {
+    public private(set) var reports: [CrashReport] = []
+    public private(set) var unreadCount: Int = 0
 
     public init() {}
 

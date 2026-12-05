@@ -1,5 +1,6 @@
 import Foundation
 import os
+import Perception
 import SwiftUI
 
 private let logger = Logger(category: "OOMReportManager")
@@ -27,9 +28,10 @@ public struct OOMReportFile: Identifiable, Hashable, Sendable {
 }
 
 @MainActor
-public class OOMReportManager: ObservableObject {
-    @Published public private(set) var reports: [OOMReport] = []
-    @Published public private(set) var unreadCount: Int = 0
+@Perceptible
+public class OOMReportManager {
+    public private(set) var reports: [OOMReport] = []
+    public private(set) var unreadCount: Int = 0
 
     public init() {}
 

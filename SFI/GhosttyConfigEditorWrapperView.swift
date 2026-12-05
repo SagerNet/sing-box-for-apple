@@ -3,7 +3,7 @@ import SwiftUI
 struct GhosttyConfigEditorWrapperView: View {
     @Binding var text: String
 
-    @StateObject private var controller = RunestoneEditorController()
+    @State private var controller = RunestoneEditorController()
 
     var body: some View {
         RunestoneTextView(

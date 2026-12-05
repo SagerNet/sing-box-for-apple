@@ -1,16 +1,17 @@
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
 public struct TailscaleEndpointView: View {
-    @ObservedObject var viewModel: TailscaleStatusViewModel
+    let viewModel: TailscaleStatusViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var showAuthURLQRCode = false
     #if !os(tvOS)
         @State private var sshPromptPeer: TailscalePeerData?
         @State private var sshPresentedSession: TailscaleSSHPresentedSession?
         @State private var pendingSSHSession: TailscaleSSHPresentedSession?
-        @EnvironmentObject private var sendManager: TaildropSendManager
+        @EnvironmentModel private var sendManager: TaildropSendManager
     #endif
     let endpointTag: String
 
@@ -28,117 +29,121 @@ public struct TailscaleEndpointView: View {
     }
 
     public var body: some View {
-        FormView {
-            if let endpoint {
-                Section("Status") {
-                    FormTextItem("State", "power") {
-                        HStack(spacing: 6) {
-                            Image(systemName: "circle.fill")
-                                .font(.system(size: 8))
-                                .foregroundStyle(stateColor(endpoint.backendState))
-                            Text(endpoint.stateText)
-                        }
-                    }
-                    if endpoint.backendState == "Running", let selfPeer = endpoint.selfPeer {
-                        FormNavigationLink {
-                            TailscalePeerView(viewModel: viewModel, endpointTag: endpointTag, stableID: selfPeer.stableID)
-                        } label: {
-                            HStack {
-                                Label("This Device", systemImage: "laptopcomputer")
-                                Spacer()
-                                Text(selfPeer.displayName)
-                                    .foregroundColor(.secondary)
-                                    .lineLimit(1)
+        WithPerceptionTracking {
+            FormView {
+                if let endpoint {
+                    Section("Status") {
+                        FormTextItem("State", "power") {
+                            HStack(spacing: 6) {
+                                Image(systemName: "circle.fill")
+                                    .font(.system(size: 8))
+                                    .foregroundStyle(stateColor(endpoint.backendState))
+                                Text(endpoint.stateText)
                             }
                         }
-                    }
-                    if endpoint.backendState == "Running", endpoint.hasExitNodeCandidates {
-                        FormNavigationLink {
-                            TailscaleExitNodePickerView(viewModel: viewModel, endpointTag: endpointTag)
-                        } label: {
-                            HStack {
-                                Label("Exit Node", systemImage: "arrow.triangle.turn.up.right.diamond")
-                                Spacer()
-                                Text(endpoint.exitNode?.displayName ?? String(localized: "Disabled"))
-                                    .foregroundColor(.secondary)
-                                    .lineLimit(1)
-                            }
-                        }
-                    }
-                    #if !os(tvOS)
-                        if endpoint.backendState == "Running", endpoint.pendingFileCount > 0 || sendManager.hasSessions(endpointTag: endpointTag) {
+                        if endpoint.backendState == "Running", let selfPeer = endpoint.selfPeer {
                             FormNavigationLink {
-                                TaildropView(endpointTag: endpointTag)
+                                TailscalePeerView(viewModel: viewModel, endpointTag: endpointTag, stableID: selfPeer.stableID)
                             } label: {
                                 HStack {
-                                    Label("Taildrop", systemImage: "tray.and.arrow.down")
+                                    Label("This Device", systemImage: "laptopcomputer")
                                     Spacer()
-                                    if sendManager.hasFailedSessions(endpointTag: endpointTag) {
-                                        Image(systemName: "exclamationmark.circle.fill")
-                                            .foregroundStyle(.red)
-                                    } else if endpoint.waitingFileCount > 0 {
-                                        Text(verbatim: "\(endpoint.waitingFileCount)")
-                                            .foregroundColor(.secondary)
-                                    } else if endpoint.receivingFileCount > 0 {
-                                        Text("Receive")
-                                            .foregroundColor(.secondary)
-                                    } else if sendManager.isSending(endpointTag: endpointTag) {
-                                        Text("Send")
-                                            .foregroundColor(.secondary)
+                                    Text(selfPeer.displayName)
+                                        .foregroundColor(.secondary)
+                                        .lineLimit(1)
+                                }
+                            }
+                        }
+                        if endpoint.backendState == "Running", endpoint.hasExitNodeCandidates {
+                            FormNavigationLink {
+                                TailscaleExitNodePickerView(viewModel: viewModel, endpointTag: endpointTag)
+                            } label: {
+                                HStack {
+                                    Label("Exit Node", systemImage: "arrow.triangle.turn.up.right.diamond")
+                                    Spacer()
+                                    Text(endpoint.exitNode?.displayName ?? String(localized: "Disabled"))
+                                        .foregroundColor(.secondary)
+                                        .lineLimit(1)
+                                }
+                            }
+                        }
+                        #if !os(tvOS)
+                            if endpoint.backendState == "Running", endpoint.pendingFileCount > 0 || sendManager.hasSessions(endpointTag: endpointTag) {
+                                FormNavigationLink {
+                                    TaildropView(endpointTag: endpointTag)
+                                } label: {
+                                    HStack {
+                                        Label("Taildrop", systemImage: "tray.and.arrow.down")
+                                        Spacer()
+                                        if sendManager.hasFailedSessions(endpointTag: endpointTag) {
+                                            Image(systemName: "exclamationmark.circle.fill")
+                                                .foregroundStyle(.red)
+                                        } else if endpoint.waitingFileCount > 0 {
+                                            Text(verbatim: "\(endpoint.waitingFileCount)")
+                                                .foregroundColor(.secondary)
+                                        } else if endpoint.receivingFileCount > 0 {
+                                            Text("Receive")
+                                                .foregroundColor(.secondary)
+                                        } else if sendManager.isSending(endpointTag: endpointTag) {
+                                            Text("Send")
+                                                .foregroundColor(.secondary)
+                                        }
                                     }
                                 }
                             }
-                        }
-                    #endif
-                    if !endpoint.authURL.isEmpty {
-                        if let url = URL(string: endpoint.authURL) {
-                            #if !os(tvOS)
-                                FormLink(destination: url) {
-                                    Label("Open Auth URL", systemImage: "arrow.up.forward.app")
+                        #endif
+                        if !endpoint.authURL.isEmpty {
+                            if let url = URL(string: endpoint.authURL) {
+                                #if !os(tvOS)
+                                    FormLink(destination: url) {
+                                        Label("Open Auth URL", systemImage: "arrow.up.forward.app")
+                                    }
+                                #endif
+                                FormButton {
+                                    showAuthURLQRCode = true
+                                } label: {
+                                    Label("Open Auth URL as QR Code", systemImage: "qrcode")
                                 }
-                            #endif
-                            FormButton {
-                                showAuthURLQRCode = true
-                            } label: {
-                                Label("Open Auth URL as QR Code", systemImage: "qrcode")
                             }
                         }
                     }
-                }
 
-                ForEach(endpoint.userGroups) { group in
-                    Section {
-                        ForEach(group.peers) { peer in
-                            peerLink(peer)
+                    ForEach(endpoint.userGroups) { group in
+                        Section {
+                            ForEach(group.peers) { peer in
+                                peerLink(peer)
+                            }
+                        } header: {
+                            Text(group.displayName.isEmpty ? group.loginName : group.displayName)
                         }
-                    } header: {
-                        Text(group.displayName.isEmpty ? group.loginName : group.displayName)
                     }
                 }
             }
-        }
-        .navigationTitle(navigationTitleKey)
-        .sheet(isPresented: $showAuthURLQRCode) {
-            if let endpoint {
-                URLQRCodeSheet(url: endpoint.authURL, title: String(localized: "Auth URL"))
+            .navigationTitle(navigationTitleKey)
+            .sheet(isPresented: $showAuthURLQRCode) {
+                WithPerceptionTracking {
+                    if let endpoint {
+                        URLQRCodeSheet(url: endpoint.authURL, title: String(localized: "Auth URL"))
+                    }
+                }
             }
-        }
-        .onChangeCompat(of: endpoint == nil) { isNil in
-            if isNil {
-                dismiss()
+            .onChangeCompat(of: endpoint == nil) { isNil in
+                if isNil {
+                    dismiss()
+                }
             }
-        }
-        #if !os(tvOS)
-        .platformSheet(item: $sshPromptPeer, size: PlatformSheetSize(minWidth: 360, minHeight: 220), onDismiss: {
-            if let session = pendingSSHSession {
-                pendingSSHSession = nil
-                sshPresentedSession = session
+            #if !os(tvOS)
+            .platformSheet(item: $sshPromptPeer, size: PlatformSheetSize(minWidth: 360, minHeight: 220), onDismiss: {
+                if let session = pendingSSHSession {
+                    pendingSSHSession = nil
+                    sshPresentedSession = session
+                }
+            }) { peer in
+                TailscaleSSHPromptView(peer: peer, endpointTag: endpointTag, onConnect: { session in pendingSSHSession = session })
             }
-        }) { peer in
-            TailscaleSSHPromptView(peer: peer, endpointTag: endpointTag, onConnect: { session in pendingSSHSession = session })
+            .terminalPresentation(item: $sshPresentedSession)
+            #endif
         }
-        .terminalPresentation(item: $sshPresentedSession)
-        #endif
     }
 
     private func peerLink(_ peer: TailscalePeerData) -> some View {

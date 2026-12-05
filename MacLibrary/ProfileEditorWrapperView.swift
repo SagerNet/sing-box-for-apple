@@ -1,40 +1,43 @@
 import ApplicationLibrary
 import Libbox
+import Perception
 import SwiftUI
 
 struct ProfileEditorWrapperView: View {
     @Binding var text: String
     let isEditable: Bool
 
-    @StateObject private var controller = CodeEditEditorController()
+    @State private var controller = CodeEditEditorController()
     @State private var configurationError: String?
     @State private var validationTask: Task<Void, Never>?
 
     var body: some View {
-        VStack(spacing: 0) {
-            CodeEditTextView(text: $text, isEditable: isEditable, editorController: controller, enableConfigCompletion: true)
+        WithPerceptionTracking {
+            VStack(spacing: 0) {
+                CodeEditTextView(text: $text, isEditable: isEditable, editorController: controller, enableConfigCompletion: true)
 
-            if isEditable {
-                EditorToolbarView(
-                    canUndo: controller.canUndo,
-                    canRedo: controller.canRedo,
-                    onUndo: { controller.undo() },
-                    onRedo: { controller.redo() },
-                    onFormat: { formatConfiguration() },
-                    onInsertSymbol: { controller.insertSymbol($0) },
-                    configurationError: configurationError,
-                    onDismissError: { configurationError = nil }
-                )
+                if isEditable {
+                    EditorToolbarView(
+                        canUndo: controller.canUndo,
+                        canRedo: controller.canRedo,
+                        onUndo: { controller.undo() },
+                        onRedo: { controller.redo() },
+                        onFormat: { formatConfiguration() },
+                        onInsertSymbol: { controller.insertSymbol($0) },
+                        configurationError: configurationError,
+                        onDismissError: { configurationError = nil }
+                    )
+                }
             }
-        }
-        .onChangeCompat(of: text) {
-            if isEditable {
-                applyValidationAction(ProfileValidationGate.action(for: .textChanged, popupVisible: controller.isCompletionPopupVisible))
+            .onChangeCompat(of: text) {
+                if isEditable {
+                    applyValidationAction(ProfileValidationGate.action(for: .textChanged, popupVisible: controller.isCompletionPopupVisible))
+                }
             }
-        }
-        .onChangeCompat(of: controller.isCompletionPopupVisible) {
-            if isEditable, !controller.isCompletionPopupVisible {
-                applyValidationAction(ProfileValidationGate.action(for: .popupClosed, popupVisible: false))
+            .onChangeCompat(of: controller.isCompletionPopupVisible) {
+                if isEditable, !controller.isCompletionPopupVisible {
+                    applyValidationAction(ProfileValidationGate.action(for: .popupClosed, popupVisible: false))
+                }
             }
         }
     }

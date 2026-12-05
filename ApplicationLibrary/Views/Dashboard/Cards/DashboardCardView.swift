@@ -2,11 +2,11 @@ import SwiftUI
 
 public struct DashboardCardView<Content: View>: View {
     private let title: String
-    @ViewBuilder private let content: () -> Content
+    private let content: Content
 
-    public init(title: String, @ViewBuilder content: @escaping () -> Content) {
+    public init(title: String, @ViewBuilder content: () -> Content) {
         self.title = title
-        self.content = content
+        self.content = content()
     }
 
     public var body: some View {
@@ -16,7 +16,7 @@ public struct DashboardCardView<Content: View>: View {
                     .font(.headline)
                     .foregroundStyle(.primary)
             }
-            content()
+            content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         #if os(tvOS)

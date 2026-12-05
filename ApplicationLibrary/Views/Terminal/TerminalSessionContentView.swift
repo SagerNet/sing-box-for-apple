@@ -1,11 +1,12 @@
 #if canImport(GhosttyTerminal)
     import GhosttyTerminal
     import Library
+    import Perception
     import SwiftUI
 
     @MainActor
     struct TerminalSessionContentView: View {
-        @ObservedObject var viewModel: TerminalWrapperViewModel
+        let viewModel: TerminalWrapperViewModel
         let presentedSession: TailscaleSSHPresentedSession
         var isActive: Bool = true
         var onCloseSession: (() -> Void)?
@@ -13,70 +14,72 @@
         @Environment(\.colorScheme) private var colorScheme
 
         var body: some View {
-            ZStack {
-                backgroundColor
-                    .ignoresSafeArea()
-                if let terminalState = viewModel.terminalState {
-                    TailsshTerminalSurfaceView(
-                        state: terminalState,
-                        extras: viewModel.extras,
-                        isActive: isActive
-                    )
-                    .opacity(viewModel.hasReceivedOutput ? 1 : 0)
-                }
-                Group {
-                    if viewModel.phase == .connecting || (viewModel.phase == .running && !viewModel.hasReceivedOutput) {
-                        VStack(spacing: 16) {
-                            ProgressView()
-                                .controlSize(.large)
-                            if let banner = viewModel.authBanner, !banner.isEmpty {
-                                Text(Self.bannerAttributedString(banner))
-                                    .font(.callout)
-                                    .multilineTextAlignment(.leading)
-                                    .foregroundColor(.primary)
-                                    .padding()
-                                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
-                                    .padding(.horizontal)
-                                    .frame(maxWidth: 480)
-                                    .textSelection(.enabled)
-                            }
-                        }
-                    } else if case let .finished(reason) = viewModel.phase {
-                        VStack {
-                            Spacer()
-                            if let banner = viewModel.authBanner, !banner.isEmpty {
-                                Text(Self.bannerAttributedString(banner))
-                                    .font(.callout)
-                                    .multilineTextAlignment(.leading)
-                                    .foregroundColor(.primary)
-                                    .padding()
-                                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
-                                    .padding(.horizontal)
-                                    .frame(maxWidth: 480)
-                                    .textSelection(.enabled)
-                            }
-                            HStack(spacing: 12) {
-                                Text(reason.displayText)
-                                    .font(.callout)
-                                    .multilineTextAlignment(.leading)
-                                    .textSelection(.enabled)
-                                Spacer(minLength: 8)
-                                Button("Close") {
-                                    if let onCloseSession {
-                                        onCloseSession()
-                                    } else {
-                                        dismiss()
-                                    }
+            WithPerceptionTracking {
+                ZStack {
+                    backgroundColor
+                        .ignoresSafeArea()
+                    if let terminalState = viewModel.terminalState {
+                        TailsshTerminalSurfaceView(
+                            state: terminalState,
+                            extras: viewModel.extras,
+                            isActive: isActive
+                        )
+                        .opacity(viewModel.hasReceivedOutput ? 1 : 0)
+                    }
+                    Group {
+                        if viewModel.phase == .connecting || (viewModel.phase == .running && !viewModel.hasReceivedOutput) {
+                            VStack(spacing: 16) {
+                                ProgressView()
+                                    .controlSize(.large)
+                                if let banner = viewModel.authBanner, !banner.isEmpty {
+                                    Text(Self.bannerAttributedString(banner))
+                                        .font(.callout)
+                                        .multilineTextAlignment(.leading)
+                                        .foregroundColor(.primary)
+                                        .padding()
+                                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
+                                        .padding(.horizontal)
+                                        .frame(maxWidth: 480)
+                                        .textSelection(.enabled)
                                 }
-                                .buttonStyle(.borderedProminent)
                             }
-                            .padding()
-                            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
-                            .padding()
+                        } else if case let .finished(reason) = viewModel.phase {
+                            VStack {
+                                Spacer()
+                                if let banner = viewModel.authBanner, !banner.isEmpty {
+                                    Text(Self.bannerAttributedString(banner))
+                                        .font(.callout)
+                                        .multilineTextAlignment(.leading)
+                                        .foregroundColor(.primary)
+                                        .padding()
+                                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
+                                        .padding(.horizontal)
+                                        .frame(maxWidth: 480)
+                                        .textSelection(.enabled)
+                                }
+                                HStack(spacing: 12) {
+                                    Text(reason.displayText)
+                                        .font(.callout)
+                                        .multilineTextAlignment(.leading)
+                                        .textSelection(.enabled)
+                                    Spacer(minLength: 8)
+                                    Button("Close") {
+                                        if let onCloseSession {
+                                            onCloseSession()
+                                        } else {
+                                            dismiss()
+                                        }
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                }
+                                .padding()
+                                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                                .padding()
+                            }
                         }
                     }
+                    .environment(\.colorScheme, overlayColorScheme)
                 }
-                .environment(\.colorScheme, overlayColorScheme)
             }
         }
 

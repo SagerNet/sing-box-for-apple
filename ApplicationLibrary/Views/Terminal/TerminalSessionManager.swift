@@ -1,24 +1,24 @@
 #if canImport(GhosttyTerminal) && os(iOS)
-    import Combine
     import Foundation
     import Library
+    import Perception
     import SwiftUI
 
     @MainActor
-    final class TerminalSessionManager: ObservableObject {
+    @Perceptible
+    final class TerminalSessionManager {
         struct ManagedSession: Identifiable {
             let id: UUID
             let presentedSession: TailscaleSSHPresentedSession
             let viewModel: TerminalWrapperViewModel
         }
 
-        @Published private(set) var sessions: [ManagedSession] = []
-        @Published var activeSessionID: UUID?
-        var onDismissAll: (() -> Void)?
+        private(set) var sessions: [ManagedSession] = []
+        var activeSessionID: UUID?
+        @PerceptionIgnored var onDismissAll: (() -> Void)?
 
-        private var pendingSessions: [UUID: Task<Void, Never>] = [:]
-        private var phaseCancellables: [UUID: AnyCancellable] = [:]
-        private var viewModelCancellables: [UUID: AnyCancellable] = [:]
+        @PerceptionIgnored private var pendingSessions: [UUID: Task<Void, Never>] = [:]
+        @PerceptionIgnored private var cleanExitObservations: [UUID: Task<Void, Error>] = [:]
 
         var activeSession: ManagedSession? {
             sessions.first { $0.id == activeSessionID }
@@ -58,21 +58,13 @@
                 sessions.append(managed)
                 activeSessionID = presented.id
 
-                viewModelCancellables[presented.id] = vm.objectWillChange.sink { [weak self] _ in
-                    self?.objectWillChange.send()
-                }
-
-                phaseCancellables[presented.id] = vm.$phase
-                    .dropFirst()
-                    .sink { [weak self] phase in
-                        if case .finished(.cleanExit) = phase {
-                            let sessionID = presented.id
-                            Task { @MainActor [weak self] in
-                                try? await Task.sleep(nanoseconds: NSEC_PER_SEC)
-                                self?.closeSession(id: sessionID)
-                            }
-                        }
+                cleanExitObservations[presented.id] = Task { [weak self] in
+                    for await exitedCleanly in Perceptions({ vm.phase == .finished(reason: .cleanExit) }) where exitedCleanly {
+                        try await Task.sleep(nanoseconds: NSEC_PER_SEC)
+                        self?.closeSession(id: presented.id)
+                        return
                     }
+                }
 
                 await vm.start(presented)
             }
@@ -83,8 +75,7 @@
             guard let index = sessions.firstIndex(where: { $0.id == id }) else { return }
             let session = sessions[index]
             Task { await session.viewModel.disconnect() }
-            phaseCancellables.removeValue(forKey: id)
-            viewModelCancellables.removeValue(forKey: id)
+            cleanExitObservations.removeValue(forKey: id)?.cancel()
             sessions.remove(at: index)
 
             if activeSessionID == id {
@@ -104,8 +95,10 @@
             for session in sessions {
                 Task { await session.viewModel.disconnect() }
             }
-            phaseCancellables.removeAll()
-            viewModelCancellables.removeAll()
+            for observation in cleanExitObservations.values {
+                observation.cancel()
+            }
+            cleanExitObservations.removeAll()
             sessions.removeAll()
         }
 

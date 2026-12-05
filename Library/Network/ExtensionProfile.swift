@@ -2,6 +2,7 @@ import Foundation
 import Libbox
 import NetworkExtension
 import os
+import Perception
 #if os(iOS)
     import FileProvider
 #endif
@@ -9,16 +10,17 @@ import os
 private let logger = Logger(category: "ExtensionProfile")
 
 @MainActor
-public class ExtensionProfile: ObservableObject {
+@Perceptible
+public class ExtensionProfile {
     public static let controlKind = AppConfiguration.widgetControlKind
 
     private let manager: NEVPNManager?
-    private var connection: NEVPNConnection?
-    private var observer: Any?
+    @PerceptionIgnored private var connection: NEVPNConnection?
+    @PerceptionIgnored private var observer: Any?
     private let isMock: Bool
 
-    @Published public var status: NEVPNStatus
-    @Published public var connectedDate: Date?
+    public var status: NEVPNStatus
+    public var connectedDate: Date?
 
     public init(_ manager: NEVPNManager) {
         self.manager = manager
@@ -137,12 +139,10 @@ public class ExtensionProfile: ObservableObject {
     public func updateOnDemand(enabled: Bool, useDefaultRules: Bool) async throws {
         guard let manager else { return }
         manager.isOnDemandEnabled = enabled
-        if !enabled {
-            if let proto = manager.protocolConfiguration as? NETunnelProviderProtocol {
-                var config = proto.providerConfiguration ?? [:]
-                if config.removeValue(forKey: "wasOnDemandEnabled") != nil {
-                    proto.providerConfiguration = config
-                }
+        if !enabled, let proto = manager.protocolConfiguration as? NETunnelProviderProtocol {
+            var config = proto.providerConfiguration ?? [:]
+            if config.removeValue(forKey: "wasOnDemandEnabled") != nil {
+                proto.providerConfiguration = config
             }
         }
         await setOnDemandRules(useDefaultRules: useDefaultRules)

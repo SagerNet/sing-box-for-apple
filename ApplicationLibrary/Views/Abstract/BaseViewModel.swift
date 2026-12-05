@@ -1,9 +1,11 @@
+import Perception
 import SwiftUI
 
 @MainActor
-open class BaseViewModel: ObservableObject {
-    @Published public var alert: AlertState?
-    @Published public var isLoading = false
+@Perceptible
+open class BaseViewModel {
+    public var alert: AlertState?
+    public var isLoading = false
 
     public init() {}
 

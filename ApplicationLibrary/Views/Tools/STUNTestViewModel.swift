@@ -1,20 +1,22 @@
 import Foundation
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
+@Perceptible
 public final class STUNTestViewModel: BaseViewModel, OutboundSelectable {
-    @Published public var phase: Int32 = -1
-    @Published public var externalAddr: String = ""
-    @Published public var latencyMs: Int32 = 0
-    @Published public var natMapping: Int32 = 0
-    @Published public var natFiltering: Int32 = 0
-    @Published public var natTypeSupported: Bool = false
-    @Published public var isRunning = false
-    @Published public var selectedOutbound: String = ""
+    public var phase: Int32 = -1
+    public var externalAddr: String = ""
+    public var latencyMs: Int32 = 0
+    public var natMapping: Int32 = 0
+    public var natFiltering: Int32 = 0
+    public var natTypeSupported: Bool = false
+    public var isRunning = false
+    public var selectedOutbound: String = ""
 
-    @Published public var server: String = LibboxSTUNDefaultServer {
+    public var server: String = LibboxSTUNDefaultServer {
         didSet {
             guard !isLoadingPreferences else { return }
             saveServerTask?.cancel()
@@ -26,11 +28,11 @@ public final class STUNTestViewModel: BaseViewModel, OutboundSelectable {
         }
     }
 
-    private var isLoadingPreferences = false
-    private var saveServerTask: Task<Void, Never>?
-    private var standaloneTest: LibboxSTUNTest?
-    private var stunSession: LibboxSTUNTestSession?
-    private var runningTask: Task<Void, Never>?
+    @PerceptionIgnored private var isLoadingPreferences = false
+    @PerceptionIgnored private var saveServerTask: Task<Void, Never>?
+    @PerceptionIgnored private var standaloneTest: LibboxSTUNTest?
+    @PerceptionIgnored private var stunSession: LibboxSTUNTestSession?
+    @PerceptionIgnored private var runningTask: Task<Void, Never>?
 
     public func loadPreferences() async {
         isLoadingPreferences = true

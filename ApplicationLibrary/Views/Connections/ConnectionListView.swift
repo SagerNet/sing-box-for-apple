@@ -1,4 +1,5 @@
 import Library
+import Perception
 import SwiftUI
 #if canImport(UIKit) && !os(tvOS)
     import UIKit
@@ -6,89 +7,97 @@ import SwiftUI
 
 @MainActor
 public struct ConnectionListView: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
-    @StateObject private var viewModel = ConnectionListViewModel()
+    @EnvironmentModel private var environments: ExtensionEnvironments
+    @State private var viewModel = ConnectionListViewModel()
 
     public init() {}
 
     public var body: some View {
-        ConnectionListContentView(dataModel: viewModel.dataModel, stateFilter: viewModel.connectionStateFilter, searchText: viewModel.searchText)
-        #if os(iOS)
-            .toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    ConnectionMenuButton(
-                        connectionStateFilter: $viewModel.connectionStateFilter,
-                        connectionSort: $viewModel.connectionSort,
-                        closeAllConnections: viewModel.closeAllConnections
-                    )
-                }
-            }
-        #elseif os(macOS)
-            .applySearchable(text: $viewModel.searchText, isSearching: $viewModel.isSearching, shouldShow: viewModel.isSearching)
-            .toolbar {
-                ToolbarItemGroup {
-                    if #available(macOS 14.0, *) {
-                        Button(action: viewModel.toggleSearch) {
-                            Label("Search", systemImage: "magnifyingglass")
-                        }
+        WithPerceptionTracking {
+            @Bindable var viewModel = viewModel
+            ConnectionListContentView(dataModel: viewModel.dataModel, stateFilter: viewModel.connectionStateFilter, searchText: viewModel.searchText)
+            #if os(iOS)
+                .toolbar {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        ConnectionMenuButton(
+                            connectionStateFilter: $viewModel.connectionStateFilter,
+                            connectionSort: $viewModel.connectionSort,
+                            closeAllConnections: viewModel.closeAllConnections
+                        )
                     }
-                    ConnectionMenuView(
-                        connectionStateFilter: $viewModel.connectionStateFilter,
-                        connectionSort: $viewModel.connectionSort,
-                        closeAllConnections: viewModel.closeAllConnections
-                    )
                 }
-            }
-        #endif
-            .alert($viewModel.alert)
-            .onAppear {
-                if !environments.connectionSearchText.isEmpty {
-                    viewModel.searchText = environments.connectionSearchText
-                    viewModel.isSearching = true
+            #elseif os(macOS)
+                .applySearchable(text: $viewModel.searchText, isSearching: $viewModel.isSearching, shouldShow: viewModel.isSearching)
+                .toolbar {
+                    ToolbarItemGroup {
+                        if #available(macOS 14.0, *) {
+                            Button(action: viewModel.toggleSearch) {
+                                Label("Search", systemImage: "magnifyingglass")
+                            }
+                        }
+                        ConnectionMenuView(
+                            connectionStateFilter: $viewModel.connectionStateFilter,
+                            connectionSort: $viewModel.connectionSort,
+                            closeAllConnections: viewModel.closeAllConnections
+                        )
+                    }
                 }
-                viewModel.connect()
-            }
-            .onDisappear {
-                environments.connectionSearchText = viewModel.searchText
-                viewModel.disconnect()
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-        #if os(iOS)
-            .background(Color(uiColor: .systemGroupedBackground))
-        #endif
+            #endif
+                .alert($viewModel.alert)
+                .onAppear {
+                    if !environments.connectionSearchText.isEmpty {
+                        viewModel.searchText = environments.connectionSearchText
+                        viewModel.isSearching = true
+                    }
+                    viewModel.connect()
+                }
+                .onDisappear {
+                    environments.connectionSearchText = viewModel.searchText
+                    viewModel.disconnect()
+                }
+                .task {
+                    await viewModel.dataModel.observe()
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            #if os(iOS)
+                .background(Color(uiColor: .systemGroupedBackground))
+            #endif
+        }
     }
 }
 
 private struct ConnectionListContentView: View {
-    @ObservedObject var dataModel: ConnectionDataModel
+    let dataModel: ConnectionDataModel
     let stateFilter: ConnectionStateFilter
     let searchText: String
 
     var body: some View {
-        VStack {
-            if dataModel.isLoading {
-                Text("Loading...")
-            } else if dataModel.filteredConnections.isEmpty {
-                if !searchText.isEmpty {
-                    Text("No matching connections")
-                } else {
-                    switch stateFilter {
-                    case .all:
-                        Text("No connections")
-                    case .active:
-                        Text("No active connections")
-                    case .closed:
-                        Text("No closed connections")
-                    }
-                }
-            } else {
-                ScrollView {
-                    LazyVStack {
-                        ForEach(dataModel.filteredConnections, id: \.id) { it in
-                            ConnectionView(it)
+        WithPerceptionTracking {
+            VStack {
+                if dataModel.isLoading {
+                    Text("Loading...")
+                } else if dataModel.filteredConnections.isEmpty {
+                    if !searchText.isEmpty {
+                        Text("No matching connections")
+                    } else {
+                        switch stateFilter {
+                        case .all:
+                            Text("No connections")
+                        case .active:
+                            Text("No active connections")
+                        case .closed:
+                            Text("No closed connections")
                         }
                     }
-                    .padding()
+                } else {
+                    ScrollView {
+                        LazyVStack {
+                            ForEach(dataModel.filteredConnections, id: \.id) { it in
+                                ConnectionView(it)
+                            }
+                        }
+                        .padding()
+                    }
                 }
             }
         }

@@ -1,8 +1,9 @@
 import Library
+import Perception
 import SwiftUI
 
 struct PacketTunnelView: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
     @State private var isLoading = true
     @State private var alert: AlertState?
 

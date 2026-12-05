@@ -1,35 +1,38 @@
 import ApplicationLibrary
 import Libbox
+import Perception
 import SwiftUI
 
 struct ProfileEditorWrapperView: View {
     @Binding var text: String
     let isEditable: Bool
 
-    @StateObject private var controller = RunestoneEditorController()
+    @State private var controller = RunestoneEditorController()
     @State private var configurationError: String?
     @State private var validationTask: Task<Void, Never>?
 
     var body: some View {
-        VStack(spacing: 0) {
-            RunestoneTextView(text: $text, isEditable: isEditable, controller: controller)
+        WithPerceptionTracking {
+            VStack(spacing: 0) {
+                RunestoneTextView(text: $text, isEditable: isEditable, controller: controller)
 
-            if isEditable {
-                EditorToolbarView(
-                    canUndo: controller.canUndo,
-                    canRedo: controller.canRedo,
-                    onUndo: { controller.undo() },
-                    onRedo: { controller.redo() },
-                    onFormat: { formatConfiguration() },
-                    onInsertSymbol: { controller.insertSymbol($0) },
-                    configurationError: configurationError,
-                    onDismissError: { configurationError = nil }
-                )
+                if isEditable {
+                    EditorToolbarView(
+                        canUndo: controller.canUndo,
+                        canRedo: controller.canRedo,
+                        onUndo: { controller.undo() },
+                        onRedo: { controller.redo() },
+                        onFormat: { formatConfiguration() },
+                        onInsertSymbol: { controller.insertSymbol($0) },
+                        configurationError: configurationError,
+                        onDismissError: { configurationError = nil }
+                    )
+                }
             }
-        }
-        .onChangeCompat(of: text) {
-            if isEditable {
-                scheduleValidation()
+            .onChangeCompat(of: text) {
+                if isEditable {
+                    scheduleValidation()
+                }
             }
         }
     }

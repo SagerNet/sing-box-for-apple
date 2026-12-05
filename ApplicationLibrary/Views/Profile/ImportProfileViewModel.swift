@@ -4,16 +4,18 @@
     import Libbox
     import Library
     import Network
+    import Perception
     import SwiftUI
 
     @MainActor
+    @Perceptible
     public final class ImportProfileViewModel: BaseViewModel {
-        @Published public var selected = false
-        @Published public var connection: NWConnection?
-        @Published public var socket: NWSocket?
-        @Published public var profiles: [LibboxProfilePreview]?
-        @Published public var isImporting = false
-        @Published public var importSucceeded = false
+        public var selected = false
+        @PerceptionIgnored public var connection: NWConnection?
+        @PerceptionIgnored public var socket: NWSocket?
+        public var profiles: [LibboxProfilePreview]?
+        public var isImporting = false
+        public var importSucceeded = false
 
         public func reset() {
             if let connection {
@@ -106,10 +108,7 @@
         }
 
         public func selectProfile(profileID: Int64) {
-            guard let connection else {
-                return
-            }
-            guard let socket else {
+            guard let connection, let socket else {
                 return
             }
             connection.stateUpdateHandler = nil

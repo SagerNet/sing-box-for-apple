@@ -1,14 +1,15 @@
 import Foundation
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
 public struct OverviewView: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
-    @EnvironmentObject private var profile: ExtensionProfile
-    @StateObject private var coordinator = OverviewViewModel()
-    @ObservedObject private var configuration: DashboardCardConfiguration
+    @EnvironmentModel private var environments: ExtensionEnvironments
+    @EnvironmentModel private var profile: ExtensionProfile
+    @State private var coordinator = OverviewViewModel()
+    private let configuration: DashboardCardConfiguration
     #if os(iOS)
         @Environment(\.tabBottomInset) private var bottomInset
     #endif
@@ -29,41 +30,44 @@ public struct OverviewView: View {
         _selectedProfileID = selectedProfileID
         _systemProxyAvailable = systemProxyAvailable
         _systemProxyEnabled = systemProxyEnabled
-        _configuration = ObservedObject(wrappedValue: cardConfiguration)
+        configuration = cardConfiguration
     }
 
     public var body: some View {
-        Group {
-            if configuration.isLoading {
-                ProgressView()
-            } else {
-                #if os(iOS)
-                    if #available(iOS 17.0, *) {
+        WithPerceptionTracking {
+            @Bindable var coordinator = coordinator
+            Group {
+                if configuration.isLoading {
+                    ProgressView()
+                } else {
+                    #if os(iOS)
+                        if #available(iOS 17.0, *) {
+                            ScrollView {
+                                cardGrid
+                                    .padding()
+                                    .environment(\.tabBottomInset, 0)
+                            }
+                            .contentMargins(.bottom, bottomInset > 0 ? bottomInset : nil, for: .scrollContent)
+                            .contentMargins(.bottom, bottomInset > 0 ? bottomInset : nil, for: .scrollIndicators)
+                        } else {
+                            ScrollView {
+                                cardGrid
+                                    .padding()
+                                    .padding(.bottom, bottomInset)
+                                    .environment(\.tabBottomInset, 0)
+                            }
+                        }
+                    #else
                         ScrollView {
                             cardGrid
                                 .padding()
-                                .environment(\.tabBottomInset, 0)
                         }
-                        .contentMargins(.bottom, bottomInset > 0 ? bottomInset : nil, for: .scrollContent)
-                        .contentMargins(.bottom, bottomInset > 0 ? bottomInset : nil, for: .scrollIndicators)
-                    } else {
-                        ScrollView {
-                            cardGrid
-                                .padding()
-                                .padding(.bottom, bottomInset)
-                                .environment(\.tabBottomInset, 0)
-                        }
-                    }
-                #else
-                    ScrollView {
-                        cardGrid
-                            .padding()
-                    }
-                #endif
+                    #endif
+                }
             }
+            .alert($coordinator.alert)
+            .disabled(!Variant.screenshotMode && (!profile.status.isSwitchable || coordinator.reasserting))
         }
-        .alert($coordinator.alert)
-        .disabled(!Variant.screenshotMode && (!profile.status.isSwitchable || coordinator.reasserting))
     }
 
     @ViewBuilder
@@ -103,16 +107,16 @@ public struct OverviewView: View {
         switch card {
         case .status:
             StatusCard()
-                .environmentObject(environments.commandClient)
+                .environmentModel(environments.commandClient)
         case .connections:
             ConnectionsCard()
-                .environmentObject(environments.commandClient)
+                .environmentModel(environments.commandClient)
         case .uploadTraffic:
             UploadTrafficCard()
-                .environmentObject(environments.commandClient)
+                .environmentModel(environments.commandClient)
         case .downloadTraffic:
             DownloadTrafficCard()
-                .environmentObject(environments.commandClient)
+                .environmentModel(environments.commandClient)
         case .httpProxy:
             HTTPProxyCard(
                 systemProxyAvailable: $systemProxyAvailable,
@@ -122,7 +126,7 @@ public struct OverviewView: View {
             }
         case .clashMode:
             ClashModeCard()
-                .environmentObject(environments.commandClient)
+                .environmentModel(environments.commandClient)
         case .profile:
             ProfileCard(
                 profileList: $profileList,

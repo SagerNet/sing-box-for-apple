@@ -1,4 +1,5 @@
 import Library
+import Perception
 import SwiftUI
 
 public enum SheetSize {
@@ -39,11 +40,13 @@ public struct NavigationSheet<Content: View>: View {
     }
 
     public var body: some View {
-        #if os(macOS)
-            macOSBody
-        #else
-            iOSBody
-        #endif
+        WithPerceptionTracking {
+            #if os(macOS)
+                macOSBody
+            #else
+                iOSBody
+            #endif
+        }
     }
 
     #if os(macOS)

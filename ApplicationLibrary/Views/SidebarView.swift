@@ -1,4 +1,5 @@
 import Library
+import Perception
 import SwiftUI
 
 #if !os(tvOS)
@@ -19,61 +20,62 @@ import SwiftUI
     private struct SidebarContentView: View {
         @Binding var selection: NavigationPage
         @Binding var localSelection: NavigationPage
-        @ObservedObject var profile: ExtensionProfile
-        @EnvironmentObject private var sendManager: TaildropSendManager
+        let profile: ExtensionProfile
+        @EnvironmentModel private var sendManager: TaildropSendManager
         var environments: ExtensionEnvironments
-
-        private var hasGroups: Bool {
-            Variant.screenshotMode || environments.commandClient.groups?.isEmpty == false
-        }
+        @State private var hasGroups = false
 
         var body: some View {
-            List(selection: $localSelection.optionalSelection) {
-                if profile.status.isConnectedStrict {
-                    NavigationPage.dashboard.label.tag(NavigationPage.dashboard)
-                    if hasGroups {
-                        NavigationPage.groups.label.tag(NavigationPage.groups)
-                    }
-                    NavigationPage.connections.label.tag(NavigationPage.connections)
-                    ForEach(NavigationPage.sidebarDefaultPages, id: \.self) { it in
-                        it.label
-                            .badge(it == .tools ? environments.toolsBadgeCount + sendManager.failedSessionCount : 0)
-                    }
-                } else {
-                    ForEach(NavigationPage.allCases.filter { $0.visible(profile) }, id: \.self) { it in
-                        it.label
-                            .badge(it == .tools ? environments.toolsBadgeCount + sendManager.failedSessionCount : 0)
-                    }
-                }
-            }
-            .listStyle(.sidebar)
-            .scrollDisabled(true)
-            .onAppear {
-                localSelection = selection
-            }
-            .onChangeCompat(of: selection) { newValue in
-                if localSelection != newValue {
-                    localSelection = newValue
-                }
-            }
-            .onChangeCompat(of: localSelection) { newValue in
-                if selection != newValue {
-                    Task { @MainActor in
-                        selection = newValue
+            WithPerceptionTracking {
+                let toolsBadgeCount = environments.toolsBadgeCount + sendManager.failedSessionCount
+                List(selection: $localSelection.optionalSelection) {
+                    if profile.status.isConnectedStrict {
+                        NavigationPage.dashboard.label.tag(NavigationPage.dashboard)
+                        if hasGroups {
+                            NavigationPage.groups.label.tag(NavigationPage.groups)
+                        }
+                        NavigationPage.connections.label.tag(NavigationPage.connections)
+                        ForEach(NavigationPage.sidebarDefaultPages, id: \.self) { it in
+                            it.label
+                                .badge(it == .tools ? toolsBadgeCount : 0)
+                        }
+                    } else {
+                        ForEach(NavigationPage.allCases.filter { $0.visible(profile) }, id: \.self) { it in
+                            it.label
+                                .badge(it == .tools ? toolsBadgeCount : 0)
+                        }
                     }
                 }
-            }
-            .onChangeCompat(of: profile.status) {
-                if !localSelection.visible(profile) {
-                    Task { @MainActor in
-                        localSelection = .dashboard
+                .listStyle(.sidebar)
+                .scrollDisabled(true)
+                .onAppear {
+                    localSelection = selection
+                }
+                .onChangeCompat(of: selection) { newValue in
+                    if localSelection != newValue {
+                        localSelection = newValue
                     }
                 }
-            }
-            .onReceive(environments.commandClient.$groups) { groups in
-                if localSelection == .groups, groups?.isEmpty != false {
-                    Task { @MainActor in
-                        localSelection = .dashboard
+                .onChangeCompat(of: localSelection) { newValue in
+                    if selection != newValue {
+                        Task { @MainActor in
+                            selection = newValue
+                        }
+                    }
+                }
+                .onChangeCompat(of: profile.status) {
+                    if !localSelection.visible(profile) {
+                        Task { @MainActor in
+                            localSelection = .dashboard
+                        }
+                    }
+                }
+                .task { [commandClient = environments.commandClient] in
+                    for await newValue in Perceptions({ Variant.screenshotMode || commandClient.groups?.isEmpty == false }) {
+                        hasGroups = newValue
+                        if !newValue, localSelection == .groups {
+                            localSelection = .dashboard
+                        }
                     }
                 }
             }
@@ -84,64 +86,63 @@ import SwiftUI
     private struct RemoteSidebarContentView: View {
         @Binding var selection: NavigationPage
         @Binding var localSelection: NavigationPage
-        @ObservedObject var environments: ExtensionEnvironments
-        @EnvironmentObject private var sendManager: TaildropSendManager
+        let environments: ExtensionEnvironments
+        @EnvironmentModel private var sendManager: TaildropSendManager
         @State private var hasGroups = false
-        @State private var isConnected = false
 
         var body: some View {
-            List(selection: $localSelection.optionalSelection) {
-                NavigationPage.dashboard.label.tag(NavigationPage.dashboard)
-                if hasGroups {
-                    NavigationPage.groups.label.tag(NavigationPage.groups)
-                }
-                if isConnected {
-                    NavigationPage.connections.label.tag(NavigationPage.connections)
-                }
-                ForEach(NavigationPage.sidebarDefaultPages, id: \.self) { it in
-                    it.label
-                        .badge(it == .tools ? environments.toolsBadgeCount + sendManager.failedSessionCount : 0)
-                }
-            }
-            .listStyle(.sidebar)
-            .scrollDisabled(true)
-            .onAppear {
-                localSelection = selection
-                hasGroups = environments.commandClient.groups?.isEmpty == false
-                isConnected = environments.commandClient.isConnected
-            }
-            .onChangeCompat(of: selection) { newValue in
-                if localSelection != newValue {
-                    localSelection = newValue
-                }
-            }
-            .onChangeCompat(of: localSelection) { newValue in
-                if selection != newValue {
-                    Task { @MainActor in
-                        selection = newValue
+            WithPerceptionTracking {
+                let toolsBadgeCount = environments.toolsBadgeCount + sendManager.failedSessionCount
+                List(selection: $localSelection.optionalSelection) {
+                    NavigationPage.dashboard.label.tag(NavigationPage.dashboard)
+                    if hasGroups {
+                        NavigationPage.groups.label.tag(NavigationPage.groups)
+                    }
+                    if environments.commandClient.isConnected {
+                        NavigationPage.connections.label.tag(NavigationPage.connections)
+                    }
+                    ForEach(NavigationPage.sidebarDefaultPages, id: \.self) { it in
+                        it.label
+                            .badge(it == .tools ? toolsBadgeCount : 0)
                     }
                 }
-            }
-            .onReceive(environments.commandClient.$groups) { groups in
-                hasGroups = groups?.isEmpty == false
-                if localSelection == .groups, groups?.isEmpty != false {
-                    Task { @MainActor in
-                        localSelection = .dashboard
+                .listStyle(.sidebar)
+                .scrollDisabled(true)
+                .onAppear {
+                    localSelection = selection
+                }
+                .onChangeCompat(of: selection) { newValue in
+                    if localSelection != newValue {
+                        localSelection = newValue
                     }
                 }
-            }
-            .onReceive(environments.commandClient.$isConnected) { newValue in
-                isConnected = newValue
-                if localSelection == .connections, !newValue {
-                    Task { @MainActor in
-                        localSelection = .dashboard
+                .onChangeCompat(of: localSelection) { newValue in
+                    if selection != newValue {
+                        Task { @MainActor in
+                            selection = newValue
+                        }
                     }
                 }
-            }
-            .onDisappear {
-                if localSelection == .groups || localSelection == .connections {
-                    Task { @MainActor in
-                        localSelection = .dashboard
+                .task { [commandClient = environments.commandClient] in
+                    for await newValue in Perceptions({ commandClient.groups?.isEmpty == false }) {
+                        hasGroups = newValue
+                        if !newValue, localSelection == .groups {
+                            localSelection = .dashboard
+                        }
+                    }
+                }
+                .task { [commandClient = environments.commandClient] in
+                    for await isConnected in Perceptions({ commandClient.isConnected }) where !isConnected {
+                        if localSelection == .connections {
+                            localSelection = .dashboard
+                        }
+                    }
+                }
+                .onDisappear {
+                    if localSelection == .groups || localSelection == .connections {
+                        Task { @MainActor in
+                            localSelection = .dashboard
+                        }
                     }
                 }
             }
@@ -151,8 +152,8 @@ import SwiftUI
     @available(iOS 16.0, macOS 13.0, *)
     public struct SidebarView: View {
         @Binding var selection: NavigationPage
-        @EnvironmentObject private var environments: ExtensionEnvironments
-        @EnvironmentObject private var sendManager: TaildropSendManager
+        @EnvironmentModel private var environments: ExtensionEnvironments
+        @EnvironmentModel private var sendManager: TaildropSendManager
         @State private var localSelection: NavigationPage = .dashboard
 
         public init(selection: Binding<NavigationPage>) {
@@ -160,19 +161,21 @@ import SwiftUI
         }
 
         public var body: some View {
-            if environments.remoteServer != nil {
-                remoteContent
-            } else if environments.extensionProfileLoading {
-                ProgressView()
-            } else if let profile = environments.extensionProfile {
-                SidebarContentView(
-                    selection: $selection,
-                    localSelection: $localSelection,
-                    profile: profile,
-                    environments: environments
-                )
-            } else {
-                disconnectedContent
+            WithPerceptionTracking {
+                if environments.remoteServer != nil {
+                    remoteContent
+                } else if environments.extensionProfileLoading {
+                    ProgressView()
+                } else if let profile = environments.extensionProfile {
+                    SidebarContentView(
+                        selection: $selection,
+                        localSelection: $localSelection,
+                        profile: profile,
+                        environments: environments
+                    )
+                } else {
+                    disconnectedContent
+                }
             }
         }
 
@@ -185,10 +188,11 @@ import SwiftUI
         }
 
         private var disconnectedContent: some View {
-            List(selection: $localSelection.optionalSelection) {
+            let toolsBadgeCount = environments.toolsBadgeCount + sendManager.failedSessionCount
+            return List(selection: $localSelection.optionalSelection) {
                 ForEach(NavigationPage.allCases.filter { $0.visible(nil) }, id: \.self) { it in
                     it.label
-                        .badge(it == .tools ? environments.toolsBadgeCount + sendManager.failedSessionCount : 0)
+                        .badge(it == .tools ? toolsBadgeCount : 0)
                 }
             }
             .listStyle(.sidebar)

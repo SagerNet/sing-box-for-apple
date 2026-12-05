@@ -1,6 +1,7 @@
 import Foundation
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 public struct OpenVPNChallengeData {
@@ -40,13 +41,14 @@ public struct OpenVPNEndpointData: Identifiable {
 }
 
 @MainActor
+@Perceptible
 public final class OpenVPNStatusViewModel: BaseViewModel {
-    @Published public var endpoints: [OpenVPNEndpointData] = []
-    @Published public var isSubscribed = false
+    public var endpoints: [OpenVPNEndpointData] = []
+    public var isSubscribed = false
 
     private static let minAPIVersionOpenVPN: Int32 = 3
 
-    private var statusSubscription: LibboxOpenVPNStatusSubscription?
+    @PerceptionIgnored private var statusSubscription: LibboxOpenVPNStatusSubscription?
 
     public func subscribe() {
         guard !isSubscribed else { return }

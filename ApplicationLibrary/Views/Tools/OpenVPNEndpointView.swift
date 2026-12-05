@@ -1,9 +1,10 @@
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
 public struct OpenVPNEndpointView: View {
-    @ObservedObject var viewModel: OpenVPNStatusViewModel
+    @Bindable var viewModel: OpenVPNStatusViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var showAuthURLQRCode = false
     let endpointTag: String
@@ -36,78 +37,82 @@ public struct OpenVPNEndpointView: View {
     }
 
     public var body: some View {
-        FormView {
-            if let endpoint {
-                Section("Status") {
-                    EndpointStateRow(state: endpoint.state, stateText: endpoint.stateText)
-                    if endpoint.state == "connected", let tunnelInfo = endpoint.tunnelInfo {
-                        if !tunnelInfo.server.isEmpty {
-                            FormTextItem("Server", tunnelInfo.server)
-                        }
-                        if !tunnelInfo.network.isEmpty {
-                            FormTextItem("Network", tunnelInfo.network)
-                        }
-                        if !tunnelInfo.cipher.isEmpty {
-                            FormTextItem("Cipher", tunnelInfo.cipher)
-                        }
-                        if !tunnelInfo.ipv4.isEmpty {
-                            FormTextItem("IPv4", tunnelInfo.ipv4.joined(separator: ", "))
-                        }
-                        if !tunnelInfo.ipv6.isEmpty {
-                            FormTextItem("IPv6", tunnelInfo.ipv6.joined(separator: ", "))
-                        }
-                        if !tunnelInfo.dns.isEmpty {
-                            FormTextItem("DNS", tunnelInfo.dns.joined(separator: ", "))
-                        }
-                        if tunnelInfo.mtu > 0 {
-                            FormTextItem("MTU", String(tunnelInfo.mtu))
-                        }
-                        if tunnelInfo.connectedSince > 0 {
-                            FormTextItem("Connected", relativeTime(tunnelInfo.connectedSince))
-                        }
-                    }
-                }
-                if let challenge, challenge.kind == "open-url" || challenge.kind == "credentials" || challenge.kind == "secret" {
-                    Section("Authentication") {
-                        if challenge.kind == "open-url" {
-                            if let url = URL(string: authURL) {
-                                #if !os(tvOS)
-                                    FormLink(destination: url) {
-                                        Text("Open Auth URL")
-                                    }
-                                #endif
-                                FormButton {
-                                    showAuthURLQRCode = true
-                                } label: {
-                                    Text("Open Auth URL as QR Code")
-                                }
+        WithPerceptionTracking {
+            FormView {
+                if let endpoint {
+                    Section("Status") {
+                        EndpointStateRow(state: endpoint.state, stateText: endpoint.stateText)
+                        if endpoint.state == "connected", let tunnelInfo = endpoint.tunnelInfo {
+                            if !tunnelInfo.server.isEmpty {
+                                FormTextItem("Server", tunnelInfo.server)
                             }
-                        } else {
-                            OpenVPNChallengeContent(viewModel: viewModel, endpointTag: endpointTag, challenge: challenge)
-                                .id(challenge.id)
+                            if !tunnelInfo.network.isEmpty {
+                                FormTextItem("Network", tunnelInfo.network)
+                            }
+                            if !tunnelInfo.cipher.isEmpty {
+                                FormTextItem("Cipher", tunnelInfo.cipher)
+                            }
+                            if !tunnelInfo.ipv4.isEmpty {
+                                FormTextItem("IPv4", tunnelInfo.ipv4.joined(separator: ", "))
+                            }
+                            if !tunnelInfo.ipv6.isEmpty {
+                                FormTextItem("IPv6", tunnelInfo.ipv6.joined(separator: ", "))
+                            }
+                            if !tunnelInfo.dns.isEmpty {
+                                FormTextItem("DNS", tunnelInfo.dns.joined(separator: ", "))
+                            }
+                            if tunnelInfo.mtu > 0 {
+                                FormTextItem("MTU", String(tunnelInfo.mtu))
+                            }
+                            if tunnelInfo.connectedSince > 0 {
+                                FormTextItem("Connected", relativeTime(tunnelInfo.connectedSince))
+                            }
+                        }
+                    }
+                    if let challenge, challenge.kind == "open-url" || challenge.kind == "credentials" || challenge.kind == "secret" {
+                        Section("Authentication") {
+                            if challenge.kind == "open-url" {
+                                if let url = URL(string: authURL) {
+                                    #if !os(tvOS)
+                                        FormLink(destination: url) {
+                                            Text("Open Auth URL")
+                                        }
+                                    #endif
+                                    FormButton {
+                                        showAuthURLQRCode = true
+                                    } label: {
+                                        Text("Open Auth URL as QR Code")
+                                    }
+                                }
+                            } else {
+                                OpenVPNChallengeContent(viewModel: viewModel, endpointTag: endpointTag, challenge: challenge)
+                                    .id(challenge.id)
+                            }
                         }
                     }
                 }
             }
-        }
-        .navigationTitle(navigationTitleKey)
-        .alert($viewModel.alert)
-        .sheet(isPresented: $showAuthURLQRCode) {
-            URLQRCodeSheet(url: authURL, title: String(localized: "Auth URL"))
-        }
-        .onChangeCompat(of: endpoint?.error ?? "") { error in
-            if !error.isEmpty {
-                viewModel.alert = AlertState(errorMessage: error)
+            .navigationTitle(navigationTitleKey)
+            .alert($viewModel.alert)
+            .sheet(isPresented: $showAuthURLQRCode) {
+                WithPerceptionTracking {
+                    URLQRCodeSheet(url: authURL, title: String(localized: "Auth URL"))
+                }
             }
-        }
-        .onAppear {
-            if let error = endpoint?.error, !error.isEmpty {
-                viewModel.alert = AlertState(errorMessage: error)
+            .onChangeCompat(of: endpoint?.error ?? "") { error in
+                if !error.isEmpty {
+                    viewModel.alert = AlertState(errorMessage: error)
+                }
             }
-        }
-        .onChangeCompat(of: endpoint == nil) { isNil in
-            if isNil {
-                dismiss()
+            .onAppear {
+                if let error = endpoint?.error, !error.isEmpty {
+                    viewModel.alert = AlertState(errorMessage: error)
+                }
+            }
+            .onChangeCompat(of: endpoint == nil) { isNil in
+                if isNil {
+                    dismiss()
+                }
             }
         }
     }
@@ -159,7 +164,7 @@ private struct EndpointStateRow: View {
 
 @MainActor
 private struct OpenVPNChallengeContent: View {
-    @ObservedObject var viewModel: OpenVPNStatusViewModel
+    let viewModel: OpenVPNStatusViewModel
     let endpointTag: String
     let challenge: OpenVPNChallengeData
 

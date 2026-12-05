@@ -1,11 +1,12 @@
 #if canImport(GhosttyTerminal) && os(iOS)
     import GhosttyTerminal
     import Library
+    import Perception
     import SwiftUI
 
     @MainActor
     struct TerminalSessionContainerView: View {
-        @StateObject private var sessionManager = TerminalSessionManager()
+        @State private var sessionManager = TerminalSessionManager()
         private let initialSession: TailscaleSSHPresentedSession
         @Environment(\.dismiss) private var dismiss
         @Environment(\.openURL) private var openURL
@@ -15,68 +16,72 @@
         }
 
         var body: some View {
-            ZStack {
-                ForEach(sessionManager.sessions) { managed in
-                    let isActive = managed.id == sessionManager.activeSessionID
-                    TerminalSessionContentView(
-                        viewModel: managed.viewModel,
-                        presentedSession: managed.presentedSession,
-                        isActive: isActive,
-                        onCloseSession: { sessionManager.closeSession(id: managed.id) }
-                    )
-                    .opacity(isActive ? 1 : 0)
-                    .zIndex(isActive ? 1 : 0)
-                    .allowsHitTesting(isActive)
-                    .onAppear {
-                        setupCallbacks(for: managed)
+            WithPerceptionTracking {
+                ZStack {
+                    ForEach(sessionManager.sessions) { managed in
+                        WithPerceptionTracking {
+                            let isActive = managed.id == sessionManager.activeSessionID
+                            TerminalSessionContentView(
+                                viewModel: managed.viewModel,
+                                presentedSession: managed.presentedSession,
+                                isActive: isActive,
+                                onCloseSession: { sessionManager.closeSession(id: managed.id) }
+                            )
+                            .opacity(isActive ? 1 : 0)
+                            .zIndex(isActive ? 1 : 0)
+                            .allowsHitTesting(isActive)
+                            .onAppear {
+                                setupCallbacks(for: managed)
+                            }
+                        }
                     }
                 }
-            }
-            .overlay {
-                if sessionManager.sessions.isEmpty {
-                    ProgressView()
-                }
-            }
-            .navigationTitle(sessionManager.activeDisplayTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "chevron.backward")
+                .overlay {
+                    if sessionManager.sessions.isEmpty {
+                        ProgressView()
                     }
                 }
-                ToolbarItem(placement: .primaryAction) {
-                    TerminalSessionMenuButton(sessionManager: sessionManager)
-                }
-            }
-            .background(
-                Button(action: {
-                    if let id = sessionManager.activeSessionID {
-                        sessionManager.closeSession(id: id)
+                .navigationTitle(sessionManager.activeDisplayTitle)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Image(systemName: "chevron.backward")
+                        }
                     }
-                }) {}
-                    .keyboardShortcut("w", modifiers: .command)
-                    .opacity(0)
-                    .frame(width: 0, height: 0)
-                    .accessibilityHidden(true)
-            )
-            .background(
-                Button(action: {
-                    sessionManager.createDuplicateSession()
-                }) {}
-                    .keyboardShortcut("n", modifiers: .command)
-                    .opacity(0)
-                    .frame(width: 0, height: 0)
-                    .accessibilityHidden(true)
-            )
-            .onAppear {
-                sessionManager.onDismissAll = { dismiss() }
-                sessionManager.addSession(from: initialSession)
-            }
-            .onDisappear {
-                sessionManager.disconnectAll()
+                    ToolbarItem(placement: .primaryAction) {
+                        TerminalSessionMenuButton(sessionManager: sessionManager)
+                    }
+                }
+                .background(
+                    Button(action: {
+                        if let id = sessionManager.activeSessionID {
+                            sessionManager.closeSession(id: id)
+                        }
+                    }) {}
+                        .keyboardShortcut("w", modifiers: .command)
+                        .opacity(0)
+                        .frame(width: 0, height: 0)
+                        .accessibilityHidden(true)
+                )
+                .background(
+                    Button(action: {
+                        sessionManager.createDuplicateSession()
+                    }) {}
+                        .keyboardShortcut("n", modifiers: .command)
+                        .opacity(0)
+                        .frame(width: 0, height: 0)
+                        .accessibilityHidden(true)
+                )
+                .onAppear {
+                    sessionManager.onDismissAll = { dismiss() }
+                    sessionManager.addSession(from: initialSession)
+                }
+                .onDisappear {
+                    sessionManager.disconnectAll()
+                }
             }
         }
 

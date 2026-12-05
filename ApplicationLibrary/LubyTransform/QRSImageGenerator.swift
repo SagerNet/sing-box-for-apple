@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import Perception
 import QRCode
 
 #if canImport(UIKit)
@@ -9,19 +10,20 @@ import QRCode
 #endif
 
 @MainActor
-final class QRSImageGenerator: ObservableObject {
-    @Published private(set) var currentImage: CGImage?
+@Perceptible
+final class QRSImageGenerator {
+    private(set) var currentImage: CGImage?
 
     private let bufferSize: Int
     private let foregroundColor: CGColor
     private let backgroundColor: CGColor
     private let imageDimension: Int
 
-    private var frames: [EncodedBlock] = []
-    private var imageBuffer: [CGImage?]
-    private var generatedUpTo: Int = -1
-    private var currentFrameIndex: Int = 0
-    private var expectedTotalFrames: Int = 0
+    @PerceptionIgnored private var frames: [EncodedBlock] = []
+    @PerceptionIgnored private var imageBuffer: [CGImage?]
+    @PerceptionIgnored private var generatedUpTo: Int = -1
+    @PerceptionIgnored private var currentFrameIndex: Int = 0
+    @PerceptionIgnored private var expectedTotalFrames: Int = 0
 
     init(
         foregroundColor: CGColor,

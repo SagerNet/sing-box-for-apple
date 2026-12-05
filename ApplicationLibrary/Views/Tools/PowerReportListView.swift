@@ -1,9 +1,10 @@
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
 public struct PowerReportListView: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
     @State private var isLoading = true
     @State private var powerReportEnabled = false
     @State private var alert: AlertState?
@@ -18,76 +19,78 @@ public struct PowerReportListView: View {
     }
 
     public var body: some View {
-        FormView {
-            if !isLoading {
-                FormToggle("Enable Power Report", """
-                A report is saved for each service run
-                """, $powerReportEnabled, header: "Settings") { newValue in
-                    await SharedPreferences.powerReportEnabled.set(newValue)
-                    await restartService()
-                }
+        WithPerceptionTracking {
+            FormView {
+                if !isLoading {
+                    FormToggle("Enable Power Report", """
+                    A report is saved for each service run
+                    """, $powerReportEnabled, header: "Settings") { newValue in
+                        await SharedPreferences.powerReportEnabled.set(newValue)
+                        await restartService()
+                    }
 
-                Section {
-                    if manager.reports.isEmpty {
-                        Text("Empty")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(manager.reports) { report in
-                            #if os(tvOS)
-                                Button {
-                                    selectedReport = report
-                                } label: {
-                                    reportLabel(report)
-                                }
-                            #else
-                                FormNavigationLink {
-                                    PowerReportDetailView(report: report)
-                                } label: {
-                                    reportLabel(report)
-                                }
-                            #endif
+                    Section {
+                        if manager.reports.isEmpty {
+                            Text("Empty")
+                                .foregroundStyle(.secondary)
+                        } else {
+                            ForEach(manager.reports) { report in
+                                #if os(tvOS)
+                                    Button {
+                                        selectedReport = report
+                                    } label: {
+                                        reportLabel(report)
+                                    }
+                                #else
+                                    FormNavigationLink {
+                                        PowerReportDetailView(report: report)
+                                    } label: {
+                                        reportLabel(report)
+                                    }
+                                #endif
+                            }
                         }
+                    } header: {
+                        Text("Reports")
                     }
-                } header: {
-                    Text("Reports")
                 }
             }
-        }
-        .overlay {
-            if isLoading {
-                ProgressView()
+            .overlay {
+                if isLoading {
+                    ProgressView()
+                }
             }
-        }
-        .onAppear {
-            Task {
-                await manager.refresh()
-                powerReportEnabled = await SharedPreferences.powerReportEnabled.get()
-                isLoading = false
+            .onAppear {
+                Task {
+                    await manager.refresh()
+                    powerReportEnabled = await SharedPreferences.powerReportEnabled.get()
+                    isLoading = false
+                }
             }
-        }
-        .navigationTitle("Power Report")
-        .alert($alert)
-        #if os(tvOS)
-            .navigationDestination(item: $selectedReport) { report in
-                PowerReportDetailView(report: report)
-                    .toolbar {
-                        ToolbarItemGroup(placement: .topBarLeading) {
-                            BackButton()
+            .navigationTitle("Power Report")
+            .alert($alert)
+            #if os(tvOS)
+                .navigationDestination(item: $selectedReport) { report in
+                    PowerReportDetailView(report: report)
+                        .toolbar {
+                            ToolbarItemGroup(placement: .topBarLeading) {
+                                BackButton()
+                            }
                         }
-                    }
-            }
-        #endif
-            .toolbar {
-                #if os(tvOS)
-                    ToolbarItem(placement: .confirmationAction) {
-                        PowerReportDeleteButton(manager: manager)
-                    }
-                #else
-                    ToolbarItem {
-                        PowerReportToolbarMenu(manager: manager)
-                    }
-                #endif
-            }
+                }
+            #endif
+                .toolbar {
+                    #if os(tvOS)
+                        ToolbarItem(placement: .confirmationAction) {
+                            PowerReportDeleteButton(manager: manager)
+                        }
+                    #else
+                        ToolbarItem {
+                            PowerReportToolbarMenu(manager: manager)
+                        }
+                    #endif
+                }
+        }
     }
 
     private func reportLabel(_ report: PowerReport) -> some View {
@@ -108,7 +111,7 @@ public struct PowerReportListView: View {
 
 #if os(tvOS)
     private struct PowerReportDeleteButton: View {
-        @ObservedObject var manager: PowerReportManager
+        let manager: PowerReportManager
 
         var body: some View {
             if !manager.reports.isEmpty {
@@ -125,20 +128,22 @@ public struct PowerReportListView: View {
     }
 #else
     private struct PowerReportToolbarMenu: View {
-        @ObservedObject var manager: PowerReportManager
+        let manager: PowerReportManager
 
         var body: some View {
-            if !manager.reports.isEmpty {
-                Menu {
-                    Button(role: .destructive) {
-                        Task {
-                            await manager.deleteAll()
+            WithPerceptionTracking {
+                if !manager.reports.isEmpty {
+                    Menu {
+                        Button(role: .destructive) {
+                            Task {
+                                await manager.deleteAll()
+                            }
+                        } label: {
+                            Label("Delete All", systemImage: "trash.fill")
                         }
                     } label: {
-                        Label("Delete All", systemImage: "trash.fill")
+                        Label("Others", systemImage: "line.3.horizontal.circle")
                     }
-                } label: {
-                    Label("Others", systemImage: "line.3.horizontal.circle")
                 }
             }
         }

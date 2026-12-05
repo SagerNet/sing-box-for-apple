@@ -1,6 +1,7 @@
 import Libbox
 import Library
 import NetworkExtension
+import Perception
 import SwiftUI
 #if os(macOS)
     import CoreLocation
@@ -8,15 +9,15 @@ import SwiftUI
 
 #if os(macOS)
     @MainActor
-    private final class WIFIStateLocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
-        private let manager = CLLocationManager()
+    private final class WIFIStateLocationManager: NSObject, CLLocationManagerDelegate {
+        private lazy var manager: CLLocationManager = {
+            let manager = CLLocationManager()
+            manager.delegate = self
+            return manager
+        }()
+
         var onAuthorizationGranted: (() -> Void)?
         private var pendingAuthorizationRequest = false
-
-        override init() {
-            super.init()
-            manager.delegate = self
-        }
 
         func requestAuthorizationAndShowWarning() {
             let status = manager.authorizationStatus
@@ -31,9 +32,9 @@ import SwiftUI
 
         nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
             Task { @MainActor in
-                guard self.pendingAuthorizationRequest else { return }
-                self.pendingAuthorizationRequest = false
                 let status = manager.authorizationStatus
+                guard self.pendingAuthorizationRequest, status != .notDetermined else { return }
+                self.pendingAuthorizationRequest = false
                 if status == .authorized || status == .authorizedAlways {
                     self.onAuthorizationGranted?()
                 }
@@ -44,7 +45,7 @@ import SwiftUI
 
 @MainActor
 public struct GlobalChecksModifier: ViewModifier {
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
     @Environment(\.importProfile) private var importProfile
     @Environment(\.importRemoteProfile) private var importRemoteProfile
     @Environment(\.selection) private var selection
@@ -54,42 +55,43 @@ public struct GlobalChecksModifier: ViewModifier {
     @Environment(\.openURL) private var openURL
 
     #if os(macOS)
-        @StateObject private var wifiLocationManager = WIFIStateLocationManager()
+        @State private var wifiLocationManager = WIFIStateLocationManager()
     #endif
 
     public init() {}
 
     public func body(content: Content) -> some View {
-        contentView(content)
-            .alert($alert)
-            .onAppear {
-                handleImportProfile()
-                handleImportRemoteProfile()
-                #if os(macOS)
-                    Task { @MainActor in await checkRootHelperPrompt() }
-                #endif
-            }
-            .onChangeCompat(of: importProfile.wrappedValue) { _ in
-                Task { @MainActor in handleImportProfile() }
-            }
-            .onChangeCompat(of: importRemoteProfile.wrappedValue) { _ in
-                Task { @MainActor in handleImportRemoteProfile() }
-            }
-            .onReceive(environments.$remoteControlAlert) { alertState in
-                guard let alertState else { return }
-                Task { @MainActor in
-                    environments.remoteControlAlert = nil
-                    alert = alertState
+        WithPerceptionTracking {
+            contentView(content)
+                .alert($alert)
+                .onAppear {
+                    handleImportProfile()
+                    handleImportRemoteProfile()
+                    #if os(macOS)
+                        Task { @MainActor in await checkRootHelperPrompt() }
+                    #endif
                 }
-            }
-            .background {
-                if let profile = environments.extensionProfile {
-                    ProfileStatusObserver(profile: profile, onChange: handleStatusChange)
+                .onChangeCompat(of: importProfile.wrappedValue) { _ in
+                    Task { @MainActor in handleImportProfile() }
                 }
-            }
+                .onChangeCompat(of: importRemoteProfile.wrappedValue) { _ in
+                    Task { @MainActor in handleImportRemoteProfile() }
+                }
+                .task { [environments] in
+                    for await _ in Perceptions({ environments.remoteControlAlert != nil }) {
+                        guard let pending = environments.remoteControlAlert else { continue }
+                        environments.remoteControlAlert = nil
+                        alert = pending
+                    }
+                }
+                .background {
+                    if let profile = environments.extensionProfile {
+                        ProfileStatusObserver(profile: profile, onChange: handleStatusChange)
+                    }
+                }
+        }
     }
 
-    @ViewBuilder
     private func contentView(_ content: Content) -> some View {
         #if os(macOS)
             content
@@ -179,9 +181,7 @@ public struct GlobalChecksModifier: ViewModifier {
 
     private nonisolated func checkDeprecatedNotes() async {
         let disableWarnings = await SharedPreferences.disableDeprecatedWarnings.get()
-        guard !disableWarnings else { return }
-
-        guard let reports = try? LibboxNewStandaloneCommandClient()!.getDeprecatedNotes() else { return }
+        guard !disableWarnings, let reports = try? LibboxNewStandaloneCommandClient()!.getDeprecatedNotes() else { return }
         if reports.hasNext() {
             await MainActor.run {
                 showNextDeprecatedNote(reports)
@@ -246,9 +246,7 @@ public struct GlobalChecksModifier: ViewModifier {
         }
 
         private func checkRootHelperPrompt() async {
-            guard Variant.useSystemExtension else { return }
-            guard await SharedPreferences.rootHelperPromptPending.get() else { return }
-            guard await SystemExtension.isInstalled() else { return }
+            guard Variant.useSystemExtension, await SharedPreferences.rootHelperPromptPending.get(), await SystemExtension.isInstalled() else { return }
             await SharedPreferences.rootHelperPromptPending.set(false)
             guard HelperServiceManager.rootHelperStatus != .enabled else { return }
             alert = AlertState(
@@ -289,14 +287,16 @@ public struct GlobalChecksModifier: ViewModifier {
 
 @MainActor
 private struct ProfileStatusObserver: View {
-    @ObservedObject var profile: ExtensionProfile
+    let profile: ExtensionProfile
     let onChange: (NEVPNStatus?) -> Void
 
     var body: some View {
-        Color.clear
-            .onChangeCompat(of: profile.status) { status in
-                onChange(status)
-            }
+        WithPerceptionTracking {
+            Color.clear
+                .onChangeCompat(of: profile.status) { status in
+                    onChange(status)
+                }
+        }
     }
 }
 

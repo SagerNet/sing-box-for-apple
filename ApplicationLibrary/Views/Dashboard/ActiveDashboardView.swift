@@ -1,14 +1,15 @@
 import Foundation
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 @MainActor public struct ActiveDashboardView: View {
     @Environment(\.scenePhase) private var scenePhase
-    @EnvironmentObject private var environments: ExtensionEnvironments
-    @EnvironmentObject private var profile: ExtensionProfile
-    @ObservedObject private var coordinator: DashboardViewModel
-    @ObservedObject private var cardConfiguration: DashboardCardConfiguration
+    @EnvironmentModel private var environments: ExtensionEnvironments
+    @EnvironmentModel private var profile: ExtensionProfile
+    @Bindable private var coordinator: DashboardViewModel
+    private let cardConfiguration: DashboardCardConfiguration
     #if os(tvOS)
         @State private var showCardManagement = false
         @State private var showGroups = false
@@ -17,12 +18,14 @@ import SwiftUI
     #endif
 
     public init(coordinator: DashboardViewModel, cardConfiguration: DashboardCardConfiguration) {
-        _coordinator = ObservedObject(wrappedValue: coordinator)
-        _cardConfiguration = ObservedObject(wrappedValue: cardConfiguration)
+        _coordinator = Bindable(coordinator)
+        self.cardConfiguration = cardConfiguration
     }
 
     public var body: some View {
-        viewContent
+        WithPerceptionTracking {
+            viewContent
+        }
     }
 
     @ViewBuilder private var viewContent: some View {
@@ -54,90 +57,88 @@ import SwiftUI
         }
     }
 
-    @ViewBuilder private var content: some View {
-        Group {
-            overviewPage
-        }
+    private var content: some View {
+        overviewPage
         #if os(tvOS)
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarLeading) {
-                navigationButtons
-            }
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    showCardManagement = true
-                } label: {
-                    Image(systemName: "square.grid.2x2")
-                }
-                StartStopButton()
-            }
-        }
-        .navigationDestination(isPresented: $showGroups) {
-            GroupListView()
-                .navigationTitle("Groups")
-                .toolbar {
-                    ToolbarItemGroup(placement: .topBarLeading) {
-                        BackButton()
-                    }
-                }
-        }
-        .navigationDestination(isPresented: $showConnections) {
-            ConnectionListView()
-                .navigationTitle("Connections")
-                .toolbar {
-                    ToolbarItemGroup(placement: .topBarLeading) {
-                        BackButton()
-                    }
-                }
-        }
-        .navigationDestination(isPresented: $showCardManagement) {
-            CardManagementView(onDisappear: {
-                Task { await cardConfiguration.reload() }
-            })
-            .navigationTitle("Dashboard Items")
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
-                    BackButton()
+                    navigationButtons
+                }
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button {
+                        showCardManagement = true
+                    } label: {
+                        Image(systemName: "square.grid.2x2")
+                    }
+                    StartStopButton()
                 }
             }
-        }
+            .navigationDestination(isPresented: $showGroups) {
+                GroupListView()
+                    .navigationTitle("Groups")
+                    .toolbar {
+                        ToolbarItemGroup(placement: .topBarLeading) {
+                            BackButton()
+                        }
+                    }
+            }
+            .navigationDestination(isPresented: $showConnections) {
+                ConnectionListView()
+                    .navigationTitle("Connections")
+                    .toolbar {
+                        ToolbarItemGroup(placement: .topBarLeading) {
+                            BackButton()
+                        }
+                    }
+            }
+            .navigationDestination(isPresented: $showCardManagement) {
+                CardManagementView(onDisappear: {
+                    Task { await cardConfiguration.reload() }
+                })
+                .navigationTitle("Dashboard Items")
+                .toolbar {
+                    ToolbarItemGroup(placement: .topBarLeading) {
+                        BackButton()
+                    }
+                }
+            }
         #endif
-        .onAppear {
-            environments.connect()
-        }.onChangeCompat(of: scenePhase) { phase in
-            guard phase == .active else {
-                return
-            }
-            environments.connect()
-        }.onChangeCompat(of: profile.status) { status in
-            guard status.isConnected else {
-                return
-            }
-            environments.connect()
-        }.onReceive(environments.profileUpdate) { _ in
-            Task {
-                await coordinator.reload()
-            }
-        }.onReceive(environments.selectedProfileUpdate) { _ in
-            Task {
-                await coordinator.updateSelectedProfile()
-                if profile.status.isConnected {
-                    await coordinator.reloadSystemProxy()
+            .onAppear {
+                environments.connect()
+            }.onChangeCompat(of: scenePhase) { phase in
+                guard phase == .active else {
+                    return
+                }
+                environments.connect()
+            }.onChangeCompat(of: profile.status) { status in
+                guard status.isConnected else {
+                    return
+                }
+                environments.connect()
+            }.onReceive(environments.profileUpdate) { _ in
+                Task {
+                    await coordinator.reload()
+                }
+            }.onReceive(environments.selectedProfileUpdate) { _ in
+                Task {
+                    await coordinator.updateSelectedProfile()
+                    if profile.status.isConnected {
+                        await coordinator.reloadSystemProxy()
+                    }
                 }
             }
-        }
         #if os(tvOS)
-        .onReceive(environments.commandClient.$groups) { _ in
-            Task { @MainActor in
-                updateButtonVisibility()
+            .task {
+                for await state in Perceptions({
+                    var state = ButtonVisibilityState()
+                    state.update(profile: environments.extensionProfile, commandClient: environments.commandClient)
+                    return state
+                }) {
+                    if state != buttonState {
+                        buttonState = state
+                    }
+                }
             }
-        }.onReceive(profile.$status) { _ in
-            Task { @MainActor in
-                updateButtonVisibility()
-            }
-        }.onAppear {
-            updateButtonVisibility()
-        }
         #endif
     }
 
@@ -152,14 +153,6 @@ import SwiftUI
     }
 
     #if os(tvOS)
-        private func updateButtonVisibility() {
-            var newState = buttonState
-            newState.update(profile: profile, commandClient: environments.commandClient)
-            if newState != buttonState {
-                buttonState = newState
-            }
-        }
-
         private var navigationButtons: some View {
             NavigationButtonsView(
                 showGroupsButton: buttonState.showGroupsButton,

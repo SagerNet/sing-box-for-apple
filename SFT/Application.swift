@@ -1,17 +1,21 @@
 import ApplicationLibrary
 import Foundation
 import Library
+import Perception
 import SwiftUI
 
 @main
 struct Application: App {
     @UIApplicationDelegateAdaptor private var appDelegate: ApplicationDelegate
-    @StateObject private var environments = ExtensionEnvironments()
-    @StateObject private var peerStore = TailscaleSSHPeerStore()
-    @StateObject private var tailscaleViewModel = TailscaleStatusViewModel()
+    @State private var environments = ExtensionEnvironments()
+    @State private var peerStore = TailscaleSSHPeerStore()
+    @State private var tailscaleViewModel = TailscaleStatusViewModel()
     @State private var isReady = false
 
     init() {
+        // tvOS 17 observes natively and nothing is wrapped in WithPerceptionTracking here,
+        // so the debug check would report every access.
+        Perception.isPerceptionCheckingEnabled = false
         ScreenshotLocalization.applyIfNeeded()
     }
 
@@ -20,9 +24,9 @@ struct Application: App {
             if isReady {
                 MainView()
                     .tailscaleStatusSubscription(tailscaleViewModel, environments: environments, peerStore: peerStore)
-                    .environmentObject(environments)
-                    .environmentObject(peerStore)
-                    .environmentObject(tailscaleViewModel)
+                    .environmentModel(environments)
+                    .environmentModel(peerStore)
+                    .environmentModel(tailscaleViewModel)
             } else {
                 ProgressView()
                     .task {

@@ -6,7 +6,7 @@ import SwiftUI
 
 struct MainView: View {
     @Environment(\.scenePhase) private var scenePhase
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
     @State private var selection: NavigationPage = {
         if Variant.screenshotMode,
            let pageValue = ProcessInfo.processInfo.environment["SCREENSHOT_PAGE"],

@@ -1,12 +1,14 @@
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
+@Perceptible
 public final class EditProfileViewModel: BaseViewModel {
-    @Published public var isChanged = false
-    @Published public var shareLinkPresented = false
-    @Published public var shareLinkText: String?
+    public var isChanged = false
+    public var shareLinkPresented = false
+    public var shareLinkText: String?
 
     public func markAsChanged() {
         isChanged = true

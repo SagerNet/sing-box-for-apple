@@ -3,13 +3,14 @@
     import DeviceDiscoveryUI
     import Libbox
     import Library
+    import Perception
     import SwiftUI
 
     @MainActor
     public struct ImportProfileView: View {
-        @EnvironmentObject private var environments: ExtensionEnvironments
+        @EnvironmentModel private var environments: ExtensionEnvironments
         @Environment(\.dismiss) private var dismiss
-        @StateObject private var viewModel = ImportProfileViewModel()
+        @State private var viewModel = ImportProfileViewModel()
 
         var onComplete: (() -> Void)?
 

@@ -1,6 +1,7 @@
 import Foundation
 import Libbox
 import Library
+import Perception
 import QRCode
 import SwiftUI
 #if canImport(UIKit)
@@ -11,8 +12,8 @@ import SwiftUI
 
 @MainActor
 public struct ProfileCard: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
-    @StateObject private var viewModel = ViewModel()
+    @EnvironmentModel private var environments: ExtensionEnvironments
+    @State private var viewModel = ViewModel()
 
     @Binding private var profileList: [ProfilePreview]
     @Binding private var selectedProfileID: Int64
@@ -30,117 +31,122 @@ public struct ProfileCard: View {
     }
 
     public var body: some View {
-        DashboardCardView(title: "") {
-            VStack(alignment: .leading, spacing: 16) {
-                headerView
-                profileSelectorView
-            }
-        }
-        .disabled(viewModel.isUpdating)
-        #if os(tvOS)
-            .navigationDestination(isPresented: $viewModel.showNewProfile) {
-                NewProfileMenuView(onComplete: {
-                    viewModel.showNewProfile = false
-                })
-                .environmentObject(environments)
-                .onDisappear {
-                    environments.profileUpdate.send()
+        WithPerceptionTracking {
+            @Bindable var viewModel = viewModel
+            DashboardCardView(title: "") {
+                VStack(alignment: .leading, spacing: 16) {
+                    headerView
+                    profileSelectorView
                 }
-                .toolbar {
-                    ToolbarItemGroup(placement: .topBarLeading) {
-                        BackButton()
+            }
+            .disabled(viewModel.isUpdating)
+            #if os(tvOS)
+                .navigationDestination(isPresented: $viewModel.showNewProfile) {
+                    NewProfileMenuView(onComplete: {
+                        viewModel.showNewProfile = false
+                    })
+                    .environmentModel(environments)
+                    .onDisappear {
+                        environments.profileUpdate.send()
                     }
-                }
-            }
-            .navigationDestination(isPresented: $viewModel.showProfilePicker) {
-                ProfilePickerSheet(
-                    profileList: $profileList,
-                    selectedProfileID: $selectedProfileID
-                )
-                .environmentObject(environments)
-                .navigationTitle("Profiles")
-                .toolbar {
-                    ToolbarItemGroup(placement: .topBarLeading) {
-                        BackButton()
-                    }
-                }
-            }
-            .navigationDestination(item: $viewModel.profileToEdit) { profile in
-                EditProfileView()
-                    .environmentObject(profile)
-                    .environmentObject(environments)
                     .toolbar {
                         ToolbarItemGroup(placement: .topBarLeading) {
                             BackButton()
                         }
                     }
-            }
-            .sheet(isPresented: $viewModel.showQRCode) {
-                if let profile = selectedProfile, let remoteURL = profile.remoteURL {
-                    QRCodeSheet(profileName: profile.name, remoteURL: remoteURL)
                 }
-            }
-            .sheet(
-                isPresented: $viewModel.showQRSShare,
-                onDismiss: {
-                    viewModel.qrsShareData = nil
-                    viewModel.qrsShareProfileName = nil
-                },
-                content: {
-                    if let data = viewModel.qrsShareData, let name = viewModel.qrsShareProfileName {
-                        QRSSheet(profileName: name, profileData: data)
-                    } else {
-                        ProgressView()
+                .navigationDestination(isPresented: $viewModel.showProfilePicker) {
+                    ProfilePickerSheet(
+                        profileList: $profileList,
+                        selectedProfileID: $selectedProfileID
+                    )
+                    .environmentModel(environments)
+                    .navigationTitle("Profiles")
+                    .toolbar {
+                        ToolbarItemGroup(placement: .topBarLeading) {
+                            BackButton()
+                        }
                     }
                 }
-            )
-        #else
-            .sheet(isPresented: $viewModel.showNewProfile, onDismiss: {
-                environments.profileUpdate.send()
-            }, content: {
-                NewProfileNavigationView()
-                    .environmentObject(environments)
-            })
-            .sheet(isPresented: $viewModel.showProfilePicker) {
-                profilePickerSheet
-            }
-            .sheet(item: $viewModel.profileToEdit) { profile in
-                editProfileSheet(for: profile)
-            }
-            #if os(iOS)
-            .sheet(isPresented: $viewModel.showQRCode) {
-                if let profile = selectedProfile, let remoteURL = profile.remoteURL {
-                    QRCodeSheet(profileName: profile.name, remoteURL: remoteURL)
+                .navigationDestination(item: $viewModel.profileToEdit) { profile in
+                    EditProfileView()
+                        .environmentModel(profile)
+                        .environmentModel(environments)
+                        .toolbar {
+                            ToolbarItemGroup(placement: .topBarLeading) {
+                                BackButton()
+                            }
+                        }
                 }
-            }
+                .sheet(isPresented: $viewModel.showQRCode) {
+                    if let profile = selectedProfile, let remoteURL = profile.remoteURL {
+                        QRCodeSheet(profileName: profile.name, remoteURL: remoteURL)
+                    }
+                }
+                .sheet(
+                    isPresented: $viewModel.showQRSShare,
+                    onDismiss: {
+                        viewModel.qrsShareData = nil
+                        viewModel.qrsShareProfileName = nil
+                    },
+                    content: {
+                        if let data = viewModel.qrsShareData, let name = viewModel.qrsShareProfileName {
+                            QRSSheet(profileName: name, profileData: data)
+                        } else {
+                            ProgressView()
+                        }
+                    }
+                )
+            #else
+                .sheet(isPresented: $viewModel.showNewProfile, onDismiss: {
+                    environments.profileUpdate.send()
+                }, content: {
+                    NewProfileNavigationView()
+                        .environmentModel(environments)
+                })
+                .sheet(isPresented: $viewModel.showProfilePicker) {
+                    profilePickerSheet
+                }
+                .sheet(item: $viewModel.profileToEdit) { profile in
+                    editProfileSheet(for: profile)
+                }
+                #if os(iOS)
+                .sheet(isPresented: $viewModel.showQRCode) {
+                    if let profile = selectedProfile, let remoteURL = profile.remoteURL {
+                        QRCodeSheet(profileName: profile.name, remoteURL: remoteURL)
+                    }
+                }
+                #endif
+                .sheet(
+                    isPresented: $viewModel.showQRSShare,
+                    onDismiss: {
+                        viewModel.qrsShareData = nil
+                        viewModel.qrsShareProfileName = nil
+                    },
+                    content: {
+                        WithPerceptionTracking {
+                            if let data = viewModel.qrsShareData, let name = viewModel.qrsShareProfileName {
+                                QRSSheet(profileName: name, profileData: data)
+                            } else {
+                                ProgressView()
+                            }
+                        }
+                    }
+                )
+                .fileExporter(
+                    isPresented: $viewModel.showExporter,
+                    document: viewModel.exportDocument,
+                    contentType: viewModel.exportDocument?.contentType ?? .data,
+                    defaultFilename: viewModel.exportDocument?.filename
+                ) { result in
+                    viewModel.exportDocument = nil
+                    if case let .failure(error) = result {
+                        viewModel.alert = AlertState(action: "export profile", error: error)
+                    }
+                }
             #endif
-            .sheet(
-                isPresented: $viewModel.showQRSShare,
-                onDismiss: {
-                    viewModel.qrsShareData = nil
-                    viewModel.qrsShareProfileName = nil
-                },
-                content: {
-                    if let data = viewModel.qrsShareData, let name = viewModel.qrsShareProfileName {
-                        QRSSheet(profileName: name, profileData: data)
-                    } else {
-                        ProgressView()
-                    }
-                }
-            )
-            .fileExporter(
-                isPresented: $viewModel.showExporter,
-                document: viewModel.exportDocument,
-                contentType: viewModel.exportDocument?.contentType ?? .data,
-                defaultFilename: viewModel.exportDocument?.filename
-            ) { result in
-                viewModel.exportDocument = nil
-                if case let .failure(error) = result {
-                    viewModel.alert = AlertState(action: "export profile", error: error)
-                }
-            }
-        #endif
-            .alert($viewModel.alert)
+                .alert($viewModel.alert)
+        }
     }
 
     private var headerView: some View {
@@ -165,7 +171,8 @@ public struct ProfileCard: View {
     }
 
     private var profileSelectorView: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        @Bindable var viewModel = viewModel
+        return VStack(alignment: .leading, spacing: 12) {
             if profileList.isEmpty {
                 Text("Empty profiles")
                     .foregroundStyle(.secondary)
@@ -270,6 +277,7 @@ public struct ProfileCard: View {
             }
             .actionButtonStyle()
         #else
+            @Bindable var viewModel = viewModel
             Menu {
                 Button {
                     exportProfile(profile, type: .file)
@@ -435,7 +443,7 @@ public struct ProfileCard: View {
                         profileList: $profileList,
                         selectedProfileID: $selectedProfileID
                     )
-                    .environmentObject(environments)
+                    .environmentModel(environments)
                 }
             )
             #if os(macOS)
@@ -444,20 +452,19 @@ public struct ProfileCard: View {
             .modifier(OpaqueSheetBackground())
         }
 
-        @ViewBuilder
         private func editProfileSheet(for profile: Profile) -> some View {
             #if os(macOS)
                 NavigationSheet {
                     EditProfileView()
-                        .environmentObject(profile)
-                        .environmentObject(environments)
+                        .environmentModel(profile)
+                        .environmentModel(environments)
                 }
                 .frame(minWidth: 500, minHeight: 400)
             #else
                 NavigationSheet(title: "Edit Profile") {
                     EditProfileView()
-                        .environmentObject(profile)
-                        .environmentObject(environments)
+                        .environmentModel(profile)
+                        .environmentModel(environments)
                 }
             #endif
         }
@@ -478,23 +485,24 @@ extension ProfileCard {
     }
 
     @MainActor
-    class ViewModel: ObservableObject {
-        @Published var showNewProfile = false
-        @Published var showProfilePicker = false
-        @Published var showQRCode = false
-        @Published var showQRSShare = false
-        @Published var qrsShareData: Data?
-        @Published var qrsShareProfileName: String?
-        @Published var isUpdating = false
-        @Published var alert: AlertState?
-        @Published var profileToEdit: Profile?
-        @Published var shareItemType: ShareItemType?
+    @Perceptible
+    class ViewModel {
+        var showNewProfile = false
+        var showProfilePicker = false
+        var showQRCode = false
+        var showQRSShare = false
+        var qrsShareData: Data?
+        var qrsShareProfileName: String?
+        var isUpdating = false
+        var alert: AlertState?
+        var profileToEdit: Profile?
+        var shareItemType: ShareItemType?
         #if !os(tvOS)
-            @Published var exportDocument: ProfileAnyExportDocument?
-            @Published var showExporter = false
+            var exportDocument: ProfileAnyExportDocument?
+            var showExporter = false
         #endif
         #if os(macOS)
-            var shareButtonView: NSView?
+            @PerceptionIgnored var shareButtonView: NSView?
         #endif
 
         func updateProfile(_ profile: Profile, environments: ExtensionEnvironments) async {
@@ -515,18 +523,18 @@ extension ProfileCard {
 extension ProfileCard {
     @MainActor
     struct NewProfileNavigationView: View {
-        @EnvironmentObject private var environments: ExtensionEnvironments
+        @EnvironmentModel private var environments: ExtensionEnvironments
 
         var body: some View {
             #if os(macOS)
                 NavigationSheet {
                     NewProfileMenuView()
-                        .environmentObject(environments)
+                        .environmentModel(environments)
                 }
             #else
                 NavigationStackCompat {
                     NewProfileMenuView()
-                        .environmentObject(environments)
+                        .environmentModel(environments)
                 }
                 .presentationDetentsIfAvailable()
             #endif

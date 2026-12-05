@@ -1,8 +1,9 @@
 import Library
+import Perception
 import SwiftUI
 
 public struct ProfileOverrideView: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
     @State private var isLoading = true
     @State private var alert: AlertState?
     @State private var excludeDefaultRoute = false

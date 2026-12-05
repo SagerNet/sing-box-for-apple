@@ -1,9 +1,10 @@
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
 public struct GroupItemView: View {
-    @EnvironmentObject private var listViewModel: GroupListViewModel
+    @EnvironmentModel private var listViewModel: GroupListViewModel
 
     private let groupTag: String
     private let selectable: Bool
@@ -78,11 +79,11 @@ public struct GroupItemView: View {
 
     private var itemBackground: Color {
         #if os(iOS)
-            return Color(uiColor: .systemGroupedBackground)
+            Color(uiColor: .systemGroupedBackground)
         #elseif os(macOS)
-            return Color(nsColor: .windowBackgroundColor)
+            Color(nsColor: .windowBackgroundColor)
         #else
-            return Color.clear
+            Color.clear
         #endif
     }
 }

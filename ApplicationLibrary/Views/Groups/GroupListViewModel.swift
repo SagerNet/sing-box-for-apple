@@ -1,14 +1,16 @@
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
+@Perceptible
 public class GroupListViewModel: BaseViewModel {
-    @Published public var groups: [OutboundGroup] = []
-    @Published public var testingGroups: Set<String> = []
+    public var groups: [OutboundGroup] = []
+    public var testingGroups: Set<String> = []
 
-    private var pendingSelections: [String: String] = [:]
-    private var pendingExpands: [String: Bool] = [:]
+    @PerceptionIgnored private var pendingSelections: [String: String] = [:]
+    @PerceptionIgnored private var pendingExpands: [String: Bool] = [:]
 
     override public init() {
         super.init()

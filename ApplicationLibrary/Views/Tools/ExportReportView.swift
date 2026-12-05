@@ -3,6 +3,7 @@
     import DeviceDiscoveryUI
     import Library
     import Network
+    import Perception
     import SwiftUI
 
     private struct StreamedReportFile {
@@ -14,7 +15,7 @@
     @MainActor
     public struct ExportReportView: View {
         @Environment(\.dismiss) private var dismiss
-        @StateObject private var viewModel = ExportReportViewModel()
+        @State private var viewModel = ExportReportViewModel()
 
         let reportType: ReportType
         let reportURL: URL
@@ -81,12 +82,13 @@
     }
 
     @MainActor
+    @Perceptible
     private final class ExportReportViewModel: BaseViewModel {
-        @Published var selected = false
-        @Published var exportComplete = false
+        var selected = false
+        var exportComplete = false
 
-        private var connection: NWConnection?
-        private var socket: NWSocket?
+        @PerceptionIgnored private var connection: NWConnection?
+        @PerceptionIgnored private var socket: NWSocket?
 
         func reset() {
             cancelConnection()

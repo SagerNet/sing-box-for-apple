@@ -1,4 +1,5 @@
 import Library
+import Perception
 import SwiftUI
 
 enum GroupsLayout {
@@ -19,7 +20,7 @@ enum GroupsLayout {
 
 @MainActor
 public struct GroupHeaderView: View {
-    @EnvironmentObject private var listViewModel: GroupListViewModel
+    @EnvironmentModel private var listViewModel: GroupListViewModel
 
     private let group: OutboundGroup
 
@@ -32,70 +33,72 @@ public struct GroupHeaderView: View {
     }
 
     public var body: some View {
-        HStack(spacing: 8) {
-            Text(group.tag)
-                .font(.headline)
-            Text(group.displayType)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Spacer(minLength: 8)
-            Text(verbatim: "\(group.items.count)")
-                .font(.caption.monospacedDigit().weight(.semibold))
-                .foregroundStyle(.secondary)
-                .padding(EdgeInsets(top: 2, leading: 8, bottom: 2, trailing: 8))
-                .background(Color.urlTestNeutral)
-                .clipShape(Capsule())
-            HStack(spacing: 12) {
-                Button {
-                    listViewModel.performGroupURLTest(group.tag)
-                } label: {
-                    Group {
-                        if isTesting {
-                            ProgressView()
-                                .controlSize(.small)
-                        } else {
-                            Image(systemName: "bolt.fill")
+        WithPerceptionTracking {
+            HStack(spacing: 8) {
+                Text(group.tag)
+                    .font(.headline)
+                Text(group.displayType)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                Text(verbatim: "\(group.items.count)")
+                    .font(.caption.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(EdgeInsets(top: 2, leading: 8, bottom: 2, trailing: 8))
+                    .background(Color.urlTestNeutral)
+                    .clipShape(Capsule())
+                HStack(spacing: 12) {
+                    Button {
+                        listViewModel.performGroupURLTest(group.tag)
+                    } label: {
+                        Group {
+                            if isTesting {
+                                ProgressView()
+                                    .controlSize(.small)
+                            } else {
+                                Image(systemName: "bolt.fill")
+                            }
                         }
-                    }
-                    .frame(minWidth: 28, minHeight: 28)
-                    .contentShape(Rectangle())
-                }
-                .disabled(isTesting)
-                #if os(macOS) || os(tvOS)
-                    .buttonStyle(.plain)
-                #else
-                    .buttonStyle(.borderless)
-                #endif
-                Button {
-                    listViewModel.toggleExpand(groupTag: group.tag)
-                } label: {
-                    Image(systemName: group.isExpand ? "chevron.up" : "chevron.down")
                         .frame(minWidth: 28, minHeight: 28)
                         .contentShape(Rectangle())
+                    }
+                    .disabled(isTesting)
+                    #if os(macOS) || os(tvOS)
+                        .buttonStyle(.plain)
+                    #else
+                        .buttonStyle(.borderless)
+                    #endif
+                    Button {
+                        listViewModel.toggleExpand(groupTag: group.tag)
+                    } label: {
+                        Image(systemName: group.isExpand ? "chevron.up" : "chevron.down")
+                            .frame(minWidth: 28, minHeight: 28)
+                            .contentShape(Rectangle())
+                    }
+                    #if os(macOS) || os(tvOS)
+                    .buttonStyle(.plain)
+                    #else
+                    .buttonStyle(.borderless)
+                    #endif
                 }
-                #if os(macOS) || os(tvOS)
-                .buttonStyle(.plain)
-                #else
-                .buttonStyle(.borderless)
-                #endif
+                .padding(.leading, 12)
             }
-            .padding(.leading, 12)
+            .padding(EdgeInsets(top: 12, leading: 16, bottom: 10, trailing: 8))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            #if !os(tvOS)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    listViewModel.toggleExpand(groupTag: group.tag)
+                }
+            #endif
+                .cardSegment(top: true, bottom: false)
         }
-        .padding(EdgeInsets(top: 12, leading: 16, bottom: 10, trailing: 8))
-        .frame(maxWidth: .infinity, alignment: .leading)
-        #if !os(tvOS)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                listViewModel.toggleExpand(groupTag: group.tag)
-            }
-        #endif
-            .cardSegment(top: true, bottom: false)
     }
 }
 
 @MainActor
 public struct GroupContentView: View {
-    @EnvironmentObject private var listViewModel: GroupListViewModel
+    @EnvironmentModel private var listViewModel: GroupListViewModel
 
     private let group: OutboundGroup
 

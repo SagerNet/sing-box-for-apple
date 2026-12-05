@@ -1,4 +1,5 @@
 import Library
+import Perception
 import SwiftUI
 #if !os(tvOS)
     import UniformTypeIdentifiers
@@ -10,7 +11,7 @@ import SwiftUI
 #endif
 
 public struct LogView: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
+    @EnvironmentModel private var environments: ExtensionEnvironments
 
     public init() {}
 
@@ -20,46 +21,56 @@ public struct LogView: View {
 }
 
 private struct LogViewContent: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
-    @StateObject private var viewModel: LogViewModel
+    @EnvironmentModel private var environments: ExtensionEnvironments
+    @State private var viewModel: LogViewModel
     #if os(iOS)
         @State private var remoteServers: [RemoteServer] = []
         @Environment(\.remoteControlInToolbar) private var remoteControlInToolbar
     #endif
 
     init(commandClient: CommandClient, initialSearchText: String = "") {
-        _viewModel = StateObject(wrappedValue: LogViewModel(commandClient: commandClient, searchText: initialSearchText))
+        _viewModel = State(initialValue: LogViewModel(commandClient: commandClient, searchText: initialSearchText))
     }
 
     var body: some View {
-        #if os(tvOS)
-            LogContentInnerView(dataModel: viewModel.dataModel, viewModel: viewModel)
-        #else
-            contentWithToolbar
-                .onDisappear {
-                    environments.logSearchText = viewModel.searchText
-                }
-                .alert($viewModel.alert)
-                .background(
-                    LogExportView(
-                        dataModel: viewModel.dataModel,
-                        alert: $viewModel.alert
+        WithPerceptionTracking {
+            #if os(tvOS)
+                LogContentInnerView(dataModel: viewModel.dataModel, viewModel: viewModel)
+                    .task {
+                        await viewModel.dataModel.observe()
+                    }
+            #else
+                @Bindable var viewModel = viewModel
+                contentWithToolbar
+                    .onDisappear {
+                        environments.logSearchText = viewModel.searchText
+                    }
+                    .alert($viewModel.alert)
+                    .background(
+                        LogExportView(
+                            dataModel: viewModel.dataModel,
+                            alert: $viewModel.alert
+                        )
                     )
-                )
-            #if os(iOS)
-                .onAppear {
-                    Task { await reloadRemoteServers() }
-                }
-                .onReceive(NotificationCenter.default.publisher(for: .remoteServersUpdated)) { _ in
-                    Task { await reloadRemoteServers() }
-                }
+                    .task {
+                        await viewModel.dataModel.observe()
+                    }
+                #if os(iOS)
+                    .onAppear {
+                        Task { await reloadRemoteServers() }
+                    }
+                    .onReceive(NotificationCenter.default.publisher(for: .remoteServersUpdated)) { _ in
+                        Task { await reloadRemoteServers() }
+                    }
+                #endif
             #endif
-        #endif
+        }
     }
 
     #if !os(tvOS)
         private var searchableContent: some View {
-            LogContentInnerView(dataModel: viewModel.dataModel, viewModel: viewModel)
+            @Bindable var viewModel = viewModel
+            return LogContentInnerView(dataModel: viewModel.dataModel, viewModel: viewModel)
                 .applySearchable(text: $viewModel.searchText, isSearching: $viewModel.isSearching, shouldShow: viewModel.isSearching)
         }
 
@@ -120,6 +131,7 @@ private struct LogViewContent: View {
                 if #available(iOS 16.0, *) {
                     return AnyView(LogMenuButton(
                         viewModel: viewModel,
+                        selectedLogLevel: viewModel.selectedLogLevel,
                         remoteServers: remoteControlInToolbar ? [] : remoteServers,
                         activeRemoteServerID: environments.remoteServer?.id,
                         onSelectLocalDevice: { environments.exitRemoteControl() },
@@ -149,6 +161,7 @@ private struct LogViewContent: View {
     #if canImport(UIKit)
         private struct LogMenuButton: UIViewRepresentable {
             let viewModel: LogViewModel
+            let selectedLogLevel: Int?
             let remoteServers: [RemoteServer]
             let activeRemoteServerID: Int64?
             let onSelectLocalDevice: () -> Void
@@ -180,14 +193,14 @@ private struct LogViewContent: View {
                 let logLevelActions = [
                     UIAction(
                         title: NSLocalizedString("Default", comment: "Log level filter default option"),
-                        state: viewModel.selectedLogLevel == nil ? .on : .off
+                        state: selectedLogLevel == nil ? .on : .off
                     ) { _ in
                         viewModel.selectedLogLevel = nil
                     },
                 ] + LogLevel.allCases.map { level in
                     UIAction(
                         title: level.name,
-                        state: viewModel.selectedLogLevel == level.rawValue ? .on : .off
+                        state: selectedLogLevel == level.rawValue ? .on : .off
                     ) { _ in
                         viewModel.selectedLogLevel = level.rawValue
                     }
@@ -266,56 +279,55 @@ private struct LogViewContent: View {
     #endif
 
     private struct LogMenuView: View {
-        let viewModel: LogViewModel
+        @Bindable var viewModel: LogViewModel
         var remoteServers: [RemoteServer] = []
 
         var body: some View {
-            Menu {
-                if #unavailable(iOS 16.0) {
-                    // iOS 15 renders a bare Picker inline; wrap it to match the iOS 16+ submenu
-                    Menu {
-                        logLevelPicker
-                    } label: {
-                        Label("Log Level", systemImage: "slider.horizontal.3")
-                    }
-                } else {
-                    logLevelPicker
-                }
+            WithPerceptionTracking {
                 Menu {
-                    Button {
-                        viewModel.dataModel.copyToClipboard()
-                    } label: {
-                        Label("To Clipboard", systemImage: "doc.on.clipboard")
+                    if #unavailable(iOS 16.0) {
+                        // iOS 15 renders a bare Picker inline; wrap it to match the iOS 16+ submenu
+                        Menu {
+                            logLevelPicker
+                        } label: {
+                            Label("Log Level", systemImage: "slider.horizontal.3")
+                        }
+                    } else {
+                        logLevelPicker
                     }
-                    Button {
-                        Task { await viewModel.dataModel.prepareLogFile(export: true) }
+                    Menu {
+                        Button {
+                            viewModel.dataModel.copyToClipboard()
+                        } label: {
+                            Label("To Clipboard", systemImage: "doc.on.clipboard")
+                        }
+                        Button {
+                            Task { await viewModel.dataModel.prepareLogFile(export: true) }
+                        } label: {
+                            Label("To File", systemImage: "arrow.down.doc")
+                        }
+                        Button {
+                            Task { await viewModel.dataModel.prepareLogFile() }
+                        } label: {
+                            Label("Share", systemImage: "square.and.arrow.up")
+                        }
                     } label: {
-                        Label("To File", systemImage: "arrow.down.doc")
+                        Label("Save", systemImage: "square.and.arrow.down")
                     }
-                    Button {
-                        Task { await viewModel.dataModel.prepareLogFile() }
+                    Button(role: .destructive) {
+                        viewModel.dataModel.clearLogs()
                     } label: {
-                        Label("Share", systemImage: "square.and.arrow.up")
+                        Label(NSLocalizedString("Clear Logs", comment: "Clear all logs"), systemImage: "trash")
                     }
+                    RemoteControlMenuItems(servers: remoteServers)
                 } label: {
-                    Label("Save", systemImage: "square.and.arrow.down")
+                    Label("Others", systemImage: "line.3.horizontal.circle")
                 }
-                Button(role: .destructive) {
-                    viewModel.dataModel.clearLogs()
-                } label: {
-                    Label(NSLocalizedString("Clear Logs", comment: "Clear all logs"), systemImage: "trash")
-                }
-                RemoteControlMenuItems(servers: remoteServers)
-            } label: {
-                Label("Others", systemImage: "line.3.horizontal.circle")
             }
         }
 
         private var logLevelPicker: some View {
-            Picker(selection: Binding(
-                get: { viewModel.selectedLogLevel },
-                set: { viewModel.selectedLogLevel = $0 }
-            )) {
+            Picker(selection: $viewModel.selectedLogLevel) {
                 Text(NSLocalizedString("Default", comment: "Log level filter default option")).tag(Int?.none)
                 ForEach(LogLevel.allCases) { level in
                     Text(level.name).tag(Int?.some(level.rawValue))
@@ -328,21 +340,21 @@ private struct LogViewContent: View {
 #endif
 
 private struct LogContentInnerView: View {
-    @EnvironmentObject private var environments: ExtensionEnvironments
-    @ObservedObject var dataModel: LogDataModel
-    @ObservedObject var viewModel: LogViewModel
+    @EnvironmentModel private var environments: ExtensionEnvironments
+    let dataModel: LogDataModel
+    let viewModel: LogViewModel
     @Environment(\.colorScheme) private var colorScheme
     private let logFont = Font.system(.caption2, design: .monospaced)
 
     var body: some View {
-        if Variant.screenshotMode {
-            previewContent
-        } else if dataModel.isEmpty {
-            emptyContent
-        } else if dataModel.visibleLogs.isEmpty {
-            emptyContent
-        } else {
-            logScrollView
+        WithPerceptionTracking {
+            if Variant.screenshotMode {
+                previewContent
+            } else if dataModel.visibleLogs.isEmpty {
+                emptyContent
+            } else {
+                logScrollView
+            }
         }
     }
 
@@ -502,44 +514,48 @@ private struct LogContentInnerView: View {
     /// observe, so closure-based bindings would only pick up changes on the next
     /// unrelated re-render — leaving the exporter/share sheet stuck until then.
     private struct LogExportView: View {
-        @ObservedObject var dataModel: LogDataModel
+        @Bindable var dataModel: LogDataModel
         @Binding var alert: AlertState?
         @State private var showShareSheet = false
 
         var body: some View {
-            Color.clear
-                .fileExporter(
-                    isPresented: $dataModel.showFileExporter,
-                    document: dataModel.logFileURL.map { LogTextDocument(url: $0) },
-                    contentType: .plainText,
-                    defaultFilename: "logs.txt"
-                ) { result in
-                    let url = dataModel.logFileURL
-                    Task { await dataModel.cleanupLogFile(url) }
-                    if case let .failure(error) = result {
-                        alert = AlertState(action: "export log file", error: error)
-                    }
-                }
-                .sheet(isPresented: $showShareSheet) {
-                    if let url = dataModel.logFileURL {
-                        #if os(iOS)
-                            ShareViewController(activityItems: [url])
-                        #elseif os(macOS)
-                            ShareView(items: [url], alert: $alert)
-                        #endif
-                    }
-                }
-                .onChange(of: dataModel.logFileURL) { newValue in
-                    if newValue != nil, !dataModel.showFileExporter {
-                        showShareSheet = true
-                    }
-                }
-                .onChange(of: showShareSheet) { newValue in
-                    if !newValue {
+            WithPerceptionTracking {
+                Color.clear
+                    .fileExporter(
+                        isPresented: $dataModel.showFileExporter,
+                        document: dataModel.logFileURL.map { LogTextDocument(url: $0) },
+                        contentType: .plainText,
+                        defaultFilename: "logs.txt"
+                    ) { result in
                         let url = dataModel.logFileURL
                         Task { await dataModel.cleanupLogFile(url) }
+                        if case let .failure(error) = result {
+                            alert = AlertState(action: "export log file", error: error)
+                        }
                     }
-                }
+                    .sheet(isPresented: $showShareSheet) {
+                        WithPerceptionTracking {
+                            if let url = dataModel.logFileURL {
+                                #if os(iOS)
+                                    ShareViewController(activityItems: [url])
+                                #elseif os(macOS)
+                                    ShareView(items: [url], alert: $alert)
+                                #endif
+                            }
+                        }
+                    }
+                    .onChange(of: dataModel.logFileURL) { newValue in
+                        if newValue != nil, !dataModel.showFileExporter {
+                            showShareSheet = true
+                        }
+                    }
+                    .onChange(of: showShareSheet) { newValue in
+                        if !newValue {
+                            let url = dataModel.logFileURL
+                            Task { await dataModel.cleanupLogFile(url) }
+                        }
+                    }
+            }
         }
     }
 
@@ -589,7 +605,7 @@ private struct LogContentInnerView: View {
             }
 
             func updateNSView(_ nsView: NSView, context: Context) {
-                // updateNSView re-runs whenever the observed data model publishes;
+                // updateNSView re-runs whenever the observed data model changes;
                 // the picker must only be presented once per sheet appearance.
                 guard !context.coordinator.didShowPicker else { return }
                 context.coordinator.didShowPicker = true

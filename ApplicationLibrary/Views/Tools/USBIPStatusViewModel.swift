@@ -1,6 +1,7 @@
 import Foundation
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 public struct USBInterfaceData: Identifiable {
@@ -50,13 +51,14 @@ public struct USBIPServerData: Identifiable {
 }
 
 @MainActor
+@Perceptible
 public final class USBIPStatusViewModel: BaseViewModel {
-    @Published public var servers: [USBIPServerData] = []
-    @Published public var isSubscribed = false
+    public var servers: [USBIPServerData] = []
+    public var isSubscribed = false
 
     private static let minAPIVersionUSBIP: Int32 = 2
 
-    private var statusSubscription: LibboxUSBIPServerStatusSubscription?
+    @PerceptionIgnored private var statusSubscription: LibboxUSBIPServerStatusSubscription?
 
     public func subscribe() {
         guard !isSubscribed else { return }
