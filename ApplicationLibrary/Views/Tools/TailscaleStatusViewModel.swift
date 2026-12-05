@@ -138,6 +138,12 @@ public final class TailscaleStatusViewModel: BaseViewModel {
         }
     }
 
+    public func reauthenticate(endpointTag: String) async throws {
+        try await Task.detached {
+            try CommandTarget.standaloneClient().tailscaleReauthenticate(endpointTag)
+        }.value
+    }
+
     fileprivate func updateSSHPeersOnService(_ endpoints: [TailscaleEndpointData]) {
         var allSSHPeers: [TailscaleSSHPeerEntry] = []
         for endpoint in endpoints {
