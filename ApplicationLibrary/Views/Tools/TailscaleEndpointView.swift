@@ -7,6 +7,7 @@ public struct TailscaleEndpointView: View {
     let viewModel: TailscaleStatusViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var showAuthURLQRCode = false
+    @State private var alert: AlertState?
     #if !os(tvOS)
         @State private var sshPromptPeer: TailscalePeerData?
         @State private var sshPresentedSession: TailscaleSSHPresentedSession?
@@ -106,6 +107,19 @@ public struct TailscaleEndpointView: View {
                                 }
                             }
                         }
+                        if endpoint.backendState == "NeedsLogin", endpoint.authURL.isEmpty, !endpoint.keyAuth {
+                            FormButton {
+                                Task {
+                                    do {
+                                        try await viewModel.reauthenticate(endpointTag: endpointTag)
+                                    } catch {
+                                        alert = AlertState(action: "reauthenticate", error: error)
+                                    }
+                                }
+                            } label: {
+                                Label("Reauthenticate", systemImage: "key")
+                            }
+                        }
                     }
 
                     ForEach(endpoint.userGroups) { group in
@@ -120,6 +134,7 @@ public struct TailscaleEndpointView: View {
                 }
             }
             .navigationTitle(navigationTitleKey)
+            .alert($alert)
             .sheet(isPresented: $showAuthURLQRCode) {
                 WithPerceptionTracking {
                     if let endpoint {
