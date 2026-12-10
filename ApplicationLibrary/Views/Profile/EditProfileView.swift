@@ -8,7 +8,7 @@ public struct EditProfileView: View {
     @EnvironmentModel private var environments: ExtensionEnvironments
     @Environment(\.dismiss) private var dismiss
     @EnvironmentModel private var profile: Profile
-    @State private var viewModel = EditProfileViewModel()
+    @StateModel private var viewModel = EditProfileViewModel()
 
     public init() {}
 
@@ -80,7 +80,6 @@ public struct EditProfileView: View {
 
     #if os(macOS)
         private var macOSBody: some View {
-            @Bindable var viewModel = viewModel
             return VStack(alignment: .leading, spacing: 0) {
                 Text("Edit Profile")
                     .font(.headline)
@@ -107,7 +106,6 @@ public struct EditProfileView: View {
         }
     #else
         private var iOSBody: some View {
-            @Bindable var viewModel = viewModel
             return formContent
                 .onChangeCompat(of: profile.name) {
                     viewModel.markAsChanged()

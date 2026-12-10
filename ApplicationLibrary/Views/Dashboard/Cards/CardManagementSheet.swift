@@ -4,7 +4,7 @@ import SwiftUI
 
 @MainActor public struct CardManagementSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var configuration = DashboardCardConfiguration()
+    @StateModel private var configuration = DashboardCardConfiguration()
 
     public init() {}
 
@@ -109,7 +109,7 @@ import SwiftUI
 
 #if os(tvOS)
     @MainActor public struct CardManagementView: View {
-        @State private var configuration = DashboardCardConfiguration()
+        @StateModel private var configuration = DashboardCardConfiguration()
         @FocusState private var focusedCard: DashboardCard?
         @State private var movingCard: DashboardCard?
         private let onDisappear: (() -> Void)?

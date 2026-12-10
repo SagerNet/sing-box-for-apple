@@ -17,7 +17,7 @@ public struct TailscalePeerView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var copiedAddress: String?
-    @State private var pingViewModel = TailscalePingViewModel()
+    @StateModel private var pingViewModel = TailscalePingViewModel()
     #if !os(tvOS)
         @State private var sshPromptPresented = false
         @State private var sshPresentedSession: TailscaleSSHPresentedSession?

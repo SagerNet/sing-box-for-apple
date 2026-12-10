@@ -6,8 +6,8 @@ import SwiftUI
 @MainActor
 public struct DashboardView: View {
     @EnvironmentModel private var environments: ExtensionEnvironments
-    @State private var coordinator = DashboardViewModel()
-    @State private var cardConfiguration = DashboardCardConfiguration()
+    @StateModel private var coordinator = DashboardViewModel()
+    @StateModel private var cardConfiguration = DashboardCardConfiguration()
 
     #if os(iOS)
         @Environment(\.remoteControlInToolbar) private var remoteControlInToolbar
@@ -25,7 +25,6 @@ public struct DashboardView: View {
     public var body: some View {
         WithPerceptionTracking {
             @Bindable var environments = environments
-            @Bindable var coordinator = coordinator
             content
                 .alert($coordinator.alert)
                 .onAppear {

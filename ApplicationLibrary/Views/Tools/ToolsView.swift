@@ -8,12 +8,12 @@ public struct ToolsView: View {
     @EnvironmentModel private var environments: ExtensionEnvironments
     @EnvironmentModel private var peerStore: TailscaleSSHPeerStore
     @EnvironmentModel private var tailscaleViewModel: TailscaleStatusViewModel
-    @State private var viewModel = SettingViewModel()
-    @State private var usbipViewModel = USBIPStatusViewModel()
-    @State private var openConnectViewModel = OpenConnectStatusViewModel()
-    @State private var openVPNViewModel = OpenVPNStatusViewModel()
+    @StateModel private var viewModel = SettingViewModel()
+    @StateModel private var usbipViewModel = USBIPStatusViewModel()
+    @StateModel private var openConnectViewModel = OpenConnectStatusViewModel()
+    @StateModel private var openVPNViewModel = OpenVPNStatusViewModel()
     #if os(macOS)
-        @State private var usbipProviderViewModel = USBIPProviderViewModel()
+        @StateModel private var usbipProviderViewModel = USBIPProviderViewModel()
     #endif
     #if os(iOS)
         @State private var showCrashReportList = false

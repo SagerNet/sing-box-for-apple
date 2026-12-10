@@ -9,8 +9,9 @@ import SwiftUI
 
 #if os(macOS)
     @MainActor
+    @Perceptible
     private final class WIFIStateLocationManager: NSObject, CLLocationManagerDelegate {
-        private lazy var manager: CLLocationManager = {
+        @PerceptionIgnored private lazy var manager: CLLocationManager = {
             let manager = CLLocationManager()
             manager.delegate = self
             return manager
@@ -55,7 +56,7 @@ public struct GlobalChecksModifier: ViewModifier {
     @Environment(\.openURL) private var openURL
 
     #if os(macOS)
-        @State private var wifiLocationManager = WIFIStateLocationManager()
+        @StateModel private var wifiLocationManager = WIFIStateLocationManager()
     #endif
 
     public init() {}

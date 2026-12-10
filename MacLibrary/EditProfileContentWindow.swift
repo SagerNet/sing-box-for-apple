@@ -6,23 +6,22 @@ import SwiftUI
 struct EditProfileContentWindow: View {
     let context: EditProfileContentView.Context?
 
-    @State private var viewModel: EditProfileContentViewModel
+    @StateModel private var viewModel: EditProfileContentViewModel
     @State private var showDiscardAlert = false
-    @State private var windowState = WindowState()
+    @StateModel private var windowState = WindowState()
 
     private let readOnly: Bool
 
     init(context: EditProfileContentView.Context?) {
         self.context = context
         readOnly = context?.readOnly == true
-        _viewModel = State(initialValue: EditProfileContentViewModel(profileID: context?.profileID))
+        _viewModel = StateModel(wrappedValue: EditProfileContentViewModel(profileID: context?.profileID))
     }
 
     @Environment(\.profileEditor) private var profileEditor
 
     var body: some View {
         WithPerceptionTracking {
-            @Perception.Bindable var viewModel = viewModel
             Group {
                 if context == nil {
                     Color.clear
@@ -122,7 +121,6 @@ struct EditProfileContentWindow: View {
 
     @ViewBuilder
     private var editorView: some View {
-        @Perception.Bindable var viewModel = viewModel
         if let profileEditor {
             profileEditor(
                 readOnly ? .constant(viewModel.profileContent) : $viewModel.profileContent,
@@ -135,7 +133,6 @@ struct EditProfileContentWindow: View {
     }
 
     private var defaultEditorView: some View {
-        @Perception.Bindable var viewModel = viewModel
         return Group {
             if readOnly {
                 TextEditor(text: .constant(viewModel.profileContent))
@@ -158,8 +155,9 @@ struct EditProfileContentWindow: View {
     }
 }
 
+@Perceptible
 private class WindowState {
-    weak var window: NSWindow?
+    @PerceptionIgnored weak var window: NSWindow?
     var delegate: WindowCloseDelegate?
     var onClose: (() -> Void)?
 

@@ -6,7 +6,7 @@
 
     @MainActor
     struct TerminalSessionContainerView: View {
-        @State private var sessionManager = TerminalSessionManager()
+        @StateModel private var sessionManager = TerminalSessionManager()
         private let initialSession: TailscaleSSHPresentedSession
         @Environment(\.dismiss) private var dismiss
         @Environment(\.openURL) private var openURL

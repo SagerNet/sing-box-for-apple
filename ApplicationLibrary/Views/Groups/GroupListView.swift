@@ -4,12 +4,11 @@ import SwiftUI
 
 public struct GroupListView: View {
     @EnvironmentModel private var environments: ExtensionEnvironments
-    @State private var viewModel = GroupListViewModel()
+    @StateModel private var viewModel = GroupListViewModel()
 
     public init() {}
     public var body: some View {
         WithPerceptionTracking {
-            @Bindable var viewModel = viewModel
             VStack {
                 if viewModel.isLoading {
                     Text("Loading...")

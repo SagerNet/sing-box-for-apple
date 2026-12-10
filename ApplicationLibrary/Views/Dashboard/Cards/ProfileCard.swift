@@ -13,7 +13,7 @@ import SwiftUI
 @MainActor
 public struct ProfileCard: View {
     @EnvironmentModel private var environments: ExtensionEnvironments
-    @State private var viewModel = ViewModel()
+    @StateModel private var viewModel = ViewModel()
 
     @Binding private var profileList: [ProfilePreview]
     @Binding private var selectedProfileID: Int64
@@ -32,7 +32,6 @@ public struct ProfileCard: View {
 
     public var body: some View {
         WithPerceptionTracking {
-            @Bindable var viewModel = viewModel
             DashboardCardView(title: "") {
                 VStack(alignment: .leading, spacing: 16) {
                     headerView
@@ -171,7 +170,6 @@ public struct ProfileCard: View {
     }
 
     private var profileSelectorView: some View {
-        @Bindable var viewModel = viewModel
         return VStack(alignment: .leading, spacing: 12) {
             if profileList.isEmpty {
                 Text("Empty profiles")
@@ -277,7 +275,6 @@ public struct ProfileCard: View {
             }
             .actionButtonStyle()
         #else
-            @Bindable var viewModel = viewModel
             Menu {
                 Button {
                     exportProfile(profile, type: .file)

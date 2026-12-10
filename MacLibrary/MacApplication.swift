@@ -29,11 +29,11 @@ public final class MacApplicationState {
 public struct MacApplication: Scene {
     @State private var isInitialized = false
     @Perception.Bindable private var applicationState: MacApplicationState
-    @State private var peerStore = TailscaleSSHPeerStore()
-    @State private var tailscaleViewModel = TailscaleStatusViewModel()
-    @State private var taildropSendManager = TaildropSendManager()
-    @State private var taildropInbox = TaildropInboxViewModel()
-    @State private var updateManager = UpdateManager()
+    @StateModel private var peerStore = TailscaleSSHPeerStore()
+    @StateModel private var tailscaleViewModel = TailscaleStatusViewModel()
+    @StateModel private var taildropSendManager = TaildropSendManager()
+    @StateModel private var taildropInbox = TaildropInboxViewModel()
+    @StateModel private var updateManager = UpdateManager()
     @State private var showUpdateCheckPrompt = false
 
     private let profileEditor: (Binding<String>, Bool) -> AnyView = { text, isEditable in
@@ -46,7 +46,6 @@ public struct MacApplication: Scene {
 
     public var body: some Scene {
         WithPerceptionTracking {
-            @Perception.Bindable var updateManager = updateManager
             Window("sing-box", id: "main", content: {
                 MainView()
                     .onAppear {

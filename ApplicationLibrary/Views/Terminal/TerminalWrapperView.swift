@@ -41,7 +41,7 @@
 
     @MainActor
     private struct TerminalSessionView: View {
-        @State private var viewModel = TerminalWrapperViewModel()
+        @StateModel private var viewModel = TerminalWrapperViewModel()
         private let presentedSession: TailscaleSSHPresentedSession
         @Environment(\.dismiss) private var closeWindow
         @Environment(\.openURL) private var openURL

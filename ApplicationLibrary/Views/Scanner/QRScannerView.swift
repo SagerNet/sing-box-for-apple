@@ -13,7 +13,7 @@
     public struct QRScannerView: View {
         @Environment(\.dismiss) private var dismiss
         @State private var alert: AlertState?
-        @State private var controller = QRScannerController()
+        @StateModel private var controller = QRScannerController()
 
         private let onScan: (QRScanResult) -> Void
 

@@ -10,7 +10,7 @@
     public struct ImportProfileView: View {
         @EnvironmentModel private var environments: ExtensionEnvironments
         @Environment(\.dismiss) private var dismiss
-        @State private var viewModel = ImportProfileViewModel()
+        @StateModel private var viewModel = ImportProfileViewModel()
 
         var onComplete: (() -> Void)?
 

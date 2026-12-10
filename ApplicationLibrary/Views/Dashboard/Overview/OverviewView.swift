@@ -8,7 +8,7 @@ import SwiftUI
 public struct OverviewView: View {
     @EnvironmentModel private var environments: ExtensionEnvironments
     @EnvironmentModel private var profile: ExtensionProfile
-    @State private var coordinator = OverviewViewModel()
+    @StateModel private var coordinator = OverviewViewModel()
     private let configuration: DashboardCardConfiguration
     #if os(iOS)
         @Environment(\.tabBottomInset) private var bottomInset
@@ -35,7 +35,6 @@ public struct OverviewView: View {
 
     public var body: some View {
         WithPerceptionTracking {
-            @Bindable var coordinator = coordinator
             Group {
                 if configuration.isLoading {
                     ProgressView()

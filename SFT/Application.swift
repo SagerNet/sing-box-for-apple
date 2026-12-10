@@ -7,9 +7,9 @@ import SwiftUI
 @main
 struct Application: App {
     @UIApplicationDelegateAdaptor private var appDelegate: ApplicationDelegate
-    @State private var environments = ExtensionEnvironments()
-    @State private var peerStore = TailscaleSSHPeerStore()
-    @State private var tailscaleViewModel = TailscaleStatusViewModel()
+    @StateModel private var environments = ExtensionEnvironments()
+    @StateModel private var peerStore = TailscaleSSHPeerStore()
+    @StateModel private var tailscaleViewModel = TailscaleStatusViewModel()
     @State private var isReady = false
 
     init() {

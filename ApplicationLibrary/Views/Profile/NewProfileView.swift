@@ -8,7 +8,7 @@ import SwiftUI
 public struct NewProfileView: View {
     @EnvironmentModel private var environments: ExtensionEnvironments
     @Environment(\.dismiss) private var dismiss
-    @State private var viewModel: NewProfileViewModel
+    @StateModel private var viewModel: NewProfileViewModel
     private var onSuccess: ((Profile) async -> Void)?
 
     public struct ImportRequest: Codable, Hashable, Identifiable {
@@ -39,7 +39,7 @@ public struct NewProfileView: View {
         localImportRequest: LocalImportRequest? = nil,
         onSuccess: ((Profile) async -> Void)? = nil
     ) {
-        _viewModel = State(initialValue: NewProfileViewModel(importRequest: importRequest, localImportRequest: localImportRequest))
+        _viewModel = StateModel(wrappedValue: NewProfileViewModel(importRequest: importRequest, localImportRequest: localImportRequest))
         self.onSuccess = onSuccess
     }
 
@@ -78,7 +78,6 @@ public struct NewProfileView: View {
     }
 
     private var formContent: some View {
-        @Bindable var viewModel = viewModel
         return FormView {
             Section {
                 FormItem(String(localized: "Name")) {
@@ -162,7 +161,6 @@ public struct NewProfileView: View {
 
     #if os(macOS)
         private var macOSBody: some View {
-            @Bindable var viewModel = viewModel
             return VStack(alignment: .leading, spacing: 0) {
                 Text(viewModel.isImport ? "Import Profile" : "New Profile")
                     .font(.headline)
@@ -215,7 +213,6 @@ public struct NewProfileView: View {
         }
     #else
         private var iOSBody: some View {
-            @Bindable var viewModel = viewModel
             return formContent
                 .navigationTitle("New Profile")
                 .disabled(viewModel.isSaving)

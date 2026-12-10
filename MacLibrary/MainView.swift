@@ -9,7 +9,7 @@ import SwiftUI
 public struct MainView: View {
     @Environment(\.controlActiveState) private var controlActiveState
     @EnvironmentModel private var environments: ExtensionEnvironments
-    @State private var viewModel: MainViewModel
+    @StateModel private var viewModel: MainViewModel
     @State private var showCardManagement = false
     @State private var cardConfigurationVersion = 0
     @State private var remoteServers: [RemoteServer] = []
@@ -38,7 +38,7 @@ public struct MainView: View {
         } else {
             _pendingScreenshotSelection = State(initialValue: nil)
         }
-        _viewModel = State(initialValue: MainViewModel(selection: initialSelection))
+        _viewModel = StateModel(wrappedValue: MainViewModel(selection: initialSelection))
     }
 
     private func screenshotTargetHeight(baseHeight _: CGFloat, window: NSWindow) -> CGFloat {
@@ -60,7 +60,6 @@ public struct MainView: View {
 
     public var body: some View {
         WithPerceptionTracking {
-            @Perception.Bindable var viewModel = viewModel
             NavigationSplitView {
                 SidebarView(selection: $viewModel.selection)
                     .navigationSplitViewColumnWidth(150)

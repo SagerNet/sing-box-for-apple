@@ -6,7 +6,7 @@ import SwiftUI
 @MainActor
 public struct NetworkQualityView: View {
     @EnvironmentModel private var environments: ExtensionEnvironments
-    @State private var viewModel = NetworkQualityViewModel()
+    @StateModel private var viewModel = NetworkQualityViewModel()
 
     public init() {}
 
@@ -54,7 +54,6 @@ public struct NetworkQualityView: View {
 
     public var body: some View {
         WithPerceptionTracking {
-            @Bindable var viewModel = viewModel
             FormView {
                 Section("Configuration") {
                     #if os(tvOS)

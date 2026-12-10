@@ -11,11 +11,11 @@ public struct EditProfileContentView: View {
     }
 
     private let readOnly: Bool
-    @State private var viewModel: EditProfileContentViewModel
+    @StateModel private var viewModel: EditProfileContentViewModel
 
     public init(_ context: Context?) {
         readOnly = context?.readOnly == true
-        _viewModel = State(initialValue: EditProfileContentViewModel(profileID: context?.profileID))
+        _viewModel = StateModel(wrappedValue: EditProfileContentViewModel(profileID: context?.profileID))
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -23,7 +23,6 @@ public struct EditProfileContentView: View {
 
     public var body: some View {
         WithPerceptionTracking {
-            @Bindable var viewModel = viewModel
             Group {
                 if viewModel.isLoading {
                     ProgressView().onAppear {
@@ -104,7 +103,6 @@ public struct EditProfileContentView: View {
 
     @ViewBuilder
     private var editorView: some View {
-        @Bindable var viewModel = viewModel
         if let profileEditor {
             profileEditor(
                 readOnly ? .constant(viewModel.profileContent) : $viewModel.profileContent,
@@ -120,7 +118,6 @@ public struct EditProfileContentView: View {
 
     @ViewBuilder
     private var defaultEditorView: some View {
-        @Bindable var viewModel = viewModel
         #if os(tvOS)
             ScrollView {
                 TextField(text: readOnly ? .constant(viewModel.profileContent) : $viewModel.profileContent, axis: .vertical) {}

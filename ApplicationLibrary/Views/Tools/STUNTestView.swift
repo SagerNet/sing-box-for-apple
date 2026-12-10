@@ -6,7 +6,7 @@ import SwiftUI
 @MainActor
 public struct STUNTestView: View {
     @EnvironmentModel private var environments: ExtensionEnvironments
-    @State private var viewModel = STUNTestViewModel()
+    @StateModel private var viewModel = STUNTestViewModel()
 
     public init() {}
 
@@ -46,7 +46,6 @@ public struct STUNTestView: View {
 
     public var body: some View {
         WithPerceptionTracking {
-            @Bindable var viewModel = viewModel
             FormView {
                 Section("Configuration") {
                     #if os(tvOS)

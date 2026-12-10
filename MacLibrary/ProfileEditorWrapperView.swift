@@ -1,5 +1,6 @@
 import ApplicationLibrary
 import Libbox
+import Library
 import Perception
 import SwiftUI
 
@@ -7,7 +8,7 @@ struct ProfileEditorWrapperView: View {
     @Binding var text: String
     let isEditable: Bool
 
-    @State private var controller = CodeEditEditorController()
+    @StateModel private var controller = CodeEditEditorController()
     @State private var configurationError: String?
     @State private var validationTask: Task<Void, Never>?
 

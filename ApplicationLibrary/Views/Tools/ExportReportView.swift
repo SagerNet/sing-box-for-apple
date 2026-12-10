@@ -15,7 +15,7 @@
     @MainActor
     public struct ExportReportView: View {
         @Environment(\.dismiss) private var dismiss
-        @State private var viewModel = ExportReportViewModel()
+        @StateModel private var viewModel = ExportReportViewModel()
 
         let reportType: ReportType
         let reportURL: URL

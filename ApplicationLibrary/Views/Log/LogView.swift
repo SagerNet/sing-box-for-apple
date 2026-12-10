@@ -22,14 +22,14 @@ public struct LogView: View {
 
 private struct LogViewContent: View {
     @EnvironmentModel private var environments: ExtensionEnvironments
-    @State private var viewModel: LogViewModel
+    @StateModel private var viewModel: LogViewModel
     #if os(iOS)
         @State private var remoteServers: [RemoteServer] = []
         @Environment(\.remoteControlInToolbar) private var remoteControlInToolbar
     #endif
 
     init(commandClient: CommandClient, initialSearchText: String = "") {
-        _viewModel = State(initialValue: LogViewModel(commandClient: commandClient, searchText: initialSearchText))
+        _viewModel = StateModel(wrappedValue: LogViewModel(commandClient: commandClient, searchText: initialSearchText))
     }
 
     var body: some View {
@@ -40,7 +40,6 @@ private struct LogViewContent: View {
                         await viewModel.dataModel.observe()
                     }
             #else
-                @Bindable var viewModel = viewModel
                 contentWithToolbar
                     .onDisappear {
                         environments.logSearchText = viewModel.searchText
@@ -69,7 +68,6 @@ private struct LogViewContent: View {
 
     #if !os(tvOS)
         private var searchableContent: some View {
-            @Bindable var viewModel = viewModel
             return LogContentInnerView(dataModel: viewModel.dataModel, viewModel: viewModel)
                 .applySearchable(text: $viewModel.searchText, isSearching: $viewModel.isSearching, shouldShow: viewModel.isSearching)
         }

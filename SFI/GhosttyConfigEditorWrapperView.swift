@@ -1,9 +1,10 @@
+import Library
 import SwiftUI
 
 struct GhosttyConfigEditorWrapperView: View {
     @Binding var text: String
 
-    @State private var controller = RunestoneEditorController()
+    @StateModel private var controller = RunestoneEditorController()
 
     var body: some View {
         RunestoneTextView(

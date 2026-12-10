@@ -8,13 +8,12 @@ import SwiftUI
 @MainActor
 public struct ConnectionListView: View {
     @EnvironmentModel private var environments: ExtensionEnvironments
-    @State private var viewModel = ConnectionListViewModel()
+    @StateModel private var viewModel = ConnectionListViewModel()
 
     public init() {}
 
     public var body: some View {
         WithPerceptionTracking {
-            @Bindable var viewModel = viewModel
             ConnectionListContentView(dataModel: viewModel.dataModel, stateFilter: viewModel.connectionStateFilter, searchText: viewModel.searchText)
             #if os(iOS)
                 .toolbar {

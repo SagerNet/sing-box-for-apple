@@ -87,7 +87,7 @@ private struct OutboundPickerLink<VM: OutboundSelectable>: View {
 public struct OutboundPickerView: View {
     let selectedOutbound: String
     let onSelect: (String) -> Void
-    @State private var commandClient = CommandClient(.outbounds)
+    @StateModel private var commandClient = CommandClient(.outbounds)
     @State private var searchText = ""
     @Environment(\.dismiss) private var dismiss
 
