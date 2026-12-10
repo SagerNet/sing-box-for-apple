@@ -24,6 +24,12 @@ public enum Variant {
         public static let inDebug = false
     #endif
 
+    #if os(macOS) || DEBUG || JAILBREAK || TESTFLIGHT
+        public static let underAppStore = false
+    #else
+        public static let underAppStore = true
+    #endif
+
     #if os(iOS)
         public static var debugNoIOS26 = false
         public static var debugNoIOS18 = false
