@@ -37,7 +37,9 @@ public struct USBIPServerView: View {
                     } header: {
                         Text("Devices")
                     } footer: {
-                        providerFooter
+                        if !server.readOnly {
+                            providerFooter
+                        }
                     }
                 }
             }
@@ -47,13 +49,17 @@ public struct USBIPServerView: View {
             #endif
             #if os(macOS)
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    addDeviceMenu
+                if server?.readOnly == false {
+                    ToolbarItem(placement: .primaryAction) {
+                        addDeviceMenu
+                    }
                 }
             }
             .alert($providerViewModel.alert)
             .onAppear {
-                providerViewModel.reloadLocalDevices()
+                if server?.readOnly == false {
+                    providerViewModel.reloadLocalDevices()
+                }
             }
             .background {
                 NavigationDestinationCompat(isPresented: detailActive) {
@@ -74,7 +80,7 @@ public struct USBIPServerView: View {
     @ViewBuilder
     private func deviceSection(_ server: USBIPServerData) -> some View {
         #if os(macOS)
-            let pending = pendingLocalDevices(visibleDevices: server.devices)
+            let pending = server.readOnly ? [] : pendingLocalDevices(visibleDevices: server.devices)
             if server.devices.isEmpty, pending.isEmpty {
                 Text("No devices shared yet.")
                     .foregroundStyle(.secondary)
@@ -104,7 +110,7 @@ public struct USBIPServerView: View {
         let state = usbDeviceState(device.state)
         let label = deviceRowLabel(name: device.displayName, dotColor: state.color, stateLabel: state.label)
         #if os(macOS)
-            let isProvided = providerViewModel.providedDevice(serverTag: serverTag, deviceID: device.deviceID) != nil
+            let isProvided = server?.readOnly == false && providerViewModel.providedDevice(serverTag: serverTag, deviceID: device.deviceID) != nil
             return DeviceRow(
                 label: label,
                 onOpen: { detailDevice = device },
