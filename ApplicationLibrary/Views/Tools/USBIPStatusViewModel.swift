@@ -47,6 +47,7 @@ public struct USBSharedDeviceData: Identifiable {
 public struct USBIPServerData: Identifiable {
     public let id: String
     public let serverTag: String
+    public let readOnly: Bool
     public let devices: [USBSharedDeviceData]
 }
 
@@ -141,6 +142,7 @@ public final class USBIPStatusViewModel: BaseViewModel {
             USBIPServerData(
                 id: server.serverTag,
                 serverTag: server.serverTag,
+                readOnly: server.readOnly,
                 devices: server.devices.map(convertDevice)
             )
         }
