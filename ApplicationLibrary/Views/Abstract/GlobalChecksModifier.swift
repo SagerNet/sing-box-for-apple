@@ -25,10 +25,10 @@ public struct GlobalChecksModifier: ViewModifier {
                     handleImportProfile()
                     handleImportRemoteProfile()
                 }
-                .onChangeCompat(of: importProfile.wrappedValue) { _ in
+                .onChangeCompat(of: importProfile.wrappedValue.map(ObjectIdentifier.init)) { _ in
                     Task { @MainActor in handleImportProfile() }
                 }
-                .onChangeCompat(of: importRemoteProfile.wrappedValue) { _ in
+                .onChangeCompat(of: importRemoteProfile.wrappedValue.map(ObjectIdentifier.init)) { _ in
                     Task { @MainActor in handleImportRemoteProfile() }
                 }
                 .task { [environments] in
@@ -141,23 +141,17 @@ public struct GlobalChecksModifier: ViewModifier {
 
     private nonisolated func checkDeprecatedNotes() async {
         let disableWarnings = await SharedPreferences.disableDeprecatedWarnings.get()
-        guard !disableWarnings, let reports = try? LibboxNewStandaloneCommandClient()!.getDeprecatedNotes() else { return }
-        if reports.hasNext() {
-            await MainActor.run {
-                showNextDeprecatedNote(reports)
-            }
-        }
+        guard !disableWarnings, let reports = try? newStandaloneCommandClient()!.getDeprecatedNotes() else { return }
+        await showNextDeprecatedNote(reports[...])
     }
 
-    private func showNextDeprecatedNote(_ reports: any LibboxDeprecatedNoteIteratorProtocol) {
-        guard reports.hasNext() else { return }
-
-        let report = reports.next()!
+    private func showNextDeprecatedNote(_ reports: ArraySlice<DeprecatedNote>) {
+        guard let report = reports.first else { return }
         let continueChain: () -> Void = {
             Task.detached {
                 try? await Task.sleep(nanoseconds: 300 * NSEC_PER_MSEC)
                 await MainActor.run {
-                    showNextDeprecatedNote(reports)
+                    showNextDeprecatedNote(reports.dropFirst())
                 }
             }
         }
@@ -165,7 +159,7 @@ public struct GlobalChecksModifier: ViewModifier {
         #if os(tvOS)
             var state = AlertState(
                 title: String(localized: "Deprecated Warning"),
-                message: report.message(),
+                message: report.message,
                 dismissButton: .cancel(String(localized: "Ok"))
             )
             state.onDismiss = continueChain
@@ -174,7 +168,7 @@ public struct GlobalChecksModifier: ViewModifier {
             if report.migrationLink.isEmpty {
                 var state = AlertState(
                     title: String(localized: "Deprecated Warning"),
-                    message: report.message(),
+                    message: report.message,
                     dismissButton: .cancel(String(localized: "Ok"))
                 )
                 state.onDismiss = continueChain
@@ -182,7 +176,7 @@ public struct GlobalChecksModifier: ViewModifier {
             } else {
                 alert = AlertState(
                     title: String(localized: "Deprecated Warning"),
-                    message: report.message(),
+                    message: report.message,
                     primaryButton: .default(String(localized: "Documentation")) {
                         openURL(URL(string: report.migrationLink)!)
                     },

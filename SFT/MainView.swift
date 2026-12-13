@@ -9,7 +9,7 @@ struct MainView: View {
     @EnvironmentModel private var environments: ExtensionEnvironments
     @State private var selection: NavigationPage = {
         if Variant.screenshotMode,
-           let pageValue = ProcessInfo.processInfo.environment["SCREENSHOT_PAGE"],
+           let pageValue = Foundation.ProcessInfo.processInfo.environment["SCREENSHOT_PAGE"],
            let page = NavigationPage(snapshotValue: pageValue)
         {
             return page
@@ -17,8 +17,8 @@ struct MainView: View {
         return .dashboard
     }()
 
-    @State private var importProfile: LibboxProfileContent?
-    @State private var importRemoteProfile: LibboxImportRemoteProfile?
+    @State private var importProfile: ProfileContent?
+    @State private var importRemoteProfile: ImportRemoteProfile?
 
     var body: some View {
         NavigationStackCompat {
@@ -43,7 +43,7 @@ struct MainView: View {
         }
         .onAppear {
             if Variant.screenshotMode,
-               let pageValue = ProcessInfo.processInfo.environment["SCREENSHOT_PAGE"],
+               let pageValue = Foundation.ProcessInfo.processInfo.environment["SCREENSHOT_PAGE"],
                let page = NavigationPage(snapshotValue: pageValue)
             {
                 selection = page

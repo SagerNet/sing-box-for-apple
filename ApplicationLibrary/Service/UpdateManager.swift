@@ -195,7 +195,7 @@
             guard Self.isValidSemver(version) else {
                 return false
             }
-            if LibboxCompareSemver(version, currentVersion) {
+            if compareSemver(version, currentVersion) {
                 return true
             }
             return track == .stable && Self.isValidPrereleaseSemver(currentVersion)
@@ -203,7 +203,7 @@
 
         private static func isValidSemver(_ version: String) -> Bool {
             let trimmedVersion = version.trimmingCharacters(in: .whitespacesAndNewlines)
-            return trimmedVersion == minimumSemver || LibboxCompareSemver(trimmedVersion, minimumSemver)
+            return trimmedVersion == minimumSemver || compareSemver(trimmedVersion, minimumSemver)
         }
 
         private static func isValidPrereleaseSemver(_ version: String) -> Bool {

@@ -55,7 +55,7 @@ public enum GitHubUpdateChecker {
             ) else { continue }
 
             if let best = bestVersion {
-                guard LibboxCompareSemver(version, best) else { continue }
+                guard compareSemver(version, best) else { continue }
             }
 
             bestRelease = release
@@ -127,7 +127,7 @@ public enum GitHubUpdateChecker {
         guard isValidSemver(version) else {
             return false
         }
-        if force || LibboxCompareSemver(version, currentVersion) {
+        if force || compareSemver(version, currentVersion) {
             return true
         }
         return track == .stable && isValidPrereleaseSemver(currentVersion)
@@ -135,7 +135,7 @@ public enum GitHubUpdateChecker {
 
     private static func isValidSemver(_ version: String) -> Bool {
         let trimmedVersion = version.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmedVersion == minimumSemver || LibboxCompareSemver(trimmedVersion, minimumSemver)
+        return trimmedVersion == minimumSemver || compareSemver(trimmedVersion, minimumSemver)
     }
 
     private static func isValidPrereleaseSemver(_ version: String) -> Bool {

@@ -13,26 +13,21 @@ public struct OutboundGroup: Codable, Hashable {
     public init(tag: String, type: String, selected: String, selectable: Bool, isExpand: Bool, items: [OutboundGroupItem]) {
         self.tag = tag
         self.type = type
-        displayType = LibboxProxyDisplayType(type)
+        displayType = proxyDisplayType(type)
         self.selected = selected
         self.selectable = selectable
         self.isExpand = isExpand
         self.items = items
     }
 
-    public init(_ goGroup: LibboxOutboundGroup) {
-        var goItems = [OutboundGroupItem]()
-        let itemIterator = goGroup.getItems()!
-        while itemIterator.hasNext() {
-            goItems.append(OutboundGroupItem(itemIterator.next()!))
-        }
+    public init(_ goGroup: Libbox.OutboundGroup) {
         self.init(
             tag: goGroup.tag,
             type: goGroup.type,
             selected: goGroup.selected,
             selectable: goGroup.selectable,
             isExpand: goGroup.isExpand,
-            items: goItems
+            items: goGroup.items.map(OutboundGroupItem.init)
         )
     }
 }
@@ -47,12 +42,12 @@ public struct OutboundGroupItem: Codable, Hashable {
     public init(tag: String, type: String, urlTestTime: Date, urlTestDelay: UInt16) {
         self.tag = tag
         self.type = type
-        displayType = LibboxProxyDisplayType(type)
+        displayType = proxyDisplayType(type)
         self.urlTestTime = urlTestTime
         self.urlTestDelay = urlTestDelay
     }
 
-    public init(_ item: LibboxOutboundGroupItem) {
+    public init(_ item: Libbox.OutboundGroupItem) {
         self.init(
             tag: item.tag,
             type: item.type,

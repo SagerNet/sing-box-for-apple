@@ -13,7 +13,7 @@
 
     class CommandXPCService: NSObject, NSXPCListenerDelegate {
         let socketPath: String
-        var commandServer: LibboxCommandServer?
+        var commandServer: CommandServer?
 
         private enum ServiceReadyState {
             case pending
@@ -179,10 +179,10 @@
         }
     }
 
-    public class CommandXPCDialer: NSObject, LibboxXPCDialerProtocol {
+    public final class CommandXPCDialer: XPCDialer {
         public static let shared = CommandXPCDialer()
 
-        public func dialXPC(_ ret0_: UnsafeMutablePointer<Int32>?) throws {
+        public func dialXPC() throws -> Int32 {
             let semaphore = DispatchSemaphore(value: 0)
             var result: Int32 = -1
             var resultError: Error?
@@ -222,7 +222,7 @@
                     NSLocalizedDescriptionKey: "No file handle returned",
                 ])
             }
-            ret0_?.pointee = result
+            return result
         }
     }
 

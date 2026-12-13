@@ -12,9 +12,9 @@ class ApplicationDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCe
     private var reportTransferServer: ReportTransferServer?
 
     func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        LibboxPrepareCrashSignalHandlers()
+        prepareCrashSignalHandlers()
         NativeCrashReporter.installForCurrentProcess()
-        LibboxReinstallCrashSignalHandlers()
+        reinstallCrashSignalHandlers()
         HangWatchdog.installForCurrentProcess()
         NSLog("Here I stand")
         do {

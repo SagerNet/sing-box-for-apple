@@ -48,14 +48,7 @@ public enum ApplicationLocale {
     public static func apply(_ identifier: String? = nil) throws {
         let identifier = identifier?
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        var localeError: NSError?
-        LibboxSetLocale(
-            identifier.flatMap { $0.isEmpty ? nil : $0 } ?? preferredIdentifier,
-            &localeError
-        )
-        if let localeError {
-            throw localeError
-        }
+        try setLocale(identifier.flatMap { $0.isEmpty ? nil : $0 } ?? preferredIdentifier)
     }
 
     private static func firstLanguageIdentifier(in domain: [String: Any]) -> String? {

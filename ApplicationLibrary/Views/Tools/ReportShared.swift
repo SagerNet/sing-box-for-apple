@@ -122,12 +122,8 @@ struct ReportFileContentView: View {
                 try? FileManager.default.removeItem(at: strippedURL.appendingPathComponent(ReportArchive.goLogFileName))
                 try? FileManager.default.removeItem(at: strippedURL.appendingPathComponent(ReportArchive.nativeLogFileName))
             }
-            var error: NSError?
-            LibboxCreateZipArchive(strippedURL.path, tempURL.path, encrypt, &error)
-            try? FileManager.default.removeItem(at: strippedURL)
-            if let error {
-                throw error
-            }
+            defer { try? FileManager.default.removeItem(at: strippedURL) }
+            try createZipArchive(strippedURL.path, tempURL.path, encrypt)
             return tempURL
         }
     }

@@ -7,7 +7,7 @@ import SwiftUI
 #endif
 
 public struct ExtensionStatusView: View {
-    @EnvironmentModel private var commandClient: CommandClient
+    @EnvironmentModel private var commandClient: Library.CommandClient
 
     @State private var columnCount: Int = 4
     @State private var alert: AlertState?
@@ -49,7 +49,7 @@ public struct ExtensionStatusView: View {
                     }
                 } else if let message = commandClient.status {
                     StatusItem(String(localized: "Status")) {
-                        StatusLine(String(localized: "Memory"), LibboxFormatMemoryBytes(message.memory))
+                        StatusLine(String(localized: "Memory"), formatMemoryBytes(message.memory))
                         StatusLine(String(localized: "Goroutines"), "\(message.goroutines)")
                     }
                     StatusItem(String(localized: "Connections")) {
@@ -58,12 +58,12 @@ public struct ExtensionStatusView: View {
                     }
                     if message.trafficAvailable {
                         StatusItem(String(localized: "Traffic")) {
-                            StatusLine(String(localized: "Uplink"), "\(LibboxFormatBytes(message.uplink))/s")
-                            StatusLine(String(localized: "Downlink"), "\(LibboxFormatBytes(message.downlink))/s")
+                            StatusLine(String(localized: "Uplink"), "\(formatBytes(message.uplink))/s")
+                            StatusLine(String(localized: "Downlink"), "\(formatBytes(message.downlink))/s")
                         }
                         StatusItem(String(localized: "Traffic Total")) {
-                            StatusLine(String(localized: "Uplink"), LibboxFormatBytes(message.uplinkTotal))
-                            StatusLine(String(localized: "Downlink"), LibboxFormatBytes(message.downlinkTotal))
+                            StatusLine(String(localized: "Uplink"), formatBytes(message.uplinkTotal))
+                            StatusLine(String(localized: "Downlink"), formatBytes(message.downlinkTotal))
                         }
                     }
                 } else {

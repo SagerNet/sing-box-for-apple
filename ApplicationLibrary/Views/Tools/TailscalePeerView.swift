@@ -81,7 +81,7 @@ public struct TailscalePeerView: View {
                     }
                     Section("Tailscale Addresses") {
                         if !peer.dnsName.isEmpty {
-                            addressRow(LibboxFormatFQDN(peer.dnsName), label: "MagicDNS")
+                            addressRow(formatFQDN(peer.dnsName), label: "MagicDNS")
                         }
                         if !peer.hostName.isEmpty {
                             addressRow(peer.hostName, label: String(localized: "Hostname"))

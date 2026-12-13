@@ -9,10 +9,10 @@ import UserNotifications
 open class ApplicationDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     public let applicationState = MacApplicationState()
 
-    public func applicationDidFinishLaunching(_: Notification) {
-        LibboxPrepareCrashSignalHandlers()
+    public func applicationDidFinishLaunching(_: Foundation.Notification) {
+        prepareCrashSignalHandlers()
         NativeCrashReporter.installForCurrentProcess()
-        LibboxReinstallCrashSignalHandlers()
+        reinstallCrashSignalHandlers()
         HangWatchdog.installForCurrentProcess()
         NSLog("Here I stand")
         do {

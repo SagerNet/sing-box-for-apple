@@ -112,13 +112,13 @@
             }
         }
 
-        public func readWIFIState() -> LibboxWIFIState? {
-            var state: LibboxWIFIState?
+        public func readWIFIState() -> WIFIState? {
+            var state: WIFIState?
             do {
                 try call("readWIFIState") { proxy, reply in
                     proxy.getWIFIState { ssid, bssid, error in
                         if let ssid, let bssid {
-                            state = LibboxWIFIState(ssid, wifiBSSID: bssid)
+                            state = newWIFIState(ssid, bssid)
                         }
                         reply(error)
                     }
@@ -146,7 +146,7 @@
             return fd
         }
 
-        public func sendNotification(_ notification: LibboxNotification) throws {
+        public func sendNotification(_ notification: Libbox.Notification) throws {
             try call("sendNotification") { proxy, reply in
                 proxy.sendNotification(
                     identifier: notification.identifier,

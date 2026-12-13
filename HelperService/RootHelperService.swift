@@ -6,22 +6,22 @@ import os
 
 private let logger = Logger(category: "RootHelper")
 
-private class NeighborGoListener: NSObject, LibboxNeighborUpdateListenerProtocol {
+private final class NeighborGoListener: NeighborUpdateListener, @unchecked Sendable {
     private weak var service: RootHelperService?
 
     init(service: RootHelperService) {
         self.service = service
     }
 
-    func updateNeighborTable(_ entries: (any LibboxNeighborEntryIteratorProtocol)?) {
-        guard let entries, let service else { return }
+    func updateNeighborTable(_ entries: [NeighborEntry]) {
+        guard let service else { return }
         service.pushNeighborTable(entries: entries)
     }
 }
 
 class RootHelperService: NSObject {
     private var listener: NSXPCListener?
-    private var neighborSubscription: LibboxNeighborSubscription?
+    private var neighborSubscription: NeighborSubscription?
     private var neighborCallbackConnection: NSXPCConnection?
     private var neighborLeaseWatcher: DispatchSourceFileSystemObject?
     private var pathMonitor: NWPathMonitor?
@@ -131,16 +131,15 @@ extension RootHelperService: RootHelperProtocol {
         neighborCallbackConnection = callbackConnection
 
         let goListener = NeighborGoListener(service: self)
-        var error: NSError?
-        let subscription = LibboxSubscribeNeighborTable(goListener, &error)
-        if let error {
+        do {
+            neighborSubscription = try subscribeNeighborTable(goListener)
+        } catch {
             logger.error("startNeighborMonitor: \(error.localizedDescription)")
             callbackConnection.invalidate()
             neighborCallbackConnection = nil
-            reply(error)
+            reply(error as NSError)
             return
         }
-        neighborSubscription = subscription
         startLeaseFileWatcher()
         startNATCleaner()
         reply(nil)
@@ -264,13 +263,13 @@ extension RootHelperService: RootHelperProtocol {
     }
 
     func promoteOOMDraft(reply: @escaping (NSError?) -> Void) {
-        LibboxPromoteOOMDraftAt(WorkingDirectoryManager.extensionWorkingDirectoryPath)
+        promoteOOMDraftAt(WorkingDirectoryManager.extensionWorkingDirectoryPath)
         reply(nil)
     }
 
     func triggerGoCrash(reply: @escaping (NSError?) -> Void) {
         reply(nil)
-        LibboxTriggerGoPanic()
+        triggerGoPanic()
     }
 
     func installUpdatePackage(package: FileHandle, reply: @escaping (NSError?) -> Void) {
@@ -323,7 +322,7 @@ extension RootHelperService: RootHelperProtocol {
             ]))
             return
         }
-        let options = LibboxBridgeOptions()
+        let options = newBridgeOptions()
         options.bridgeName = bridgeName
         options.mtu = mtu
         options.inet4Port = inet4Port
@@ -461,7 +460,7 @@ extension RootHelperService: RootHelperProtocol {
         neighborCallbackConnection = nil
     }
 
-    func pushNeighborTable(entries: LibboxNeighborEntryIteratorProtocol) {
+    func pushNeighborTable(entries: [NeighborEntry]) {
         guard let callbackConnection = neighborCallbackConnection else {
             logger.warning("pushNeighborTable: no callback connection")
             return
@@ -473,30 +472,26 @@ extension RootHelperService: RootHelperProtocol {
             return
         }
 
-        let leaseIterator = LibboxReadBootpdLeases()
+        let leases = readBootpdLeases()
         var leaseEntries: [NeighborEntryResult] = []
         var leaseHostnamesByMAC: [String: String] = [:]
         var leaseHostnamesByIP: [String: String] = [:]
-        if let leaseIterator {
-            while leaseIterator.hasNext() {
-                guard let entry = leaseIterator.next() else { continue }
-                leaseEntries.append(NeighborEntryResult(
-                    address: entry.address,
-                    macAddress: entry.macAddress,
-                    hostname: entry.hostname
-                ))
-                if !entry.hostname.isEmpty {
-                    leaseHostnamesByMAC[entry.macAddress] = entry.hostname
-                    leaseHostnamesByIP[entry.address] = entry.hostname
-                }
+        for entry in leases {
+            leaseEntries.append(NeighborEntryResult(
+                address: entry.address,
+                macAddress: entry.macAddress,
+                hostname: entry.hostname
+            ))
+            if !entry.hostname.isEmpty {
+                leaseHostnamesByMAC[entry.macAddress] = entry.hostname
+                leaseHostnamesByIP[entry.address] = entry.hostname
             }
         }
         logger.debug("pushNeighborTable: leases=\(leaseEntries.count), hostnames=\(leaseHostnamesByMAC.count)")
 
         var results: [NeighborEntryResult] = []
         var seenAddresses: Set<String> = []
-        while entries.hasNext() {
-            guard let entry = entries.next() else { continue }
+        for entry in entries {
             seenAddresses.insert(entry.address)
             var hostname = entry.hostname
             if hostname.isEmpty {
@@ -631,17 +626,12 @@ extension RootHelperService: RootHelperProtocol {
                 return
             }
 
-            let leaseIterator = LibboxReadBootpdLeases()
-            var results: [NeighborEntryResult] = []
-            if let leaseIterator {
-                while leaseIterator.hasNext() {
-                    guard let entry = leaseIterator.next() else { continue }
-                    results.append(NeighborEntryResult(
-                        address: entry.address,
-                        macAddress: entry.macAddress,
-                        hostname: entry.hostname
-                    ))
-                }
+            let results = readBootpdLeases().map { entry in
+                NeighborEntryResult(
+                    address: entry.address,
+                    macAddress: entry.macAddress,
+                    hostname: entry.hostname
+                )
             }
             proxy.updateNeighborTable(entries: results as NSArray)
         }

@@ -52,12 +52,14 @@ public final class EditProfileContentViewModel: BaseViewModel {
         if content.isEmpty {
             return
         }
-        let errorDescription: String? = await BlockingIO.run {
-            var error: NSError?
-            LibboxCheckConfig(content, &error)
-            return error?.localizedDescription
+        do {
+            try await BlockingIO.run {
+                try checkConfig(content)
+            }
+            configurationError = nil
+        } catch {
+            configurationError = error.localizedDescription
         }
-        configurationError = errorDescription
     }
 
     public func formatConfiguration() async {
@@ -66,15 +68,10 @@ public final class EditProfileContentViewModel: BaseViewModel {
             return
         }
         do {
-            let formatted: String? = try await BlockingIO.run {
-                var error: NSError?
-                let result = LibboxFormatConfig(content, &error)
-                if let error {
-                    throw error
-                }
-                return result?.value
+            let formatted = try await BlockingIO.run {
+                try formatConfig(content)
             }
-            if let formatted, formatted != content {
+            if formatted != content {
                 profileContent = formatted
                 isChanged = true
             }

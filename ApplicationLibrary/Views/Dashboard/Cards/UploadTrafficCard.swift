@@ -4,7 +4,7 @@ import Perception
 import SwiftUI
 
 public struct UploadTrafficCard: View {
-    @EnvironmentModel private var commandClient: CommandClient
+    @EnvironmentModel private var commandClient: Library.CommandClient
 
     public init() {}
 
@@ -21,10 +21,10 @@ public struct UploadTrafficCard: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else if let message = commandClient.status, message.trafficAvailable {
-                    Text(verbatim: "\(LibboxFormatBytes(message.uplink))/s")
+                    Text(verbatim: "\(formatBytes(message.uplink))/s")
                         .font(.title2)
                         .fontWeight(.medium)
-                    Text(LibboxFormatBytes(message.uplinkTotal))
+                    Text(formatBytes(message.uplinkTotal))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {

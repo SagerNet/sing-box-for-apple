@@ -27,7 +27,7 @@ public final class OverviewViewModel: BaseViewModel {
         do {
             await SharedPreferences.systemProxyEnabled.set(enabled)
             if enabled {
-                try LibboxNewStandaloneCommandClient()!.setSystemProxyEnabled(enabled)
+                try newStandaloneCommandClient()!.setSystemProxyEnabled(enabled)
             } else {
                 await MainActor.run { reasserting = true }
                 try await profile.restart()

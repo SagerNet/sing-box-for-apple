@@ -1,4 +1,5 @@
 /.idea/
+/Frameworks/Libbox/
 /Libbox.xcframework/
 xcuserdata/
 .DS_Store

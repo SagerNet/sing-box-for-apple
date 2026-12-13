@@ -227,7 +227,7 @@ public struct NewProfileMenuView: View {
                             try Data(contentsOf: url)
                         }
                     }
-                    let content = try LibboxProfileContent.from(data)
+                    let content = try ProfileContent.from(data)
 
                     alert = AlertState(
                         title: String(localized: "Import Profile"),
@@ -263,23 +263,21 @@ public struct NewProfileMenuView: View {
         }
 
         private func handleQRCodeString(_ string: String) {
-            var error: NSError?
-            let remoteProfile = LibboxParseRemoteProfileImportLink(string, &error)
-            if let error {
+            do {
+                guard let remoteProfile = try parseRemoteProfileImportLink(string) else {
+                    alert = AlertState(errorMessage: String(localized: "The QR code does not contain a valid profile import link."))
+                    return
+                }
+                importRequest = NewProfileView.ImportRequest(name: remoteProfile.name, url: remoteProfile.url)
+            } catch {
                 alert = AlertState(action: "parse QR code profile link", error: error)
-                return
             }
-            guard let remoteProfile else {
-                alert = AlertState(errorMessage: String(localized: "The QR code does not contain a valid profile import link."))
-                return
-            }
-            importRequest = NewProfileView.ImportRequest(name: remoteProfile.name, url: remoteProfile.url)
         }
 
         private func handleQRSData(_ data: Data) {
             do {
                 let (actualData, _, _) = try BinaryMeta.readFileHeaderMeta(buffer: data)
-                let content = try LibboxProfileContent.from(actualData)
+                let content = try ProfileContent.from(actualData)
                 alert = AlertState(
                     title: String(localized: "Import Profile"),
                     message: String(localized: "Are you sure to import profile \(content.name)?"),
@@ -287,11 +285,7 @@ public struct NewProfileMenuView: View {
                         Task {
                             do {
                                 try await BlockingIO.run {
-                                    var error: NSError?
-                                    LibboxCheckConfig(content.config, &error)
-                                    if let error {
-                                        throw error
-                                    }
+                                    try checkConfig(content.config)
                                 }
                                 try await content.importProfile()
                                 environments.profileUpdate.send()

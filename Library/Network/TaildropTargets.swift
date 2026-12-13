@@ -37,7 +37,12 @@ public enum TaildropTargets {
             session.expect(continuation)
             Task.detached {
                 do {
-                    try session.attach(CommandTarget.standaloneClient().subscribeTailscaleStatus(session))
+                    guard let subscription = try CommandTarget.standaloneClient().subscribeTailscaleStatus(session) else {
+                        throw NSError(domain: "TaildropTargets", code: 0, userInfo: [
+                            NSLocalizedDescriptionKey: "tailscale status subscription failed",
+                        ])
+                    }
+                    session.attach(subscription)
                 } catch {
                     session.finish(.failure(error))
                 }
@@ -45,10 +50,10 @@ public enum TaildropTargets {
         }
     }
 
-    private final class SnapshotSession: NSObject, LibboxTailscaleStatusHandlerProtocol, @unchecked Sendable {
+    private final class SnapshotSession: TailscaleStatusHandler, @unchecked Sendable {
         private let access = NSLock()
         private var continuation: CheckedContinuation<TaildropTargetList, Error>?
-        private var subscription: LibboxTailscaleStatusSubscription?
+        private var subscription: TailscaleStatusSubscription?
         private var finished = false
 
         func expect(_ newContinuation: CheckedContinuation<TaildropTargetList, Error>) {
@@ -57,7 +62,7 @@ public enum TaildropTargets {
             continuation = newContinuation
         }
 
-        func attach(_ newSubscription: LibboxTailscaleStatusSubscription) {
+        func attach(_ newSubscription: TailscaleStatusSubscription) {
             access.lock()
             if finished {
                 access.unlock()
@@ -89,48 +94,36 @@ public enum TaildropTargets {
             try? current?.close()
         }
 
-        func onStatusUpdate(_ status: LibboxTailscaleStatusUpdate?) {
-            guard let status else { return }
+        func onStatusUpdate(_ status: TailscaleStatusUpdate) {
             finish(.success(Self.convert(status)))
         }
 
-        func onError(_ message: String?) {
-            var text = message ?? ""
-            if text.isEmpty {
-                text = "tailscale status stream closed"
-            }
+        func onError(_ message: String) {
+            let text = message.isEmpty ? "tailscale status stream closed" : message
             finish(.failure(NSError(domain: "TaildropTargets", code: 0, userInfo: [
                 NSLocalizedDescriptionKey: text,
             ])))
         }
 
-        private static func convert(_ status: LibboxTailscaleStatusUpdate) -> TaildropTargetList {
+        private static func convert(_ status: TailscaleStatusUpdate) -> TaildropTargetList {
             var endpoints: [TaildropTargetEndpoint] = []
             var hasRunningEndpoint = false
             var hasSharingEndpoint = false
-            guard let endpointIterator = status.endpoints() else {
-                return TaildropTargetList(endpoints: [], hasRunningEndpoint: false, hasSharingEndpoint: false)
-            }
-            while endpointIterator.hasNext() {
-                guard let endpoint = endpointIterator.next() else { continue }
+            for endpoint in status.endpoints {
                 guard endpoint.backendState == "Running" else { continue }
                 hasRunningEndpoint = true
                 guard endpoint.canShareFiles else { continue }
                 hasSharingEndpoint = true
-                let selfStableID = endpoint.self_?.stableID
+                let selfStableID = endpoint.hasLocalPeer ? endpoint.localPeer.stableID : nil
                 var peers: [TaildropTargetPeer] = []
-                if let groupIterator = endpoint.userGroups() {
-                    while groupIterator.hasNext() {
-                        guard let group = groupIterator.next(), let peerIterator = group.peers() else { continue }
-                        while peerIterator.hasNext() {
-                            guard let peer = peerIterator.next() else { continue }
-                            guard peer.online, peer.canReceiveFiles, peer.stableID != selfStableID else { continue }
-                            peers.append(TaildropTargetPeer(
-                                stableID: peer.stableID,
-                                name: displayName(peer),
-                                os: peer.os
-                            ))
-                        }
+                for group in endpoint.userGroups {
+                    for peer in group.peers {
+                        guard peer.online, peer.canReceiveFiles, peer.stableID != selfStableID else { continue }
+                        peers.append(TaildropTargetPeer(
+                            stableID: peer.stableID,
+                            name: displayName(peer),
+                            os: peer.os
+                        ))
                     }
                 }
                 guard !peers.isEmpty else { continue }
@@ -147,7 +140,7 @@ public enum TaildropTargets {
             )
         }
 
-        private static func displayName(_ peer: LibboxTailscalePeer) -> String {
+        private static func displayName(_ peer: TailscalePeer) -> String {
             let segment = peer.dnsName.split(separator: ".").first.map(String.init) ?? ""
             return segment.isEmpty ? peer.hostName : segment
         }

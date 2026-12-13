@@ -42,7 +42,7 @@ public struct ConnectionView: View {
 
     private nonisolated func closeConnection() async {
         do {
-            try await CommandTarget.standaloneClient().closeConnection(connection.id)
+            try CommandTarget.standaloneClient().closeConnection(connection.id)
         } catch {
             await MainActor.run {
                 alert = AlertState(action: "close connection", error: error)
@@ -52,7 +52,7 @@ public struct ConnectionView: View {
 }
 
 private struct ConnectionLabel: View {
-    let connection: LibboxConnection
+    let connection: Libbox.Connection
 
     private static let timeFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -63,7 +63,7 @@ private struct ConnectionLabel: View {
     var body: some View {
         VStack(alignment: .leading) {
             HStack {
-                Text(verbatim: "\(connection.network.uppercased()) \(connection.displayDestination())")
+                Text(verbatim: "\(connection.network.uppercased()) \(connection.displayDestination)")
                 Spacer()
                 if connection.closedAt == 0 {
                     Text("Active").foregroundStyle(.green)
@@ -76,29 +76,29 @@ private struct ConnectionLabel: View {
             HStack {
                 if connection.closedAt > 0 {
                     VStack(alignment: .leading) {
-                        Text(verbatim: "↑ \(LibboxFormatBytes(connection.uplinkTotal))")
-                        Text(verbatim: "↓ \(LibboxFormatBytes(connection.downlinkTotal))")
+                        Text(verbatim: "↑ \(formatBytes(connection.uplinkTotal))")
+                        Text(verbatim: "↓ \(formatBytes(connection.downlinkTotal))")
                     }
                     .font(.caption2)
                     VStack(alignment: .leading) {
                         Text(Self.timeFormatter.string(from: connection.createdDate))
-                        Text(LibboxFormatDuration(connection.closedAt - connection.createdAt))
+                        Text(formatDuration(connection.closedAt - connection.createdAt))
                     }
                 } else {
                     VStack(alignment: .leading) {
-                        Text(verbatim: "↑ \(LibboxFormatBytes(connection.uplink))/s")
-                        Text(verbatim: "↓ \(LibboxFormatBytes(connection.downlink))/s")
+                        Text(verbatim: "↑ \(formatBytes(connection.uplink))/s")
+                        Text(verbatim: "↓ \(formatBytes(connection.downlink))/s")
                     }
                     .font(.caption2)
                     VStack(alignment: .leading) {
-                        Text(LibboxFormatBytes(connection.uplinkTotal))
-                        Text(LibboxFormatBytes(connection.downlinkTotal))
+                        Text(formatBytes(connection.uplinkTotal))
+                        Text(formatBytes(connection.downlinkTotal))
                     }
                 }
                 Spacer()
                 VStack(alignment: .trailing) {
                     Text(connection.inboundType + "/" + connection.inbound)
-                    Text(connection.closedAt == 0 ? connection.chain()!.next() : connection.chain()!.toArray().reversed().joined(separator: "/"))
+                    Text(connection.closedAt == 0 ? connection.chain[0] : connection.chain.reversed().joined(separator: "/"))
                 }
             }
             .font(.caption2.monospaced())

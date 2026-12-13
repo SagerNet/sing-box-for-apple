@@ -37,11 +37,11 @@ public struct TaildropSendFile: Identifiable, @unchecked Sendable {
 }
 
 public final class TaildropSendSession: @unchecked Sendable {
-    private let session: LibboxTaildropSendSession
+    private let session: Libbox.TaildropSendSession
     private let files: [TaildropSendFile]
     private let handler: SendHandler
 
-    private init(_ session: LibboxTaildropSendSession, _ files: [TaildropSendFile], _ handler: SendHandler) {
+    private init(_ session: Libbox.TaildropSendSession, _ files: [TaildropSendFile], _ handler: SendHandler) {
         self.session = session
         self.files = files
         self.handler = handler
@@ -55,14 +55,14 @@ public final class TaildropSendSession: @unchecked Sendable {
         onFileCompleted: @escaping @Sendable (Int32, Int64) -> Void,
         onFinish: @escaping @Sendable (String?) -> Void
     ) throws -> TaildropSendSession {
-        let options = LibboxNewTaildropSendOptions()!
+        let options = newTaildropSendOptions()!
         options.endpointTag = endpointTag
         options.peerStableID = peerStableID
         for file in files {
-            options.addFile(file.name, size: file.size)
+            options.addFile(file.name, file.size)
         }
         let handler = SendHandler(progress: onProgress, fileCompleted: onFileCompleted, finish: onFinish)
-        let libboxSession = try CommandTarget.standaloneClient().sendTaildropFiles(options, handler: handler)
+        let libboxSession = try CommandTarget.standaloneClient().sendTaildropFiles(options, handler)!
         let session = TaildropSendSession(libboxSession, files, handler)
         Task.detached {
             await BlockingIO.run {
@@ -85,7 +85,7 @@ public final class TaildropSendSession: @unchecked Sendable {
         do {
             for file in files {
                 while true {
-                    let chunk = try file.handle.read(upToCount: Int(LibboxTaildropChunkSize))
+                    let chunk = try file.handle.read(upToCount: Int(TaildropChunkSize))
                     guard let chunk, !chunk.isEmpty else {
                         break
                     }
@@ -99,7 +99,7 @@ public final class TaildropSendSession: @unchecked Sendable {
         }
     }
 
-    private final class SendHandler: NSObject, LibboxTaildropSendHandlerProtocol, @unchecked Sendable {
+    private final class SendHandler: TaildropSendHandler, @unchecked Sendable {
         private let progress: @Sendable (Int32, Int64) -> Void
         private let fileCompleted: @Sendable (Int32, Int64) -> Void
         private let finish: @Sendable (String?) -> Void
@@ -116,21 +116,21 @@ public final class TaildropSendSession: @unchecked Sendable {
             self.finish = finish
         }
 
-        func onProgress(_ fileIndex: Int32, sentBytes: Int64) {
+        func onProgress(_ fileIndex: Int32, _ sentBytes: Int64) {
             progress(fileIndex, sentBytes)
         }
 
-        func onFileCompleted(_ fileIndex: Int32, sentBytes: Int64) {
+        func onFileCompleted(_ fileIndex: Int32, _ sentBytes: Int64) {
             fileCompleted(fileIndex, sentBytes)
         }
 
-        func onFinish(_ errorMessage: String?) {
+        func onFinish(_ errorMessage: String) {
             finishAccess.lock()
             let alreadyReported = finishReported
             finishReported = true
             finishAccess.unlock()
             guard !alreadyReported else { return }
-            finish(errorMessage)
+            finish(errorMessage.isEmpty ? nil : errorMessage)
         }
     }
 }

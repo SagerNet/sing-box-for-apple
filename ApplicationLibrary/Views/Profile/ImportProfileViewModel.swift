@@ -13,7 +13,7 @@
         public var selected = false
         @PerceptionIgnored public var connection: NWConnection?
         @PerceptionIgnored public var socket: NWSocket?
-        public var profiles: [LibboxProfilePreview]?
+        public var profiles: [Libbox.ProfilePreview]?
         public var isImporting = false
         public var importSucceeded = false
 
@@ -68,37 +68,19 @@
                 if message.isEmpty {
                     continue
                 }
-                var error: NSError?
-                switch Int64(message[0]) {
-                case LibboxMessageTypeError:
-                    let message = LibboxDecodeErrorMessage(message, &error)
-                    if let error {
-                        throw error
-                    }
-                    if let message {
+                switch Int(message[0]) {
+                case MessageTypeError:
+                    if let message = try decodeErrorMessage(message) {
                         throw NSError(domain: "ImportProfileViewModel", code: 0, userInfo: [NSLocalizedDescriptionKey: String(localized: "Remote error: \(message.message)")])
                     }
-                case LibboxMessageTypeProfileList:
-                    let decoder = LibboxProfileDecoder()
-                    try decoder.decode(message)
-                    let iterator = decoder.iterator()!
-                    var profiles = [LibboxProfilePreview]()
-                    while iterator.hasNext() {
-                        let profile = iterator.next()!
-                        if profile.type == LibboxProfileTypeiCloud {
-                            continue
-                        }
-                        profiles.append(profile)
-                    }
+                case MessageTypeProfileList:
+                    let profiles = try decodeProfiles(message).filter { $0.type != ProfileTypeiCloud }
                     await MainActor.run { [self, profiles] in
                         self.profiles = profiles
                         isImporting = false
                     }
-                case LibboxMessageTypeProfileContent:
-                    let content = LibboxDecodeProfileContent(message, &error)
-                    if let error {
-                        throw error
-                    }
+                case MessageTypeProfileContent:
+                    let content = try decodeProfileContent(message)
                     try await importProfile(content!, environments: environments)
                     return
                 default:
@@ -112,7 +94,7 @@
                 return
             }
             connection.stateUpdateHandler = nil
-            let request = LibboxProfileContentRequest()
+            let request = newProfileContentRequest()
             request.profileID = profileID
             isImporting = true
             Task {
@@ -126,14 +108,14 @@
             }
         }
 
-        private nonisolated func importProfile(_ content: LibboxProfileContent, environments: ExtensionEnvironments) async throws {
+        private nonisolated func importProfile(_ content: ProfileContent, environments: ExtensionEnvironments) async throws {
             var type: ProfileType = .local
             switch content.type {
-            case LibboxProfileTypeLocal:
+            case ProfileTypeLocal:
                 type = .local
-            case LibboxProfileTypeiCloud:
+            case ProfileTypeiCloud:
                 type = .icloud
-            case LibboxProfileTypeRemote:
+            case ProfileTypeRemote:
                 type = .remote
             default:
                 break

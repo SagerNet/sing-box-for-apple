@@ -12,7 +12,7 @@ public class StatusBarController: NSObject, NSMenuDelegate {
     private var menuIcon: NSImage?
     private var isIconOnlyMode = true
     private let environments: ExtensionEnvironments
-    private var commandClient: CommandClient?
+    private var commandClient: Library.CommandClient?
     private var speedObservation: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
     private var speedMode: MenuBarExtraSpeedMode = .enabled
@@ -44,7 +44,7 @@ public class StatusBarController: NSObject, NSMenuDelegate {
     private var outboundOrderByGroup: [String: [String]] = [:]
     private var groupsItem: NSMenuItem?
     private var profilesItem: NSMenuItem?
-    private var currentGroups: [OutboundGroup] = []
+    private var currentGroups: [Library.OutboundGroup] = []
     private var isURLTestingAll = false
     private var urlTestingGroups = Set<String>()
 
@@ -207,9 +207,9 @@ public class StatusBarController: NSObject, NSMenuDelegate {
         guard let submenu = profilesItem?.submenu else { return }
         submenu.removeAllItems()
 
-        let profileList: [ProfilePreview]
+        let profileList: [Library.ProfilePreview]
         do {
-            profileList = try await ProfileManager.list().map { ProfilePreview($0) }
+            profileList = try await ProfileManager.list().map { Library.ProfilePreview($0) }
         } catch {
             return
         }
@@ -236,7 +236,7 @@ public class StatusBarController: NSObject, NSMenuDelegate {
         }
     }
 
-    private func updateGroupsMenu(_ groups: [OutboundGroup]?) {
+    private func updateGroupsMenu(_ groups: [Library.OutboundGroup]?) {
         currentGroups = groups ?? []
         guard let submenu = groupsItem?.submenu else { return }
 
@@ -277,7 +277,7 @@ public class StatusBarController: NSObject, NSMenuDelegate {
         updateURLTestAvailability()
     }
 
-    private func rebuildGroupsMenu(_ selectableGroups: [OutboundGroup], submenu: NSMenu) {
+    private func rebuildGroupsMenu(_ selectableGroups: [Library.OutboundGroup], submenu: NSMenu) {
         submenu.removeAllItems()
         urlTestGroupViews.removeAll()
         groupMenuItems.removeAll()
@@ -319,7 +319,7 @@ public class StatusBarController: NSObject, NSMenuDelegate {
             urlTestGroupViews[group.tag] = groupURLTestView
 
             var outboundItemsByTag: [String: NSMenuItem] = [:]
-            var outboundData: [(OutboundGroupItem, NSMenuItem)] = []
+            var outboundData: [(Library.OutboundGroupItem, NSMenuItem)] = []
             var maxTagWidth: CGFloat = 0
             var maxDelayWidth: CGFloat = 0
 
@@ -379,14 +379,14 @@ public class StatusBarController: NSObject, NSMenuDelegate {
         }
     }
 
-    private func updateGroupMenuItems(_ selectableGroups: [OutboundGroup]) -> Bool {
+    private func updateGroupMenuItems(_ selectableGroups: [Library.OutboundGroup]) -> Bool {
         let font = NSFont.menuFont(ofSize: 0)
         let attrs: [NSAttributedString.Key: Any] = [.font: font]
 
         for group in selectableGroups {
             guard let outboundItemsByTag = groupOutboundItems[group.tag] else { return false }
 
-            var outboundData: [(OutboundGroupItem, NSMenuItem)] = []
+            var outboundData: [(Library.OutboundGroupItem, NSMenuItem)] = []
             var maxTagWidth: CGFloat = 0
             var maxDelayWidth: CGFloat = 0
 
@@ -459,7 +459,7 @@ public class StatusBarController: NSObject, NSMenuDelegate {
 
         Task {
             do {
-                try await LibboxNewStandaloneCommandClient()!.selectOutbound(groupTag, outboundTag: outboundTag)
+                try newStandaloneCommandClient()!.selectOutbound(groupTag, outboundTag)
             } catch {
                 showAlert(error: error)
             }
@@ -468,7 +468,7 @@ public class StatusBarController: NSObject, NSMenuDelegate {
 
     @objc private func closeAllConnections() {
         do {
-            try LibboxNewStandaloneCommandClient()!.closeConnections()
+            try newStandaloneCommandClient()!.closeConnections()
         } catch {
             showAlert(error: error)
         }
@@ -496,7 +496,7 @@ public class StatusBarController: NSObject, NSMenuDelegate {
         let shouldConnect = speedMode != .disabled && environments.extensionProfile?.status.isConnectedStrict == true
         if shouldConnect {
             if commandClient == nil {
-                let commandClient = CommandClient(.status, localOnly: true)
+                let commandClient = Library.CommandClient(.status, localOnly: true)
                 self.commandClient = commandClient
                 speedObservation = Task { [weak self] in
                     for await status in Perceptions({ commandClient.status }) {
@@ -512,15 +512,15 @@ public class StatusBarController: NSObject, NSMenuDelegate {
         }
     }
 
-    private func updateSpeedDisplay(status: LibboxStatusMessage?) {
+    private func updateSpeedDisplay(status: StatusMessage?) {
         guard let statusItem, let button = statusItem.button else { return }
         let title: String
         if speedMode == .disabled || status == nil || !status!.trafficAvailable {
             title = ""
         } else if speedMode == .enabled {
-            title = "\(LibboxFormatBytes(status!.uplink))/s\n\(LibboxFormatBytes(status!.downlink))/s"
+            title = "\(formatBytes(status!.uplink))/s\n\(formatBytes(status!.downlink))/s"
         } else {
-            title = "\(LibboxFormatBytes(status!.uplink + status!.downlink))/s"
+            title = "\(formatBytes(status!.uplink + status!.downlink))/s"
         }
 
         let shouldUseIconOnly = title.isEmpty
@@ -726,9 +726,9 @@ public class StatusBarController: NSObject, NSMenuDelegate {
 
         Task {
             do {
-                let client = LibboxNewStandaloneCommandClient()!
+                let client = newStandaloneCommandClient()!
                 for group in groups {
-                    try await client.urlTest(group.tag)
+                    try client.urlTest(group.tag)
                 }
             } catch {
                 await showAlert(error: error)
@@ -745,8 +745,8 @@ public class StatusBarController: NSObject, NSMenuDelegate {
 
         Task {
             do {
-                let client = LibboxNewStandaloneCommandClient()!
-                try await client.urlTest(tag)
+                let client = newStandaloneCommandClient()!
+                try client.urlTest(tag)
             } catch {
                 await showAlert(error: error)
             }

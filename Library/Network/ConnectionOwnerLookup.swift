@@ -16,21 +16,19 @@
             destinationAddress: String,
             destinationPort: Int32
         ) -> Result? {
-            var error: NSError?
-            guard let result = LibboxFindConnectionOwner(
+            guard let result = try? findConnectionOwner(
                 ipProtocol,
                 sourceAddress,
                 sourcePort,
                 destinationAddress,
-                destinationPort,
-                &error
+                destinationPort
             ) else {
                 return nil
             }
             return Result(
                 userId: result.userId,
                 userName: result.userName,
-                processPaths: result.processPaths()?.toArray() ?? []
+                processPaths: result.processPaths
             )
         }
     }

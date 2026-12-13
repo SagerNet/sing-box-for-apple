@@ -59,7 +59,7 @@ public final class NWSocket {
         maxMessageSize: Int = 32 * 1024 * 1024
     ) async throws -> Data {
         let lengthChunk = try await receiveExactly(count: 2, timeout: headerTimeout, phase: "read header")
-        let length = Int(LibboxDecodeLengthChunk(lengthChunk))
+        let length = Int(decodeLengthChunk(lengthChunk))
         guard length >= 0 else {
             connection.cancel()
             throw NWSocketError.invalidLength(length)
@@ -78,7 +78,7 @@ public final class NWSocket {
         guard let data else {
             return
         }
-        try await sendAndAwait(content: LibboxEncodeChunkedMessage(data), timeout: timeout, phase: "write")
+        try await sendAndAwait(content: encodeChunkedMessage(data), timeout: timeout, phase: "write")
     }
 
     public func readRaw(count: Int, timeout: TimeInterval = 60) async throws -> Data {
@@ -93,7 +93,7 @@ public final class NWSocket {
         guard let data else {
             return
         }
-        connection.send(content: LibboxEncodeChunkedMessage(data), completion: .idempotent)
+        connection.send(content: encodeChunkedMessage(data), completion: .idempotent)
     }
 
     public func cancel() {
