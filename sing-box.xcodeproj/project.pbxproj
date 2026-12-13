@@ -9,6 +9,12 @@
 /* Begin PBXBuildFile section */
 		3A017F922A4AB2E4009149FA /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 3A017F912A4AB2E4009149FA /* GRDB */; };
 		3A096F8F2A4ED3DE00D4A2ED /* Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3A096F862A4ED3DE00D4A2ED /* Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		3A16854630CE447300B59A7E /* ApplicationLibrary-InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3A16853B30CE447300B59A7E /* ApplicationLibrary-InfoPlist.xcstrings */; };
+		3A16854930CE447300B59A7E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3A16853C30CE447300B59A7E /* InfoPlist.xcstrings */; };
+		3A16854A30CE447300B59A7E /* Library-InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3A16853D30CE447300B59A7E /* Library-InfoPlist.xcstrings */; };
+		3A16854B30CE447300B59A7E /* MacLibrary-InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3A16853E30CE447300B59A7E /* MacLibrary-InfoPlist.xcstrings */; };
+		3A16854C30CE447300B59A7E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3A16853F30CE447300B59A7E /* InfoPlist.xcstrings */; };
+		3A16854D30CE447300B59A7E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3A16854130CE447300B59A7E /* InfoPlist.xcstrings */; };
 		3A2E87F22ED5A91100644195 /* Runestone in Frameworks */ = {isa = PBXBuildFile; productRef = 3A2E87F12ED5A91100644195 /* Runestone */; };
 		3A2E87FB2ED5ABDA00644195 /* TreeSitterJSON5Runestone in Frameworks */ = {isa = PBXBuildFile; productRef = 3A2E87FA2ED5ABDA00644195 /* TreeSitterJSON5Runestone */; };
 		3A3AA7FC2A4EFDAE002F78AB /* Library.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3AEC211D2A459B4700A63465 /* Library.framework */; };
@@ -36,7 +42,6 @@
 		3AAAFE172EF52772004C69AD /* FileProvider.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3AAAFE162EF52772004C69AD /* FileProvider.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		3AC194492A50013F00BD8CB9 /* IntentsExtension.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = 3A77016D2A4E6B34008F031F /* IntentsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		3AC89DD52FCD9E3B002A14E8 /* DeviceKit in Frameworks */ = {isa = PBXBuildFile; productRef = 3AC89DD42FCD9E3B002A14E8 /* DeviceKit */; };
-		3AFE5E012FF1A00100C0FFE3 /* Perception in Frameworks */ = {isa = PBXBuildFile; productRef = 3AFE5E012FF1A00100C0FFE2 /* Perception */; };
 		3ACE5E032EE1A91300644196 /* CodeEditSourceEditor in Frameworks */ = {isa = PBXBuildFile; productRef = 3ACE5E022EE1A91200644196 /* CodeEditSourceEditor */; };
 		3AD0F1002FD1000100000001 /* LegacyBinaryCodable in Frameworks */ = {isa = PBXBuildFile; productRef = 3AD0F1012FD1000100000002 /* LegacyBinaryCodable */; };
 		3AE1719A2A8128DD00393060 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3AF342B12A4AA520002B34AC /* NetworkExtension.framework */; };
@@ -74,6 +79,7 @@
 		3AF7B20C2FF10003000A0001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 9C37F17C2C131100001B9FA8 /* Localizable.xcstrings */; };
 		3AF7B20D2FF10003000A0001 /* ShareExtension.System.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3AF7B2022FF10003000A0001 /* ShareExtension.System.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		3AFE19402EF5677100F61E06 /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3AC72A302EED94F60039DEA4 /* SystemConfiguration.framework */; };
+		3AFE5E012FF1A00100C0FFE3 /* Perception in Frameworks */ = {isa = PBXBuildFile; productRef = 3AFE5E012FF1A00100C0FFE2 /* Perception */; };
 		9C37F17D2C131100001B9FA8 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 9C37F17C2C131100001B9FA8 /* Localizable.xcstrings */; };
 		9C37F17E2C131100001B9FA8 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 9C37F17C2C131100001B9FA8 /* Localizable.xcstrings */; };
 		9C37F17F2C131100001B9FA8 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 9C37F17C2C131100001B9FA8 /* Localizable.xcstrings */; };
@@ -527,6 +533,12 @@
 
 /* Begin PBXFileReference section */
 		3A096F862A4ED3DE00D4A2ED /* Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Extension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		3A16853B30CE447300B59A7E /* ApplicationLibrary-InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "ApplicationLibrary-InfoPlist.xcstrings"; sourceTree = "<group>"; };
+		3A16853C30CE447300B59A7E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		3A16853D30CE447300B59A7E /* Library-InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Library-InfoPlist.xcstrings"; sourceTree = "<group>"; };
+		3A16853E30CE447300B59A7E /* MacLibrary-InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "MacLibrary-InfoPlist.xcstrings"; sourceTree = "<group>"; };
+		3A16853F30CE447300B59A7E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		3A16854130CE447300B59A7E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		3A3DEBE12A4FFA1A00373BF4 /* ExtensionFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ExtensionFoundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS17.0.sdk/System/Library/Frameworks/ExtensionFoundation.framework; sourceTree = DEVELOPER_DIR; };
 		3A3DEBE62A4FFA6000373BF4 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS17.0.sdk/System/Library/Frameworks/AppIntents.framework; sourceTree = DEVELOPER_DIR; };
 		3A4EAD102A4FEAE6005435B3 /* ApplicationLibrary.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = ApplicationLibrary.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -617,6 +629,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Assets.xcassets,
+				InfoPlist.xcstrings,
 			);
 			target = 3AEECC032A6DF9CA006A0E0C /* SFM.System */;
 		};
@@ -624,6 +637,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Assets.xcassets,
+				InfoPlist.xcstrings,
 			);
 			target = 3A4EAD0F2A4FEAE6005435B3 /* ApplicationLibrary */;
 		};
@@ -670,6 +684,7 @@
 		3ADDCFB92E8B72AB009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				InfoPlist.xcstrings,
 				PacketTunnelProvider.swift,
 			);
 			target = 3A096F852A4ED3DE00D4A2ED /* Extension */;
@@ -677,6 +692,7 @@
 		3ADDCFC12E8B72B0009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				InfoPlist.xcstrings,
 				main.swift,
 				PacketTunnelProvider.swift,
 			);
@@ -685,6 +701,7 @@
 		3ADDCFC92E8B72B4009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				InfoPlist.xcstrings,
 				Intents.swift,
 				IntentsExtension.swift,
 			);
@@ -693,6 +710,7 @@
 		3ADDCFCF2E8B72B8009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				InfoPlist.xcstrings,
 				PacketTunnelProvider.swift,
 			);
 			target = 3AE171982A8128DD00393060 /* TVExtension */;
@@ -965,9 +983,31 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		3A16854030CE447300B59A7E /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				3A16853F30CE447300B59A7E /* InfoPlist.xcstrings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		3A16854230CE447300B59A7E /* Resources 1 */ = {
+			isa = PBXGroup;
+			children = (
+				3A16854130CE447300B59A7E /* InfoPlist.xcstrings */,
+			);
+			path = "Resources 1";
+			sourceTree = "<group>";
+		};
 		3AE5C9042F08E53400C13426 /* Recovered References */ = {
 			isa = PBXGroup;
 			children = (
+				3A16853B30CE447300B59A7E /* ApplicationLibrary-InfoPlist.xcstrings */,
+				3A16853C30CE447300B59A7E /* InfoPlist.xcstrings */,
+				3A16853D30CE447300B59A7E /* Library-InfoPlist.xcstrings */,
+				3A16853E30CE447300B59A7E /* MacLibrary-InfoPlist.xcstrings */,
+				3A16854030CE447300B59A7E /* Resources */,
+				3A16854230CE447300B59A7E /* Resources 1 */,
 				3AE595AE2F08D00000C13426 /* HelperService/LaunchDaemons/io.nekohasekai.sfamt.helper.plist */,
 				3AE595AF2F08D00000C13426 /* UserHelper/LaunchAgents/io.nekohasekai.sfamt.userhelper.plist */,
 			);
@@ -1090,6 +1130,7 @@
 			buildPhases = (
 				3A096F822A4ED3DE00D4A2ED /* Sources */,
 				3A096F832A4ED3DE00D4A2ED /* Frameworks */,
+				3A16855030CE447300B59A7E /* Resources */,
 			);
 			buildRules = (
 			);
@@ -1204,6 +1245,7 @@
 			buildPhases = (
 				3A7701692A4E6B34008F031F /* Sources */,
 				3A77016A2A4E6B34008F031F /* Frameworks */,
+				3A16855530CE447300B59A7E /* Resources */,
 			);
 			buildRules = (
 			);
@@ -1661,10 +1703,57 @@
 			knownRegions = (
 				en,
 				Base,
+				ar,
+				bg,
+				bn,
+				ca,
+				cs,
+				da,
+				de,
+				el,
+				es,
+				"es-419",
+				fa,
+				fi,
+				fr,
+				"fr-CA",
+				gu,
+				he,
+				hi,
+				hr,
+				hu,
+				id,
+				it,
+				ja,
+				kk,
+				kn,
+				ko,
+				lt,
+				ml,
+				mr,
+				ms,
+				nb,
+				nl,
+				or,
+				pa,
+				pl,
+				"pt-BR",
+				"pt-PT",
+				ro,
+				ru,
+				sk,
+				sl,
+				sv,
+				ta,
+				te,
+				th,
+				tr,
+				uk,
+				ur,
+				vi,
+				"zh-HK",
 				"zh-Hans",
 				"zh-Hant",
-				ru,
-				fa,
 			);
 			mainGroup = 3AEC20BC2A45991900A63465;
 			packageReferences = (
@@ -1712,11 +1801,26 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		3A16855030CE447300B59A7E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3A16855530CE447300B59A7E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		3A4EAD0E2A4FEAE6005435B3 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				9C37F1832C131100001B9FA8 /* Localizable.xcstrings in Resources */,
+				3A16854630CE447300B59A7E /* ApplicationLibrary-InfoPlist.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1782,6 +1886,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3A16854930CE447300B59A7E /* InfoPlist.xcstrings in Resources */,
 				9C37F17E2C131100001B9FA8 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1790,6 +1895,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3A16854A30CE447300B59A7E /* Library-InfoPlist.xcstrings in Resources */,
 				9C37F1822C131100001B9FA8 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1814,6 +1920,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9C37F1842C131100001B9FA8 /* Localizable.xcstrings in Resources */,
+				3A16854B30CE447300B59A7E /* MacLibrary-InfoPlist.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1821,6 +1928,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3A16854C30CE447300B59A7E /* InfoPlist.xcstrings in Resources */,
 				3AF7B00C2FF10001000A0001 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1837,6 +1945,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3A16854D30CE447300B59A7E /* InfoPlist.xcstrings in Resources */,
 				3AF7B20C2FF10003000A0001 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

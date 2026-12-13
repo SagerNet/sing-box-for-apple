@@ -1,0 +1,350 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "sing-box"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "sing-box"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Privacy - Local Network Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بصفتها منصة وكيل شاملة، تقوم sing-box بضبط التوجيه وفقًا لتكوينك."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Като универсална прокси платформа, sing-box конфигурира маршрутизирането според Вашата конфигурация."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "একটি সর্বজনীন প্রক্সি প্ল্যাটফর্ম হিসেবে sing-box আপনার কনফিগারেশন অনুযায়ী রাউটিং কনফিগার করে।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com a plataforma de servidor intermediari universal, sing-box configura l’encaminament segons la teva configuració."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jako univerzální proxy platforma konfiguruje sing-box směrování podle vaší konfigurace."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som en universel proxyplatform konfigurerer sing-box routing i henhold til din konfiguration."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als universelle Proxy-Plattform konfiguriert sing-box das Routing entsprechend deiner Konfiguration."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ως καθολική πλατφόρμα διακομιστή μεσολάβησης, το sing-box διαμορφώνει τη δρομολόγηση σύμφωνα με τη διαμόρφωσή σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "As a universal proxy platform, sing-box configures routing according to your configuration."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como plataforma proxy universal, sing-box configura el enrutamiento según tu configuración."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como plataforma proxy universal, sing-box configura el enrutamiento según tu configuración."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "به عنوان یک پلتفرم پروکسی همه‌منظوره، sing-box مسیریابی را بر اساس پیکربندی شما تنظیم می‌کند."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yleiskäyttöisenä välityspalvelinalustana sing-box määrittää reitityksen määrityksesi mukaisesti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tant que plateforme proxy universelle, sing-box configure le routage selon votre configuration."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tant que plateforme proxy universelle, sing-box configure le routage selon votre configuration."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "સાર્વત્રિક પ્રોક્સી પ્લૅટફૉર્મ તરીકે, sing-box તમારા કૉન્ફિગરેશન અનુસાર રાઉટિંગ કૉન્ફિગર કરે છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כפלטפורמת פרוקסי אוניברסלית, sing-box מגדירה את הניתוב בהתאם לתצורה שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक सार्वभौमिक प्रॉक्सी प्लैटफ़ॉर्म के रूप में, sing-box आपके कॉन्फ़िगरेशन के अनुसार रूटिंग कॉन्फ़िगर करता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kao univerzalna proxy platforma, sing-box konfigurira usmjeravanje u skladu s vašom konfiguracijom."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Univerzális proxyplatformként a sing-box az Ön konfigurációjának megfelelően állítja be az útválasztást."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebagai platform proksi universal, sing-box mengonfigurasi perutean sesuai dengan konfigurasi Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come piattaforma proxy universale, sing-box configura l’instradamento in base alla tua configurazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "汎用プロキシプラットフォームとして、sing-boxは設定に応じてルーティングを構成します。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Әмбебап прокси платформасы ретінде sing-box бағыттауды сіздің конфигурацияңызға сәйкес баптайды."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸಾರ್ವತ್ರಿಕ ಪ್ರಾಕ್ಸಿ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಆಗಿ, sing-box ನಿಮ್ಮ ಕಾನ್ಫಿಗರೇಶನ್‌ಗೆ ಅನುಗುಣವಾಗಿ ರೂಟಿಂಗ್ ಅನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "범용 프록시 플랫폼인 sing-box는 사용자 구성에 따라 라우팅을 구성합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaip universali tarpinio serverio platforma, „sing-box” konfigūruoja maršrutizavimą pagal jūsų konfigūraciją."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഒരു സാർവത്രിക പ്രോക്സി പ്ലാറ്റ്‌ഫോം എന്ന നിലയിൽ, sing-box നിങ്ങളുടെ കോൺഫിഗറേഷൻ അനുസരിച്ച് റൂട്ടിംഗ് കോൺഫിഗർ ചെയ്യുന്നു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सार्वत्रिक प्रॉक्सी प्लॅटफॉर्म म्हणून, sing-box तुमच्या कॉन्फिगरेशननुसार राउटिंग कॉन्फिगर करते."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebagai platform proksi universal, sing-box mengkonfigurasi penghalaan mengikut konfigurasi anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som en universell proxyplattform konfigurerer sing-box ruting i henhold til konfigurasjonen din."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als universeel proxyplatform configureert sing-box de routering op basis van je configuratie."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏକ ସାର୍ବଜନୀନ ପ୍ରକ୍ସି ପ୍ଲାଟଫର୍ମ ଭାବରେ, sing-box ଆପଣଙ୍କ କନଫିଗରେସନ୍ ଅନୁଯାୟୀ ରାଉଟିଂ କନଫିଗର୍ କରେ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇੱਕ ਯੂਨੀਵਰਸਲ ਪ੍ਰੌਕਸੀ ਪਲੈਟਫਾਰਮ ਵਜੋਂ, sing-box ਤੁਹਾਡੀ ਕੌਂਫਿਗਰੇਸ਼ਨ ਅਨੁਸਾਰ ਰਾਊਟਿੰਗ ਕੌਂਫਿਗਰ ਕਰਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jako uniwersalna platforma proxy, sing-box konfiguruje routing zgodnie z Twoją konfiguracją."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como uma plataforma de proxy universal, o sing-box configura o roteamento de acordo com a sua configuração."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como plataforma de proxy universal, o sing-box configura o encaminhamento de acordo com a sua configuração."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ca platformă proxy universală, sing-box configurează rutarea în funcție de configurarea dvs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как универсальная прокси-платформа, sing-box настраивает маршрутизацию в соответствии с вашей конфигурацией."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ako univerzálna proxy platforma konfiguruje sing-box smerovanie podľa vašej konfigurácie."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kot univerzalna platforma posredniškega strežnika sing-box konfigurira usmerjanje glede na vašo konfiguracijo."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som en universell proxyplattform konfigurerar sing-box dirigering enligt din konfiguration."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உலகளாவிய ப்ராக்ஸி தளமாக, sing-box உங்கள் உள்ளமைவுக்கு ஏற்ப ரூட்டிங்கை உள்ளமைக்கிறது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "యూనివర్సల్ ప్రాక్సీ ప్లాట్‌ఫారమ్‌గా, sing-box మీ కాన్ఫిగరేషన్ ప్రకారం రూటింగ్‌ను కాన్ఫిగర్ చేస్తుంది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ในฐานะแพลตฟอร์มพร็อกซีสากล sing-box จะกำหนดค่าการกำหนดเส้นทางตามการกำหนดค่าของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evrensel bir proxy platformu olan sing-box, yönlendirmeyi konfigürasyonunuza göre ayarlar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як універсальна проксі-платформа, sing-box налаштовує маршрутизацію відповідно до вашої конфігурації."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایک یونیورسل پراکسی پلیٹ فارم کے طور پر، sing-box آپ کی کنفیگریشن کے مطابق راؤٹنگ ترتیب دیتا ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là một nền tảng proxy đa năng, sing-box định cấu hình định tuyến theo cấu hình của bạn."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作為通用代理平台，sing-box 會根據你的設定配置路由。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作为通用代理平台，sing-box 会根据你的配置进行路由设置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作為通用代理平台，sing-box 會根據你的配置進行路由設定。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.3"
+}
