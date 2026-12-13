@@ -1,5 +1,6 @@
 import Libbox
 import Library
+import Perception
 import SwiftUI
 
 @MainActor
@@ -9,112 +10,33 @@ public struct ConnectionView: View {
         self.connection = connection
     }
 
-    private static let timeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm:ss"
-        return formatter
-    }()
-
-    private func format(_ date: Date) -> String {
-        Self.timeFormatter.string(from: date)
-    }
-
-    public func formatInterval(_ createdAt: Date, _ closedAt: Date) -> String {
-        LibboxFormatDuration(Int64((closedAt.timeIntervalSince1970 - createdAt.timeIntervalSince1970) * 1000))
-    }
-
     @State private var alert: AlertState?
-    @State private var showDetails = false
 
     public var body: some View {
-        Button {
-            showDetails = true
-        } label: {
-            HStack {
-                VStack(alignment: .leading) {
-                    HStack(alignment: .center) {
-                        Text(verbatim: "\(connection.network.uppercased()) \(connection.displayDestination)")
-                        Spacer()
-                        if connection.closedAt == nil {
-                            Text("Active").foregroundStyle(.green)
-                        } else {
-                            Text("Closed").foregroundStyle(.red)
-                        }
-                    }
-                    .font(.caption2.monospaced().bold())
-                    .padding([.bottom], 4)
-                    HStack {
-                        if let closedAt = connection.closedAt {
-                            VStack(alignment: .leading) {
-                                Text(verbatim: "↑ \(LibboxFormatBytes(connection.uploadTotal))")
-                                Text(verbatim: "↓ \(LibboxFormatBytes(connection.downloadTotal))")
-                            }
-                            .font(.caption2)
-                            VStack(alignment: .leading) {
-                                Text(format(connection.createdAt))
-                                Text(formatInterval(connection.createdAt, closedAt))
-                            }
-                            Spacer()
-                            VStack(alignment: .trailing) {
-                                Text(connection.inboundType + "/" + connection.inbound)
-                                Text(connection.chain.reversed().joined(separator: "/"))
-                            }
-                        } else {
-                            VStack(alignment: .leading) {
-                                Text(verbatim: "↑ \(LibboxFormatBytes(connection.upload))/s")
-                                Text(verbatim: "↓ \(LibboxFormatBytes(connection.download))/s")
-                            }
-                            .font(.caption2)
-                            VStack(alignment: .leading) {
-                                Text(LibboxFormatBytes(connection.uploadTotal))
-                                Text(LibboxFormatBytes(connection.downloadTotal))
-                            }
-                            Spacer()
-                            VStack(alignment: .trailing) {
-                                Text(connection.inboundType + "/" + connection.inbound)
-                                Text(connection.chain[0])
-                            }
-                        }
-                    }
-                    .font(.caption2.monospaced())
-                }
-            }
-            .foregroundColor(.textColor)
-            #if !os(tvOS)
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-            #endif
-        }
-        #if !os(tvOS)
-        .buttonStyle(.plain)
-        .cardStyle()
-        #endif
-        .alert($alert)
-        .contextMenu {
-            if connection.closedAt == nil {
-                Button("Close", role: .destructive) {
-                    Task {
-                        await closeConnection()
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .background {
-            NavigationLink(isActive: $showDetails) {
-                ConnectionDetailsView(connection)
-                #if os(tvOS)
-                    .toolbar {
-                        ToolbarItemGroup(placement: .topBarLeading) {
-                            BackButton()
-                        }
-                    }
-                #endif
+        WithPerceptionTracking {
+            let value = connection.value
+            FormNavigationLink {
+                ConnectionDetailsView(value)
             } label: {
-                EmptyView()
+                ConnectionLabel(connection: value)
+                #if os(macOS)
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                #endif
             }
-            .opacity(0)
+            #if os(macOS)
+            .buttonStyle(.plain)
+            #endif
+            .alert($alert)
+            .contextMenu {
+                if value.closedAt == 0 {
+                    Button("Close", role: .destructive) {
+                        Task {
+                            await closeConnection()
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -125,6 +47,61 @@ public struct ConnectionView: View {
             await MainActor.run {
                 alert = AlertState(action: "close connection", error: error)
             }
+        }
+    }
+}
+
+private struct ConnectionLabel: View {
+    let connection: LibboxConnection
+
+    private static let timeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm:ss"
+        return formatter
+    }()
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            HStack {
+                Text(verbatim: "\(connection.network.uppercased()) \(connection.displayDestination())")
+                Spacer()
+                if connection.closedAt == 0 {
+                    Text("Active").foregroundStyle(.green)
+                } else {
+                    Text("Closed").foregroundStyle(.red)
+                }
+            }
+            .font(.caption2.monospaced().bold())
+            .padding(.bottom, 4)
+            HStack {
+                if connection.closedAt > 0 {
+                    VStack(alignment: .leading) {
+                        Text(verbatim: "↑ \(LibboxFormatBytes(connection.uplinkTotal))")
+                        Text(verbatim: "↓ \(LibboxFormatBytes(connection.downlinkTotal))")
+                    }
+                    .font(.caption2)
+                    VStack(alignment: .leading) {
+                        Text(Self.timeFormatter.string(from: connection.createdDate))
+                        Text(LibboxFormatDuration(connection.closedAt - connection.createdAt))
+                    }
+                } else {
+                    VStack(alignment: .leading) {
+                        Text(verbatim: "↑ \(LibboxFormatBytes(connection.uplink))/s")
+                        Text(verbatim: "↓ \(LibboxFormatBytes(connection.downlink))/s")
+                    }
+                    .font(.caption2)
+                    VStack(alignment: .leading) {
+                        Text(LibboxFormatBytes(connection.uplinkTotal))
+                        Text(LibboxFormatBytes(connection.downlinkTotal))
+                    }
+                }
+                Spacer()
+                VStack(alignment: .trailing) {
+                    Text(connection.inboundType + "/" + connection.inbound)
+                    Text(connection.closedAt == 0 ? connection.chain()!.next() : connection.chain()!.toArray().reversed().joined(separator: "/"))
+                }
+            }
+            .font(.caption2.monospaced())
         }
     }
 }

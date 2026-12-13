@@ -6,14 +6,17 @@ import SwiftUI
 @MainActor
 @Perceptible
 public class ConnectionDataModel {
-    public private(set) var connections: [Connection] = []
     public private(set) var filteredConnections: [Connection] = []
     public private(set) var isLoading = true
 
     private let commandClient: CommandClient
-    @PerceptionIgnored var searchText = "" {
-        didSet {
-            updateFilteredConnections()
+    @PerceptionIgnored private var connectionsByID: [String: Connection] = [:]
+    @PerceptionIgnored private var searchTerms: [ConnectionSearchTerm] = []
+
+    func search(_ text: String) {
+        searchTerms = text.isEmpty ? [] : text.components(separatedBy: " ").map(ConnectionSearchTerm.init)
+        if let connections = commandClient.connections {
+            updateFilteredConnections(connections)
         }
     }
 
@@ -22,11 +25,10 @@ public class ConnectionDataModel {
     }
 
     func observe() async {
-        for await connections in Perceptions({ [commandClient] in
-            commandClient.connections.map { ConnectionDataModel.convertConnections($0) }
-        }) {
+        for await connections in Perceptions({ [commandClient] in commandClient.connections }) {
             if let connections {
-                setConnections(connections)
+                updateFilteredConnections(connections)
+                finishLoading()
             }
         }
     }
@@ -37,56 +39,23 @@ public class ConnectionDataModel {
         }
     }
 
-    private func setConnections(_ connections: [Connection]) {
-        self.connections = connections
-        updateFilteredConnections()
-        finishLoading()
-    }
-
-    private func updateFilteredConnections() {
-        if searchText.isEmpty {
-            filteredConnections = connections
-        } else {
-            filteredConnections = connections.filter { $0.performSearch(searchText) }
-        }
-    }
-
-    private static func convertConnections(_ goConnections: [LibboxConnection]) -> [Connection] {
-        var connections = [Connection]()
-        for goConnection in goConnections {
-            if goConnection.outboundType == "dns" {
-                continue
+    private func updateFilteredConnections(_ connections: [LibboxConnection]) {
+        var rows: [Connection] = []
+        rows.reserveCapacity(connections.count)
+        for value in connections where value.outboundType != "dns" {
+            guard searchTerms.allSatisfy({ $0.matches(value) }) else { continue }
+            let id = value.id_
+            if let row = connectionsByID[id] {
+                row.update(value)
+                rows.append(row)
+            } else {
+                rows.append(Connection(id: id, value: value))
             }
-            var closedAt: Date?
-            if goConnection.closedAt > 0 {
-                closedAt = Date(timeIntervalSince1970: Double(goConnection.closedAt) / 1000)
-            }
-            connections.append(Connection(
-                id: goConnection.id_,
-                inbound: goConnection.inbound,
-                inboundType: goConnection.inboundType,
-                ipVersion: goConnection.ipVersion,
-                network: goConnection.network,
-                source: goConnection.source,
-                destination: goConnection.destination,
-                domain: goConnection.domain,
-                displayDestination: goConnection.displayDestination(),
-                protocolName: goConnection.protocol,
-                user: goConnection.user,
-                fromOutbound: goConnection.fromOutbound,
-                createdAt: Date(timeIntervalSince1970: Double(goConnection.createdAt) / 1000),
-                closedAt: closedAt,
-                upload: goConnection.uplink,
-                download: goConnection.downlink,
-                uploadTotal: goConnection.uplinkTotal,
-                downloadTotal: goConnection.downlinkTotal,
-                rule: goConnection.rule,
-                outbound: goConnection.outbound,
-                outboundType: goConnection.outboundType,
-                chain: goConnection.chain()!.toArray()
-            ))
         }
-        return connections
+        if !rows.elementsEqual(filteredConnections, by: { $0 === $1 }) {
+            connectionsByID = Dictionary(uniqueKeysWithValues: rows.lazy.map { ($0.id, $0) })
+            filteredConnections = rows
+        }
     }
 }
 
@@ -95,46 +64,47 @@ public class ConnectionDataModel {
 public class ConnectionListViewModel: BaseViewModel {
     public var searchText = "" {
         didSet {
-            dataModel.searchText = searchText
+            dataModel.search(searchText)
         }
     }
 
     public var isSearching = false
 
     public var connectionStateFilter: ConnectionStateFilter {
-        didSet {
-            commandClient.connectionStateFilter = connectionStateFilter
+        get { commandClient.connectionStateFilter }
+        set {
+            guard commandClient.connectionStateFilter != newValue else { return }
+            commandClient.connectionStateFilter = newValue
             commandClient.filterConnectionsNow()
             saveStateFilterTask?.cancel()
             saveStateFilterTask = Task {
-                await SharedPreferences.connectionStateFilter.set(connectionStateFilter.rawValue)
+                await SharedPreferences.connectionStateFilter.set(newValue.rawValue)
             }
         }
     }
 
     public var connectionSort: ConnectionSort {
-        didSet {
-            commandClient.connectionSort = connectionSort
+        get { commandClient.connectionSort }
+        set {
+            guard commandClient.connectionSort != newValue else { return }
+            commandClient.connectionSort = newValue
             commandClient.filterConnectionsNow()
             saveSortTask?.cancel()
             saveSortTask = Task {
-                await SharedPreferences.connectionSort.set(connectionSort.rawValue)
+                await SharedPreferences.connectionSort.set(newValue.rawValue)
             }
         }
     }
 
     public let commandClient = CommandClient([.connections])
-    @PerceptionIgnored public private(set) var dataModel: ConnectionDataModel!
+    public let dataModel: ConnectionDataModel
 
-    @PerceptionIgnored private var connectTask: Task<Void, Never>?
     @PerceptionIgnored private var saveStateFilterTask: Task<Void, Never>?
     @PerceptionIgnored private var saveSortTask: Task<Void, Never>?
 
     override public init() {
-        connectionStateFilter = .active
-        connectionSort = .byDate
-        super.init()
         dataModel = ConnectionDataModel(commandClient: commandClient)
+        super.init()
     }
 
     public func toggleSearch() {
@@ -146,34 +116,13 @@ public class ConnectionListViewModel: BaseViewModel {
 
     public func connect() {
         commandClient.connect()
-
         if Variant.screenshotMode {
             dataModel.finishLoading()
-            return
         }
-
-        connectTask?.cancel()
-        connectTask = Task { @MainActor [weak self] in
-            guard let self else { return }
-            await self.loadPreferences()
-            if Task.isCancelled {
-                return
-            }
-            self.connectTask = nil
-        }
-    }
-
-    private func loadPreferences() async {
-        let filter = await ConnectionStateFilter(rawValue: SharedPreferences.connectionStateFilter.get()) ?? .active
-        let sort = await ConnectionSort(rawValue: SharedPreferences.connectionSort.get()) ?? .byDate
-        connectionStateFilter = filter
-        connectionSort = sort
     }
 
     public func disconnect() {
         commandClient.disconnect()
-        connectTask?.cancel()
-        connectTask = nil
         saveStateFilterTask = nil
         saveSortTask = nil
     }

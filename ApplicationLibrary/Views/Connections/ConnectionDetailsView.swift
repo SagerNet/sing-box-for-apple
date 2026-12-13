@@ -1,27 +1,23 @@
 import Foundation
 import Libbox
+import Library
 import SwiftUI
 
 public struct ConnectionDetailsView: View {
-    private let connection: Connection
-    public init(_ connection: Connection) {
+    private let connection: LibboxConnection
+    public init(_ connection: LibboxConnection) {
         self.connection = connection
     }
 
     public var body: some View {
         FormView {
-            if connection.closedAt != nil {
-                FormTextItem("State", "Closed")
-                FormTextItem("Created At", connection.createdAt.myFormat)
-            } else {
-                FormTextItem("State", "Active")
-                FormTextItem("Created At", connection.createdAt.myFormat)
-            }
-            if let closedAt = connection.closedAt {
+            FormTextItem("State", connection.closedAt == 0 ? "Active" : "Closed")
+            FormTextItem("Created At", connection.createdDate.myFormat)
+            if let closedAt = connection.closedDate {
                 FormTextItem("Closed At", closedAt.myFormat)
             }
-            FormTextItem("Uplink", LibboxFormatBytes(connection.uploadTotal))
-            FormTextItem("Downlink", LibboxFormatBytes(connection.downloadTotal))
+            FormTextItem("Uplink", LibboxFormatBytes(connection.uplinkTotal))
+            FormTextItem("Downlink", LibboxFormatBytes(connection.downlinkTotal))
             Section("Metadata") {
                 FormTextItem("Inbound", connection.inbound)
                 FormTextItem("Inbound Type", connection.inboundType)
@@ -32,8 +28,8 @@ public struct ConnectionDetailsView: View {
                 if !connection.domain.isEmpty {
                     FormTextItem("Domain", connection.domain)
                 }
-                if !connection.protocolName.isEmpty {
-                    FormTextItem("Protocol", connection.protocolName)
+                if !connection.protocol.isEmpty {
+                    FormTextItem("Protocol", connection.protocol)
                 }
                 if !connection.user.isEmpty {
                     FormTextItem("User", connection.user)
@@ -46,8 +42,9 @@ public struct ConnectionDetailsView: View {
                 }
                 FormTextItem("Outbound", connection.outbound)
                 FormTextItem("Outbound Type", connection.outboundType)
-                if connection.chain.count > 1 {
-                    FormTextItem("Chain", connection.chain.reversed().joined(separator: "/"))
+                let chain = connection.chain()!.toArray()
+                if chain.count > 1 {
+                    FormTextItem("Chain", chain.reversed().joined(separator: "/"))
                 }
             }
         }

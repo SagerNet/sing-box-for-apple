@@ -72,32 +72,50 @@ private struct ConnectionListContentView: View {
 
     var body: some View {
         WithPerceptionTracking {
-            VStack {
-                if dataModel.isLoading {
-                    Text("Loading...")
-                } else if dataModel.filteredConnections.isEmpty {
-                    if !searchText.isEmpty {
-                        Text("No matching connections")
-                    } else {
-                        switch stateFilter {
-                        case .all:
-                            Text("No connections")
-                        case .active:
-                            Text("No active connections")
-                        case .closed:
-                            Text("No closed connections")
-                        }
-                    }
+            if dataModel.isLoading {
+                Text("Loading...")
+            } else if dataModel.filteredConnections.isEmpty {
+                if !searchText.isEmpty {
+                    Text("No matching connections")
                 } else {
-                    ScrollView {
-                        LazyVStack {
-                            ForEach(dataModel.filteredConnections, id: \.id) { it in
-                                ConnectionView(it)
-                            }
-                        }
-                        .padding()
+                    switch stateFilter {
+                    case .all:
+                        Text("No connections")
+                    case .active:
+                        Text("No active connections")
+                    case .closed:
+                        Text("No closed connections")
                     }
                 }
+            } else {
+                let connections = dataModel.filteredConnections
+                #if os(macOS)
+                    let lastConnection = connections.last
+                    ScrollView {
+                        GroupBox {
+                            LazyVStack(spacing: 0) {
+                                ForEach(connections) { connection in
+                                    ConnectionView(connection)
+                                        .overlay(alignment: .bottom) {
+                                            if connection !== lastConnection {
+                                                Divider().opacity(0.5)
+                                            }
+                                        }
+                                }
+                            }
+                            .padding(.horizontal, 10)
+                        }
+                        .padding(20)
+                    }
+                #else
+                    FormView {
+                        Section {
+                            ForEach(connections) { connection in
+                                ConnectionView(connection)
+                            }
+                        }
+                    }
+                #endif
             }
         }
     }
