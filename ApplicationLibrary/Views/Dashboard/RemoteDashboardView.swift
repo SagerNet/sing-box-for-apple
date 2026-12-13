@@ -8,9 +8,6 @@ public struct RemoteDashboardView: View {
     @EnvironmentModel private var environments: ExtensionEnvironments
     private let commandClient: CommandClient
     private let cardConfiguration: DashboardCardConfiguration
-    #if os(iOS)
-        @Environment(\.tabBottomInset) private var bottomInset
-    #endif
 
     #if os(tvOS)
         @State private var showCardManagement = false
@@ -29,32 +26,8 @@ public struct RemoteDashboardView: View {
         WithPerceptionTracking {
             Group {
                 if commandClient.isConnected, !commandClient.isReconnecting {
-                    #if os(iOS)
-                        if #available(iOS 17.0, *) {
-                            ScrollView {
-                                cardGrid
-                                    .padding()
-                                    .environment(\.tabBottomInset, 0)
-                                    .environmentModel(commandClient)
-                            }
-                            .contentMargins(.bottom, bottomInset > 0 ? bottomInset : nil, for: .scrollContent)
-                            .contentMargins(.bottom, bottomInset > 0 ? bottomInset : nil, for: .scrollIndicators)
-                        } else {
-                            ScrollView {
-                                cardGrid
-                                    .padding()
-                                    .padding(.bottom, bottomInset)
-                                    .environment(\.tabBottomInset, 0)
-                                    .environmentModel(commandClient)
-                            }
-                        }
-                    #else
-                        ScrollView {
-                            cardGrid
-                                .padding()
-                                .environmentModel(commandClient)
-                        }
-                    #endif
+                    DashboardCardGrid(cards: cardConfiguration.orderedEnabledCards.filter(shouldShowCard), content: cardView)
+                        .environmentModel(commandClient)
                 } else {
                     ProgressView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -151,30 +124,11 @@ public struct RemoteDashboardView: View {
         }
     }
 
-    @ViewBuilder
-    private var cardGrid: some View {
-        let visibleCards = cardConfiguration.orderedEnabledCards.filter(shouldShowCard)
-        let groupedCards = DashboardCard.groupIntoRows(visibleCards)
-
-        VStack(spacing: 16) {
-            ForEach(Array(groupedCards.enumerated()), id: \.offset) { _, group in
-                if group.count == 2 {
-                    HStack(spacing: 16) {
-                        cardView(for: group[0])
-                            .frame(maxWidth: .infinity)
-                        cardView(for: group[1])
-                            .frame(maxWidth: .infinity)
-                    }
-                } else {
-                    cardView(for: group[0])
-                }
-            }
-        }
-    }
-
     private func shouldShowCard(_ card: DashboardCard) -> Bool {
         switch card {
-        case .status, .connections, .uploadTraffic, .downloadTraffic, .clashMode:
+        case .clashMode:
+            return commandClient.clashModeList.count > 1
+        case .status, .connections, .uploadTraffic, .downloadTraffic:
             return true
         case .httpProxy, .profile:
             return false

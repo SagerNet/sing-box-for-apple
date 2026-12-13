@@ -17,50 +17,46 @@ public struct ClashModeCard: View {
 
     public var body: some View {
         WithPerceptionTracking {
-            if shouldShowPicker {
-                DashboardCardView(title: "") {
-                    VStack(alignment: .leading, spacing: 12) {
-                        DashboardCardHeader(icon: "circle.grid.2x2.fill", title: "Mode")
-                        #if os(tvOS)
-                            modeMenu
-                        #else
-                            if tabsFit {
-                                modeTabBar
-                            } else {
-                                modeMenu
-                            }
-                        #endif
+            VStack(alignment: .leading, spacing: 12) {
+                DashboardCardHeader(icon: "circle.grid.2x2.fill", title: "Mode")
+                #if os(tvOS)
+                    modeMenu
+                #else
+                    if tabsFit {
+                        modeTabBar
+                    } else {
+                        modeMenu
                     }
-                    #if !os(tvOS)
-                    .background(
-                        GeometryReader { geo in
-                            Color.clear.preference(key: AvailableWidthKey.self, value: geo.size.width)
-                        }
-                    )
-                    .onPreferenceChange(AvailableWidthKey.self) { newValue in
-                        availableWidth = newValue
-                    }
-                    .background(
-                        tabBarContent
-                            .fixedSize()
-                            .hidden()
-                            .background(GeometryReader { geo in
-                                Color.clear.preference(key: TabBarWidthKey.self, value: geo.size.width)
-                            })
-                    )
-                    .onPreferenceChange(TabBarWidthKey.self) { newValue in
-                        tabBarWidth = newValue
-                    }
-                    #endif
-                }
-                .onAppear {
-                    clashMode = commandClient.clashMode
-                }
-                .onChangeCompat(of: commandClient.clashMode) { newValue in
-                    clashMode = newValue
-                }
-                .alert($alert)
+                #endif
             }
+            #if !os(tvOS)
+            .background(
+                GeometryReader { geo in
+                    Color.clear.preference(key: AvailableWidthKey.self, value: geo.size.width)
+                }
+            )
+            .onPreferenceChange(AvailableWidthKey.self) { newValue in
+                availableWidth = newValue
+            }
+            .background(
+                tabBarContent
+                    .fixedSize()
+                    .hidden()
+                    .background(GeometryReader { geo in
+                        Color.clear.preference(key: TabBarWidthKey.self, value: geo.size.width)
+                    })
+            )
+            .onPreferenceChange(TabBarWidthKey.self) { newValue in
+                tabBarWidth = newValue
+            }
+            #endif
+            .onAppear {
+                clashMode = commandClient.clashMode
+            }
+            .onChangeCompat(of: commandClient.clashMode) { newValue in
+                clashMode = newValue
+            }
+            .alert($alert)
         }
     }
 
@@ -182,10 +178,6 @@ public struct ClashModeCard: View {
             tabBarWidth > 0 && tabBarWidth <= availableWidth
         }
     #endif
-
-    private var shouldShowPicker: Bool {
-        commandClient.clashModeList.count > 1
-    }
 
     private nonisolated func setClashMode(_ newMode: String) async {
         do {

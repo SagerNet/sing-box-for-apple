@@ -3,6 +3,10 @@ import Perception
 import SwiftUI
 
 public struct GroupListView: View {
+    enum Space {
+        case list, group
+    }
+
     @EnvironmentModel private var environments: ExtensionEnvironments
     @StateModel private var viewModel = GroupListViewModel()
 
@@ -13,29 +17,24 @@ public struct GroupListView: View {
                 if viewModel.isLoading {
                     Text("Loading...")
                 } else {
-                    ScrollView {
-                        LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                            ForEach(viewModel.groups, id: \.tag) { group in
-                                if group.isExpand {
+                    FormView {
+                        ForEach(viewModel.groups, id: \.tag) { group in
+                            Section {
+                                LazyVStack(spacing: 0, pinnedViews: group.isExpand ? [.sectionHeaders] : []) {
                                     Section {
                                         GroupContentView(group: group)
-                                            .padding(.bottom, 14)
                                     } header: {
                                         GroupHeaderView(group: group)
+                                            .padding(.bottom, 10)
                                     }
-                                } else {
-                                    GroupHeaderView(group: group)
-                                    GroupContentView(group: group)
-                                        .padding(.bottom, 14)
                                 }
+                                .coordinateSpace(name: Space.group)
                             }
-                        }.padding(16)
+                        }
                     }
+                    .coordinateSpace(name: Space.list)
                 }
             }
-            #if os(iOS)
-            .background(Color(uiColor: .systemGroupedBackground))
-            #endif
             .environmentModel(viewModel)
             .alert($viewModel.alert)
             .onAppear {

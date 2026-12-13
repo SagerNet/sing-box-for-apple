@@ -32,11 +32,9 @@ public struct ProfileCard: View {
 
     public var body: some View {
         WithPerceptionTracking {
-            DashboardCardView(title: "") {
-                VStack(alignment: .leading, spacing: 16) {
-                    headerView
-                    profileSelectorView
-                }
+            VStack(alignment: .leading, spacing: 16) {
+                headerView
+                profileSelectorView
             }
             .disabled(viewModel.isUpdating)
             #if os(tvOS)
