@@ -11,15 +11,15 @@ public struct NetworkQualityView: View {
     public init() {}
 
     private var downloadActive: Bool {
-        (viewModel.isRunning && !viewModel.serial && viewModel.phase >= LibboxNetworkQualityPhaseDownload && viewModel.phase < LibboxNetworkQualityPhaseDone)
-            || viewModel.phase == LibboxNetworkQualityPhaseDownload
+        (viewModel.isRunning && !viewModel.serial && viewModel.phase >= NetworkQualityPhaseDownload && viewModel.phase < NetworkQualityPhaseDone)
+            || viewModel.phase == NetworkQualityPhaseDownload
     }
 
     private func accuracyLabel(_ value: Int32) -> (label: String, color: Color) {
         switch value {
-        case LibboxNetworkQualityAccuracyHigh:
+        case NetworkQualityAccuracyHigh:
             return (String(localized: "Confidence High"), .green)
-        case LibboxNetworkQualityAccuracyMedium:
+        case NetworkQualityAccuracyMedium:
             return (String(localized: "Confidence Medium"), .yellow)
         default:
             return (String(localized: "Confidence Low"), .red)
@@ -27,8 +27,8 @@ public struct NetworkQualityView: View {
     }
 
     private var uploadActive: Bool {
-        (viewModel.isRunning && !viewModel.serial && viewModel.phase >= LibboxNetworkQualityPhaseDownload && viewModel.phase < LibboxNetworkQualityPhaseDone)
-            || viewModel.phase == LibboxNetworkQualityPhaseUpload
+        (viewModel.isRunning && !viewModel.serial && viewModel.phase >= NetworkQualityPhaseDownload && viewModel.phase < NetworkQualityPhaseDone)
+            || viewModel.phase == NetworkQualityPhaseUpload
     }
 
     @ViewBuilder
@@ -107,19 +107,19 @@ public struct NetworkQualityView: View {
                 if viewModel.phase >= 0 {
                     Section("Results") {
                         FormTextItem("Idle Latency", "timer") {
-                            resultValue(viewModel.idleLatencyMs > 0 ? "\(viewModel.idleLatencyMs) ms" : nil, active: viewModel.phase == LibboxNetworkQualityPhaseIdle)
+                            resultValue(viewModel.idleLatencyMs > 0 ? "\(viewModel.idleLatencyMs) ms" : nil, active: viewModel.phase == NetworkQualityPhaseIdle)
                         }
                         FormTextItem("Download", "arrow.down.circle") {
-                            resultValue(viewModel.downloadCapacity > 0 ? LibboxFormatBitrate(viewModel.downloadCapacity) : nil, active: downloadActive, accuracy: viewModel.phase == LibboxNetworkQualityPhaseDone ? accuracyLabel(viewModel.downloadCapacityAccuracy) : nil)
+                            resultValue(viewModel.downloadCapacity > 0 ? formatBitrate(viewModel.downloadCapacity) : nil, active: downloadActive, accuracy: viewModel.phase == NetworkQualityPhaseDone ? accuracyLabel(viewModel.downloadCapacityAccuracy) : nil)
                         }
                         FormTextItem("Download RPM", "arrow.down.to.line") {
-                            resultValue(viewModel.downloadRPM > 0 ? "\(viewModel.downloadRPM)" : nil, active: downloadActive, accuracy: viewModel.phase == LibboxNetworkQualityPhaseDone ? accuracyLabel(viewModel.downloadRPMAccuracy) : nil)
+                            resultValue(viewModel.downloadRPM > 0 ? "\(viewModel.downloadRPM)" : nil, active: downloadActive, accuracy: viewModel.phase == NetworkQualityPhaseDone ? accuracyLabel(viewModel.downloadRPMAccuracy) : nil)
                         }
                         FormTextItem("Upload", "arrow.up.circle") {
-                            resultValue(viewModel.uploadCapacity > 0 ? LibboxFormatBitrate(viewModel.uploadCapacity) : nil, active: uploadActive, accuracy: viewModel.phase == LibboxNetworkQualityPhaseDone ? accuracyLabel(viewModel.uploadCapacityAccuracy) : nil)
+                            resultValue(viewModel.uploadCapacity > 0 ? formatBitrate(viewModel.uploadCapacity) : nil, active: uploadActive, accuracy: viewModel.phase == NetworkQualityPhaseDone ? accuracyLabel(viewModel.uploadCapacityAccuracy) : nil)
                         }
                         FormTextItem("Upload RPM", "arrow.up.to.line") {
-                            resultValue(viewModel.uploadRPM > 0 ? "\(viewModel.uploadRPM)" : nil, active: uploadActive, accuracy: viewModel.phase == LibboxNetworkQualityPhaseDone ? accuracyLabel(viewModel.uploadRPMAccuracy) : nil)
+                            resultValue(viewModel.uploadRPM > 0 ? "\(viewModel.uploadRPM)" : nil, active: uploadActive, accuracy: viewModel.phase == NetworkQualityPhaseDone ? accuracyLabel(viewModel.uploadRPMAccuracy) : nil)
                         }
                     }
                 }

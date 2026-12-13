@@ -1,6 +1,5 @@
 excluded:
   - Frameworks
-  - Libbox.xcframework
   - build
 
 disabled_rules:

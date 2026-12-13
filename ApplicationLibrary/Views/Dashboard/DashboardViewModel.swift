@@ -15,7 +15,7 @@ private let logger = Logger(category: "DashboardViewModel")
 @MainActor
 @Perceptible
 public final class DashboardViewModel: BaseViewModel {
-    public var profileList: [ProfilePreview] = []
+    public var profileList: [Library.ProfilePreview] = []
     public var selectedProfileID: Int64 = 0
     public var systemProxyAvailable = false
     public var systemProxyEnabled = false
@@ -43,15 +43,15 @@ public final class DashboardViewModel: BaseViewModel {
 
         if Variant.screenshotMode {
             profileList = [
-                ProfilePreview(Profile(id: 0, name: "profile local", type: .local, path: "")),
-                ProfilePreview(Profile(id: 1, name: "profile remote", type: .remote, path: "", lastUpdated: Date(timeIntervalSince1970: 0))),
+                Library.ProfilePreview(Profile(id: 0, name: "profile local", type: .local, path: "")),
+                Library.ProfilePreview(Profile(id: 1, name: "profile remote", type: .remote, path: "", lastUpdated: Date(timeIntervalSince1970: 0))),
             ]
             systemProxyAvailable = true
             systemProxyEnabled = true
             selectedProfileID = 0
         } else {
             do {
-                profileList = try await ProfileManager.list().map { ProfilePreview($0) }
+                profileList = try await ProfileManager.list().map { Library.ProfilePreview($0) }
                 guard !profileList.isEmpty else {
                     environments?.emptyProfiles = true
                     return
@@ -72,9 +72,10 @@ public final class DashboardViewModel: BaseViewModel {
 
     public func reloadSystemProxy() async {
         do {
-            let status = try LibboxNewStandaloneCommandClient()!.getSystemProxyStatus()
-            systemProxyAvailable = status.available
-            systemProxyEnabled = status.enabled
+            if let status = try newStandaloneCommandClient()!.getSystemProxyStatus() {
+                systemProxyAvailable = status.available
+                systemProxyEnabled = status.enabled
+            }
         } catch {
             logger.debug("reloadSystemProxy: \(error)")
         }

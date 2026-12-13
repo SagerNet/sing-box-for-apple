@@ -44,10 +44,10 @@ public extension EnvironmentValues {
     }
 
     private struct importRemoteProfileKey: EnvironmentKey {
-        static var defaultValue: Binding<LibboxImportRemoteProfile?> = .constant(nil)
+        static var defaultValue: Binding<ImportRemoteProfile?> = .constant(nil)
     }
 
-    var importRemoteProfile: Binding<LibboxImportRemoteProfile?> {
+    var importRemoteProfile: Binding<ImportRemoteProfile?> {
         get {
             self[importRemoteProfileKey.self]
         }
@@ -57,10 +57,10 @@ public extension EnvironmentValues {
     }
 
     private struct importProfileKey: EnvironmentKey {
-        static var defaultValue: Binding<LibboxProfileContent?> = .constant(nil)
+        static var defaultValue: Binding<ProfileContent?> = .constant(nil)
     }
 
-    var importProfile: Binding<LibboxProfileContent?> {
+    var importProfile: Binding<ProfileContent?> {
         get {
             self[importProfileKey.self]
         }

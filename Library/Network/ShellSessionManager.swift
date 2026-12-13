@@ -9,7 +9,7 @@
         private let resolveShell: (String) -> String
         private let resolveHomeDirectory: (String) -> String
 
-        private var sessions: [String: any LibboxShellSessionProtocol] = [:]
+        private var sessions: [String: ShellSessionRef] = [:]
         private var sessionsByOwner: [ObjectIdentifier: Set<String>] = [:]
         private var ownerBySession: [String: ObjectIdentifier] = [:]
         private let access = NSLock()
@@ -43,26 +43,23 @@
             }
             let groupValues = user.groups.map(\.int32Value)
 
-            var error: NSError?
-            let session: (any LibboxShellSessionProtocol)?
+            let session: ShellSessionRef?
             if term.isEmpty {
-                session = LibboxOpenNativePipeSession(
+                session = try openNativePipeSession(
                     shell, homeDirectory,
-                    argv.toStringIterator(), environ.toStringIterator(),
-                    user.uid, user.gid, groupValues.toInt32Iterator(),
-                    &error
+                    argv, environ,
+                    user.uid, user.gid, groupValues
                 )
             } else {
-                session = LibboxOpenNativeShellSession(
+                session = try openNativeShellSession(
                     shell, homeDirectory,
-                    argv.toStringIterator(), environ.toStringIterator(),
+                    argv, environ,
                     term, rows, cols,
-                    user.uid, user.gid, groupValues.toInt32Iterator(),
-                    &error
+                    user.uid, user.gid, groupValues
                 )
             }
             guard let session else {
-                throw error ?? Self.error("spawn shell session failed")
+                throw Self.error("spawn shell session failed")
             }
 
             let fileHandle: FileHandle
@@ -93,8 +90,7 @@
         public func wait(handle: String) throws -> Int32 {
             let session = try requireSession(handle)
             defer { try? close(handle: handle) }
-            var exitStatus: Int32 = 0
-            try session.waitExit(&exitStatus)
+            let exitStatus = try session.waitExit()
             logger.info("wait: handle \(handle, privacy: .public) exited with status \(exitStatus)")
             return exitStatus
         }
@@ -110,7 +106,7 @@
         public func reap(owner: ObjectIdentifier) {
             access.lock()
             let handles = sessionsByOwner.removeValue(forKey: owner) ?? []
-            var reaped: [(String, any LibboxShellSessionProtocol)] = []
+            var reaped: [(String, ShellSessionRef)] = []
             for handle in handles {
                 ownerBySession.removeValue(forKey: handle)
                 if let session = sessions.removeValue(forKey: handle) {
@@ -131,7 +127,7 @@
             }
         }
 
-        private func requireSession(_ handle: String) throws -> any LibboxShellSessionProtocol {
+        private func requireSession(_ handle: String) throws -> ShellSessionRef {
             access.lock()
             defer { access.unlock() }
             guard let session = sessions[handle] else {

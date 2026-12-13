@@ -70,7 +70,7 @@ public struct OOMReportListView: View {
                             if oomKillerEnabled {
                                 Picker("Memory Limit", selection: $oomMemoryLimitMB) {
                                     ForEach(Self.memoryLimitOptions, id: \.self) { value in
-                                        Text(LibboxFormatMemoryBytes(Int64(value) * 1024 * 1024))
+                                        Text(formatMemoryBytes(Int64(value) * 1024 * 1024))
                                             .tag(value)
                                     }
                                 }
@@ -244,7 +244,7 @@ private func triggerOOMReport(profile: ExtensionProfile, manager: OOMReportManag
         return
     }
     do {
-        try LibboxNewStandaloneCommandClient()?.triggerOOMReport()
+        try newStandaloneCommandClient()?.triggerOOMReport()
     } catch {
         alert = AlertState(action: "trigger OOM report", error: error)
         return

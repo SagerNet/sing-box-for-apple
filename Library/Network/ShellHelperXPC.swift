@@ -277,7 +277,7 @@
         }
     }
 
-    final class RootHelperShellSession: NSObject, LibboxShellSessionProtocol {
+    final class RootHelperShellSession: ShellSession, @unchecked Sendable {
         private let fileHandle: FileHandle
         private let stderrHandle: FileHandle?
         private let handle: String
@@ -296,7 +296,7 @@
             stderrHandle?.fileDescriptor ?? -1
         }
 
-        func resize(_ rows: Int32, cols: Int32) throws {
+        func resize(_ rows: Int32, _ cols: Int32) throws {
             var ws = winsize(ws_row: UInt16(rows), ws_col: UInt16(cols), ws_xpixel: 0, ws_ypixel: 0)
             let result = withUnsafeMutablePointer(to: &ws) { ptr in
                 ioctl(fileHandle.fileDescriptor, TIOCSWINSZ, ptr)
@@ -312,9 +312,8 @@
             try ShellHelperClient.shared.signalShellSession(handle: handle, signal: signal)
         }
 
-        func waitExit(_ ret0_: UnsafeMutablePointer<Int32>?) throws {
-            let exitStatus = try ShellHelperClient.shared.waitShellSession(handle: handle)
-            ret0_?.pointee = exitStatus
+        func waitExit() throws -> Int32 {
+            try ShellHelperClient.shared.waitShellSession(handle: handle)
         }
 
         func close() throws {

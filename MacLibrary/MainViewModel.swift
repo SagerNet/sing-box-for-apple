@@ -9,8 +9,8 @@ import SwiftUI
 @Perceptible
 public class MainViewModel: BaseViewModel {
     public var selection: NavigationPage
-    public var importProfile: LibboxProfileContent?
-    public var importRemoteProfile: LibboxImportRemoteProfile?
+    public var importProfile: ProfileContent?
+    public var importRemoteProfile: ImportRemoteProfile?
 
     public init(selection: NavigationPage = .dashboard) {
         self.selection = selection
@@ -47,9 +47,9 @@ public class MainViewModel: BaseViewModel {
             environments.pendingTaildropEndpointTag = url.schemeQueryValue("endpoint") ?? ""
             selection = .tools
         } else if url.host == "import-remote-profile" {
-            var error: NSError?
-            importRemoteProfile = LibboxParseRemoteProfileImportLink(url.absoluteString, &error)
-            if let error {
+            do {
+                importRemoteProfile = try parseRemoteProfileImportLink(url.absoluteString)
+            } catch {
                 alert = AlertState(action: "parse remote profile import link", error: error)
             }
         } else if url.pathExtension == "bpf" {

@@ -40,13 +40,19 @@ import SwiftUI
 
         public private(set) var inboxes: [String: Inbox] = [:]
 
-        @PerceptionIgnored private var subscriptions: [String: LibboxTaildropInboxSubscription] = [:]
+        @PerceptionIgnored private var subscriptions: [String: TaildropInboxSubscription] = [:]
         @PerceptionIgnored private var subscriptionIDs: [String: UUID] = [:]
         @PerceptionIgnored private var retainCounts: [String: Int] = [:]
 
         override public init() {
             super.init()
             _ = Self.temporaryCleanup
+        }
+
+        deinit {
+            for subscription in subscriptions.values {
+                try? subscription.close()
+            }
         }
 
         public func inbox(endpointTag: String) -> Inbox {
@@ -62,13 +68,15 @@ import SwiftUI
             Task { [weak self] in
                 do {
                     let subscription = try await Task.detached {
-                        try CommandTarget.standaloneClient().subscribeTaildropInbox(endpointTag, handler: handler)
+                        try CommandTarget.standaloneClient().subscribeTaildropInbox(endpointTag, handler)
                     }.value
                     guard let self, subscriptionIDs[endpointTag] == subscriptionID else {
-                        await BlockingIO.run { try? subscription.close() }
+                        await BlockingIO.run { try? subscription?.close() }
                         return
                     }
-                    subscriptions[endpointTag] = subscription
+                    if let subscription {
+                        subscriptions[endpointTag] = subscription
+                    }
                 } catch {
                     guard let self, subscriptionIDs[endpointTag] == subscriptionID else { return }
                     alert = AlertState(action: "subscribe Taildrop inbox", error: error)
@@ -108,7 +116,7 @@ import SwiftUI
         public func cancelReceiving(endpointTag: String, senderID: String, name: String) async {
             do {
                 try await Task.detached {
-                    try CommandTarget.standaloneClient().cancelTaildropReceiving(endpointTag, senderID: senderID, name: name)
+                    try CommandTarget.standaloneClient().cancelTaildropReceiving(endpointTag, senderID, name)
                 }.value
             } catch {
                 alert = AlertState(action: "cancel receiving file", error: error)
@@ -118,7 +126,7 @@ import SwiftUI
         public func delete(endpointTag: String, name: String) async {
             do {
                 try await Task.detached {
-                    try CommandTarget.standaloneClient().deleteTaildropFile(endpointTag, name: name)
+                    try CommandTarget.standaloneClient().deleteTaildropFile(endpointTag, name)
                 }.value
             } catch {
                 alert = AlertState(action: "delete received file", error: error)
@@ -131,7 +139,7 @@ import SwiftUI
                 try await Task.detached {
                     let client = try CommandTarget.standaloneClient()
                     for name in names {
-                        try client.deleteTaildropFile(endpointTag, name: name)
+                        try client.deleteTaildropFile(endpointTag, name)
                     }
                 }.value
             } catch {
@@ -183,9 +191,9 @@ import SwiftUI
                     let session = try await BlockingIO.run {
                         try client.downloadTaildropFile(
                             endpointTag,
-                            name: name,
-                            destinationPath: destinationPath,
-                            handler: handler
+                            name,
+                            destinationPath,
+                            handler
                         )
                     }
                     do {
@@ -193,11 +201,11 @@ import SwiftUI
                         try await completion.wait()
                         try Task.checkCancellation()
                     } catch {
-                        await BlockingIO.run { try? session.close() }
+                        await BlockingIO.run { try? session?.close() }
                         throw error
                     }
                     await BlockingIO.run {
-                        try? session.close()
+                        try? session?.close()
                         try? client.disconnect()
                     }
                     try Task.checkCancellation()
@@ -249,7 +257,7 @@ import SwiftUI
             }
         }
 
-        private final class DownloadHandler: NSObject, LibboxTaildropDownloadHandlerProtocol, @unchecked Sendable {
+        private final class DownloadHandler: TaildropDownloadHandler, @unchecked Sendable {
             private let progress: @Sendable (Double) -> Void
             private let completion: DownloadCompletion
 
@@ -258,13 +266,13 @@ import SwiftUI
                 self.completion = completion
             }
 
-            func onProgress(_ downloaded: Int64, total: Int64) {
+            func onProgress(_ downloaded: Int64, _ total: Int64) {
                 guard total > 0 else { return }
                 progress(min(Double(downloaded) / Double(total), 1))
             }
 
-            func onFinish(_ errorMessage: String?) {
-                guard let errorMessage, !errorMessage.isEmpty else {
+            func onFinish(_ errorMessage: String) {
+                guard !errorMessage.isEmpty else {
                     completion.resolve(.success(()))
                     return
                 }
@@ -274,7 +282,7 @@ import SwiftUI
             }
         }
 
-        private final class InboxHandler: NSObject, LibboxTaildropInboxHandlerProtocol, @unchecked Sendable {
+        private final class InboxHandler: TaildropInboxHandler, @unchecked Sendable {
             private weak var viewModel: TaildropInboxViewModel?
             private let endpointTag: String
             private let subscriptionID: UUID
@@ -285,34 +293,25 @@ import SwiftUI
                 self.subscriptionID = subscriptionID
             }
 
-            func onInboxUpdate(_ update: LibboxTaildropInbox?) {
-                guard let update else { return }
+            func onInboxUpdate(_ update: TaildropInbox) {
                 var inbox = Inbox()
                 inbox.received = true
-                if let iterator = update.files() {
-                    while iterator.hasNext() {
-                        if let file = iterator.next() {
-                            inbox.files.append(TaildropFileData(
-                                name: file.name,
-                                size: file.size,
-                                senderName: file.senderName,
-                                modifiedAt: file.modifiedAt
-                            ))
-                        }
-                    }
+                inbox.files = update.files.map { file in
+                    TaildropFileData(
+                        name: file.name,
+                        size: file.size,
+                        senderName: file.senderName,
+                        modifiedAt: file.modifiedAt
+                    )
                 }
-                if let iterator = update.receiving() {
-                    while iterator.hasNext() {
-                        if let file = iterator.next() {
-                            inbox.receiving.append(TaildropReceivingFileData(
-                                name: file.name,
-                                size: file.size,
-                                receivedBytes: file.receivedBytes,
-                                senderID: file.senderID,
-                                senderName: file.senderName
-                            ))
-                        }
-                    }
+                inbox.receiving = update.receiving.map { file in
+                    TaildropReceivingFileData(
+                        name: file.name,
+                        size: file.size,
+                        receivedBytes: file.receivedBytes,
+                        senderID: file.senderID,
+                        senderName: file.senderName
+                    )
                 }
                 DispatchQueue.main.async { [self] in
                     guard let viewModel, viewModel.subscriptionIDs[endpointTag] == subscriptionID else { return }
@@ -321,12 +320,12 @@ import SwiftUI
                 }
             }
 
-            func onError(_ message: String?) {
+            func onError(_ message: String) {
                 DispatchQueue.main.async { [self] in
                     guard let viewModel, viewModel.subscriptionIDs[endpointTag] == subscriptionID else { return }
                     viewModel.retainCounts.removeValue(forKey: endpointTag)
                     viewModel.drop(endpointTag: endpointTag)
-                    if let message {
+                    if !message.isEmpty {
                         viewModel.alert = AlertState(errorMessage: message)
                     }
                 }

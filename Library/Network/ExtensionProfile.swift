@@ -94,7 +94,7 @@ public class ExtensionProfile {
                     return
                 }
             #endif
-            LibboxPromoteOOMDraft()
+            promoteOOMDraft()
         }
     }
 
@@ -301,7 +301,7 @@ public class ExtensionProfile {
         }
         do {
             try await Task.detached(priority: .userInitiated) {
-                try LibboxNewStandaloneCommandClient()!.serviceClose()
+                try newStandaloneCommandClient()!.serviceClose()
             }.value
         } catch {
             logger.debug("serviceClose error: \(error.localizedDescription)")

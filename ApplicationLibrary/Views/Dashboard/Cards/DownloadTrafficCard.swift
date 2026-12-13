@@ -4,7 +4,7 @@ import Perception
 import SwiftUI
 
 public struct DownloadTrafficCard: View {
-    @EnvironmentModel private var commandClient: CommandClient
+    @EnvironmentModel private var commandClient: Library.CommandClient
 
     public init() {}
 
@@ -21,10 +21,10 @@ public struct DownloadTrafficCard: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else if let message = commandClient.status, message.trafficAvailable {
-                    Text(verbatim: "\(LibboxFormatBytes(message.downlink))/s")
+                    Text(verbatim: "\(formatBytes(message.downlink))/s")
                         .font(.title2)
                         .fontWeight(.medium)
-                    Text(LibboxFormatBytes(message.downlinkTotal))
+                    Text(formatBytes(message.downlinkTotal))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {

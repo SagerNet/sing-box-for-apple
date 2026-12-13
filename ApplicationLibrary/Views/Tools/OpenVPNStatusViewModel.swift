@@ -48,7 +48,7 @@ public final class OpenVPNStatusViewModel: BaseViewModel {
 
     private static let minAPIVersionOpenVPN: Int32 = 3
 
-    @PerceptionIgnored private var statusSubscription: LibboxOpenVPNStatusSubscription?
+    @PerceptionIgnored private var statusSubscription: OpenVPNStatusSubscription?
 
     public func subscribe() {
         guard !isSubscribed else { return }
@@ -57,14 +57,16 @@ public final class OpenVPNStatusViewModel: BaseViewModel {
         let handler = StatusHandler(self)
         Task { [weak self] in
             do {
-                let subscription = try await Task.detached { () -> LibboxOpenVPNStatusSubscription? in
+                let subscription = try await Task.detached { () -> OpenVPNStatusSubscription? in
                     let client = try CommandTarget.standaloneClient()
-                    var apiVersion: Int32 = 0
-                    try client.getAPIVersion(&apiVersion)
+                    let apiVersion = try client.getAPIVersion()
                     guard apiVersion >= Self.minAPIVersionOpenVPN else { return nil }
                     return try client.subscribeOpenVPNStatus(handler)
                 }.value
-                guard let self else { return }
+                guard let self, self.isSubscribed else {
+                    try? subscription?.close()
+                    return
+                }
                 guard let subscription else {
                     self.isSubscribed = false
                     self.endpoints = []
@@ -77,6 +79,10 @@ public final class OpenVPNStatusViewModel: BaseViewModel {
                 self.endpoints = []
             }
         }
+    }
+
+    deinit {
+        try? statusSubscription?.close()
     }
 
     public func cancel() {
@@ -99,11 +105,11 @@ public final class OpenVPNStatusViewModel: BaseViewModel {
     ) async -> String? {
         do {
             try await Task.detached {
-                let response = LibboxOpenVPNChallengeResponse()
+                let response = newOpenVPNChallengeResponse()
                 response.username = username
                 response.password = password
                 response.secret = secret
-                try CommandTarget.standaloneClient().submitOpenVPNChallengeResponse(endpointTag, challengeID: challengeID, response: response)
+                try CommandTarget.standaloneClient().submitOpenVPNChallengeResponse(endpointTag, challengeID, response)
             }.value
             return nil
         } catch {
@@ -111,15 +117,14 @@ public final class OpenVPNStatusViewModel: BaseViewModel {
         }
     }
 
-    private final class StatusHandler: NSObject, LibboxOpenVPNStatusHandlerProtocol, @unchecked Sendable {
+    private final class StatusHandler: OpenVPNStatusHandler, @unchecked Sendable {
         private weak var viewModel: OpenVPNStatusViewModel?
 
         init(_ viewModel: OpenVPNStatusViewModel?) {
             self.viewModel = viewModel
         }
 
-        func onStatusUpdate(_ status: LibboxOpenVPNStatusUpdate?) {
-            guard let status else { return }
+        func onStatusUpdate(_ status: OpenVPNStatusUpdate) {
             let endpoints = Self.convertUpdate(status)
             DispatchQueue.main.async { [self] in
                 guard let viewModel, viewModel.isSubscribed else { return }
@@ -127,44 +132,36 @@ public final class OpenVPNStatusViewModel: BaseViewModel {
             }
         }
 
-        func onError(_ message: String?) {
+        func onError(_ message: String) {
             DispatchQueue.main.async { [self] in
                 guard let viewModel, viewModel.isSubscribed else { return }
                 viewModel.isSubscribed = false
                 viewModel.statusSubscription = nil
                 viewModel.endpoints = []
-                if let message {
+                if !message.isEmpty {
                     viewModel.alert = AlertState(errorMessage: message)
                 }
             }
         }
 
-        private static func convertUpdate(_ status: LibboxOpenVPNStatusUpdate) -> [OpenVPNEndpointData] {
-            var endpoints: [OpenVPNEndpointData] = []
-            if let iterator = status.endpoints() {
-                while iterator.hasNext() {
-                    if let endpoint = iterator.next() {
-                        endpoints.append(convertEndpoint(endpoint))
-                    }
-                }
-            }
-            return endpoints
+        private static func convertUpdate(_ status: OpenVPNStatusUpdate) -> [OpenVPNEndpointData] {
+            status.endpoints.map(convertEndpoint)
         }
 
-        private static func convertEndpoint(_ endpoint: LibboxOpenVPNEndpointStatus) -> OpenVPNEndpointData {
+        private static func convertEndpoint(_ endpoint: OpenVPNEndpointStatus) -> OpenVPNEndpointData {
             OpenVPNEndpointData(
                 endpointTag: endpoint.endpointTag,
                 state: endpoint.state,
                 stateText: endpoint.stateText,
-                challenge: endpoint.challenge.map(convertChallenge),
+                challenge: endpoint.hasChallenge ? convertChallenge(endpoint.challenge) : nil,
                 error: endpoint.error,
-                tunnelInfo: endpoint.tunnelInfo.map(convertTunnelInfo)
+                tunnelInfo: endpoint.hasTunnelInfo ? convertTunnelInfo(endpoint.tunnelInfo) : nil
             )
         }
 
-        private static func convertChallenge(_ challenge: LibboxOpenVPNChallenge) -> OpenVPNChallengeData {
+        private static func convertChallenge(_ challenge: OpenVPNChallenge) -> OpenVPNChallengeData {
             OpenVPNChallengeData(
-                id: challenge.id_,
+                id: challenge.id,
                 kind: challenge.kind,
                 username: challenge.username,
                 message: challenge.message,
@@ -176,14 +173,14 @@ public final class OpenVPNStatusViewModel: BaseViewModel {
             )
         }
 
-        private static func convertTunnelInfo(_ info: LibboxOpenVPNTunnelInfo) -> OpenVPNTunnelInfoData {
+        private static func convertTunnelInfo(_ info: OpenVPNTunnelInfo) -> OpenVPNTunnelInfoData {
             OpenVPNTunnelInfoData(
                 server: info.server,
                 network: info.network,
                 cipher: info.cipher,
-                ipv4: info.iPv4()?.toArray() ?? [],
-                ipv6: info.iPv6()?.toArray() ?? [],
-                dns: info.dns()?.toArray() ?? [],
+                ipv4: info.iPv4,
+                ipv6: info.iPv6,
+                dns: info.dns,
                 mtu: info.mtu,
                 connectedSince: info.connectedSince
             )

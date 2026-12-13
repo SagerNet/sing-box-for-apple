@@ -127,11 +127,7 @@
             let remoteContent = try await fetch(profile.remoteURL)
             try ensureCurrent(generation, profileID)
             try await BlockingIO.run {
-                var error: NSError?
-                LibboxParseConfig(remoteContent, &error)
-                if let error {
-                    throw error
-                }
+                try parseConfig(remoteContent)
             }
             guard let latestProfile = try await ProfileManager.get(profileID), latestProfile.autoUpdate, latestProfile.remoteURL == profile.remoteURL else {
                 throw CancellationError()

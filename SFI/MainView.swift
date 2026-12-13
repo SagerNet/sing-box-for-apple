@@ -13,7 +13,7 @@ struct MainView: View {
 
     @State private var selection: NavigationPage = {
         if Variant.screenshotMode,
-           let pageValue = ProcessInfo.processInfo.environment["SCREENSHOT_PAGE"],
+           let pageValue = Foundation.ProcessInfo.processInfo.environment["SCREENSHOT_PAGE"],
            let page = NavigationPage(snapshotValue: pageValue)
         {
             return page
@@ -21,8 +21,8 @@ struct MainView: View {
         return .dashboard
     }()
 
-    @State private var importProfile: LibboxProfileContent?
-    @State private var importRemoteProfile: LibboxImportRemoteProfile?
+    @State private var importProfile: ProfileContent?
+    @State private var importRemoteProfile: ImportRemoteProfile?
     @State private var alert: AlertState?
     @State private var showGroups = false
     @State private var showConnections = false
@@ -309,7 +309,7 @@ struct MainView: View {
     }
 
     private struct RemoteStatusText: View {
-        let commandClient: CommandClient
+        let commandClient: Library.CommandClient
         let serverName: String
 
         var body: some View {
@@ -556,9 +556,9 @@ struct MainView: View {
             environments.pendingTaildropEndpointTag = url.schemeQueryValue("endpoint") ?? ""
             selection = .tools
         } else if url.host == "import-remote-profile" {
-            var error: NSError?
-            importRemoteProfile = LibboxParseRemoteProfileImportLink(url.absoluteString, &error)
-            if let error {
+            do {
+                importRemoteProfile = try parseRemoteProfileImportLink(url.absoluteString)
+            } catch {
                 alert = AlertState(action: "parse remote profile import link", error: error)
             }
         } else if url.pathExtension == "bpf" {

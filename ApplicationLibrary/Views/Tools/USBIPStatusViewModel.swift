@@ -58,7 +58,7 @@ public final class USBIPStatusViewModel: BaseViewModel {
 
     private static let minAPIVersionUSBIP: Int32 = 2
 
-    @PerceptionIgnored private var statusSubscription: LibboxUSBIPServerStatusSubscription?
+    @PerceptionIgnored private var statusSubscription: USBIPServerStatusSubscription?
 
     public func subscribe() {
         guard !isSubscribed else { return }
@@ -67,14 +67,16 @@ public final class USBIPStatusViewModel: BaseViewModel {
         let handler = StatusHandler(self)
         Task { [weak self] in
             do {
-                let subscription = try await Task.detached { () -> LibboxUSBIPServerStatusSubscription? in
+                let subscription = try await Task.detached { () -> USBIPServerStatusSubscription? in
                     let client = try CommandTarget.standaloneClient()
-                    var apiVersion: Int32 = 0
-                    try client.getAPIVersion(&apiVersion)
+                    let apiVersion = try client.getAPIVersion()
                     guard apiVersion >= Self.minAPIVersionUSBIP else { return nil }
                     return try client.subscribeUSBIPServerStatus(handler)
                 }.value
-                guard let self else { return }
+                guard let self, self.isSubscribed else {
+                    try? subscription?.close()
+                    return
+                }
                 guard let subscription else {
                     self.isSubscribed = false
                     self.servers = []
@@ -89,6 +91,10 @@ public final class USBIPStatusViewModel: BaseViewModel {
         }
     }
 
+    deinit {
+        try? statusSubscription?.close()
+    }
+
     public func cancel() {
         try? statusSubscription?.close()
         statusSubscription = nil
@@ -100,15 +106,14 @@ public final class USBIPStatusViewModel: BaseViewModel {
         servers.first { $0.serverTag == tag }
     }
 
-    private final class StatusHandler: NSObject, LibboxUSBIPServerStatusHandlerProtocol, @unchecked Sendable {
+    private final class StatusHandler: USBIPServerStatusHandler, @unchecked Sendable {
         private weak var viewModel: USBIPStatusViewModel?
 
         init(_ viewModel: USBIPStatusViewModel?) {
             self.viewModel = viewModel
         }
 
-        func onStatusUpdate(_ status: LibboxUSBIPServerStatusUpdate?) {
-            guard let status else { return }
+        func onStatusUpdate(_ status: USBIPServerStatusUpdate) {
             let servers = Self.convertUpdate(status)
             DispatchQueue.main.async { [self] in
                 guard let viewModel, viewModel.isSubscribed else { return }
@@ -119,7 +124,7 @@ public final class USBIPStatusViewModel: BaseViewModel {
         /// A remote server without a usbip-server (or an older server) ends the stream silently,
         /// matching the daemon's NotFound/Unavailable handling. Clear state without an alert so the
         /// Services section just stays hidden instead of nagging the user.
-        func onError(_: String?) {
+        func onError(_: String) {
             DispatchQueue.main.async { [self] in
                 guard let viewModel, viewModel.isSubscribed else { return }
                 viewModel.isSubscribed = false
@@ -128,32 +133,20 @@ public final class USBIPStatusViewModel: BaseViewModel {
             }
         }
 
-        private static func convertUpdate(_ status: LibboxUSBIPServerStatusUpdate) -> [USBIPServerData] {
-            var servers: [USBIPServerData] = []
-            if let iterator = status.servers() {
-                while iterator.hasNext() {
-                    if let server = iterator.next() {
-                        servers.append(convertServer(server))
-                    }
-                }
-            }
-            return servers
+        private static func convertUpdate(_ status: USBIPServerStatusUpdate) -> [USBIPServerData] {
+            status.servers.map(convertServer)
         }
 
-        private static func convertServer(_ server: LibboxUSBIPServerStatus) -> USBIPServerData {
-            var devices: [USBSharedDeviceData] = []
-            if let iterator = server.devices() {
-                while iterator.hasNext() {
-                    if let device = iterator.next() {
-                        devices.append(convertDevice(device))
-                    }
-                }
-            }
-            return USBIPServerData(id: server.serverTag, serverTag: server.serverTag, devices: devices)
+        private static func convertServer(_ server: USBIPServerStatus) -> USBIPServerData {
+            USBIPServerData(
+                id: server.serverTag,
+                serverTag: server.serverTag,
+                devices: server.devices.map(convertDevice)
+            )
         }
 
-        private static func convertDevice(_ device: LibboxUSBSharedDevice) -> USBSharedDeviceData {
-            let interfaces = device.interfaces()?.toInterfaceDataArray() ?? []
+        private static func convertDevice(_ device: USBSharedDevice) -> USBSharedDeviceData {
+            let interfaces = device.interfaces.toInterfaceDataArray()
             return USBSharedDeviceData(
                 id: device.stableID.isEmpty ? device.busID : device.stableID,
                 busID: device.busID,

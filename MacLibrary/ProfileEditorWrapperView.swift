@@ -69,12 +69,11 @@ struct ProfileEditorWrapperView: View {
         if content.isEmpty {
             return
         }
-        var error: NSError?
-        LibboxCheckConfig(content, &error)
-        if let error {
-            configurationError = error.localizedDescription
-        } else {
+        do {
+            try checkConfig(content)
             configurationError = nil
+        } catch {
+            configurationError = error.localizedDescription
         }
     }
 
@@ -83,14 +82,13 @@ struct ProfileEditorWrapperView: View {
         if content.isEmpty {
             return
         }
-        var error: NSError?
-        let result = LibboxFormatConfig(content, &error)
-        if let error {
+        do {
+            let formatted = try formatConfig(content)
+            if formatted != content {
+                text = formatted
+            }
+        } catch {
             configurationError = error.localizedDescription
-            return
-        }
-        if let formatted = result?.value, formatted != content {
-            text = formatted
         }
     }
 }

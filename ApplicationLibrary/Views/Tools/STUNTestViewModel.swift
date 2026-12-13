@@ -16,7 +16,7 @@ public final class STUNTestViewModel: BaseViewModel, OutboundSelectable {
     public var isRunning = false
     public var selectedOutbound: String = ""
 
-    public var server: String = LibboxSTUNDefaultServer {
+    public var server: String = STUNDefaultServer {
         didSet {
             guard !isLoadingPreferences else { return }
             saveServerTask?.cancel()
@@ -30,8 +30,8 @@ public final class STUNTestViewModel: BaseViewModel, OutboundSelectable {
 
     @PerceptionIgnored private var isLoadingPreferences = false
     @PerceptionIgnored private var saveServerTask: Task<Void, Never>?
-    @PerceptionIgnored private var standaloneTest: LibboxSTUNTest?
-    @PerceptionIgnored private var stunSession: LibboxSTUNTestSession?
+    @PerceptionIgnored private var standaloneTest: STUNTest?
+    @PerceptionIgnored private var stunSession: STUNTestSession?
     @PerceptionIgnored private var runningTask: Task<Void, Never>?
 
     public func loadPreferences() async {
@@ -60,9 +60,13 @@ public final class STUNTestViewModel: BaseViewModel, OutboundSelectable {
             Task { [weak self] in
                 do {
                     let session = try await Task.detached {
-                        try CommandTarget.standaloneClient().startSTUNTest(server, outboundTag: outboundTag, handler: handler)
+                        try CommandTarget.standaloneClient().startSTUNTest(server, outboundTag, handler)
                     }.value
-                    self?.stunSession = session
+                    guard let self, self.isRunning else {
+                        try? session?.close()
+                        return
+                    }
+                    self.stunSession = session
                 } catch {
                     guard let self else { return }
                     self.isRunning = false
@@ -70,11 +74,17 @@ public final class STUNTestViewModel: BaseViewModel, OutboundSelectable {
                 }
             }
         } else {
-            let test = LibboxNewSTUNTest()!
+            let test = newSTUNTest()!
             standaloneTest = test
             let handler = TestHandler(self)
-            test.start(server, handler: handler)
+            test.start(server, handler)
         }
+    }
+
+    deinit {
+        try? stunSession?.close()
+        runningTask?.cancel()
+        standaloneTest?.cancel()
     }
 
     public func cancel() {
@@ -87,49 +97,37 @@ public final class STUNTestViewModel: BaseViewModel, OutboundSelectable {
         isRunning = false
     }
 
-    private final class TestHandler: NSObject, LibboxSTUNTestHandlerProtocol, @unchecked Sendable {
+    private final class TestHandler: STUNTestHandler, @unchecked Sendable {
         private weak var viewModel: STUNTestViewModel?
 
         init(_ viewModel: STUNTestViewModel?) {
             self.viewModel = viewModel
         }
 
-        func onProgress(_ progress: LibboxSTUNTestProgress?) {
-            guard let progress else { return }
-            let phase = progress.phase
-            let externalAddr = progress.externalAddr
-            let latencyMs = progress.latencyMs
-            let natMapping = progress.natMapping
-            let natFiltering = progress.natFiltering
+        func onProgress(_ progress: STUNTestProgress) {
             DispatchQueue.main.async { [self] in
                 guard let viewModel, viewModel.isRunning else { return }
-                viewModel.phase = phase
-                if !externalAddr.isEmpty {
-                    viewModel.externalAddr = externalAddr
+                viewModel.phase = progress.phase
+                if !progress.externalAddr.isEmpty {
+                    viewModel.externalAddr = progress.externalAddr
                 }
-                if latencyMs > 0 {
-                    viewModel.latencyMs = latencyMs
+                if progress.latencyMs > 0 {
+                    viewModel.latencyMs = progress.latencyMs
                 }
-                viewModel.natMapping = natMapping
-                viewModel.natFiltering = natFiltering
+                viewModel.natMapping = progress.natMapping
+                viewModel.natFiltering = progress.natFiltering
             }
         }
 
-        func onResult(_ result: LibboxSTUNTestResult?) {
-            guard let result else { return }
-            let externalAddr = result.externalAddr
-            let latencyMs = result.latencyMs
-            let natMapping = result.natMapping
-            let natFiltering = result.natFiltering
-            let natTypeSupported = result.natTypeSupported
+        func onResult(_ result: STUNTestResult) {
             DispatchQueue.main.async { [self] in
                 guard let viewModel, viewModel.isRunning else { return }
-                viewModel.phase = LibboxSTUNPhaseDone
-                viewModel.externalAddr = externalAddr
-                viewModel.latencyMs = latencyMs
-                viewModel.natMapping = natMapping
-                viewModel.natFiltering = natFiltering
-                viewModel.natTypeSupported = natTypeSupported
+                viewModel.phase = STUNPhaseDone
+                viewModel.externalAddr = result.externalAddr
+                viewModel.latencyMs = result.latencyMs
+                viewModel.natMapping = result.natMapping
+                viewModel.natFiltering = result.natFiltering
+                viewModel.natTypeSupported = result.natTypeSupported
                 viewModel.isRunning = false
                 viewModel.stunSession = nil
                 viewModel.runningTask = nil
@@ -137,14 +135,14 @@ public final class STUNTestViewModel: BaseViewModel, OutboundSelectable {
             }
         }
 
-        func onError(_ message: String?) {
+        func onError(_ message: String) {
             DispatchQueue.main.async { [self] in
                 guard let viewModel, viewModel.isRunning else { return }
                 viewModel.isRunning = false
                 viewModel.stunSession = nil
                 viewModel.runningTask = nil
                 viewModel.standaloneTest = nil
-                if let message {
+                if !message.isEmpty {
                     viewModel.alert = AlertState(errorMessage: message)
                 }
             }
