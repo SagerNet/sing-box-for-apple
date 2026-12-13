@@ -55,12 +55,11 @@ public final class TaildropSendSession: @unchecked Sendable {
         onFileCompleted: @escaping @Sendable (Int32, Int64) -> Void,
         onFinish: @escaping @Sendable (String?) -> Void
     ) throws -> TaildropSendSession {
-        let options = newTaildropSendOptions()!
-        options.endpointTag = endpointTag
-        options.peerStableID = peerStableID
-        for file in files {
-            options.addFile(file.name, file.size)
-        }
+        let options = TaildropSendOptions(
+            endpointTag: endpointTag,
+            peerStableID: peerStableID,
+            files: files.map { TaildropOutgoingFile(name: $0.name, size: $0.size) }
+        )
         let handler = SendHandler(progress: onProgress, fileCompleted: onFileCompleted, finish: onFinish)
         let libboxSession = try CommandTarget.standaloneClient().sendTaildropFiles(options, handler)!
         let session = TaildropSendSession(libboxSession, files, handler)
