@@ -122,13 +122,7 @@ public struct NewProfileView: View {
                         #endif
                     }
                     Toggle("Auto Update", isOn: $viewModel.autoUpdate)
-                    FormItem(String(localized: "Auto Update Interval")) {
-                        TextField("Auto Update Interval", text: $viewModel.autoUpdateInterval.stringBinding(defaultValue: 60), prompt: Text("In Minutes"))
-                            .multilineTextAlignment(.trailing)
-                        #if !os(macOS)
-                            .keyboardType(.numberPad)
-                        #endif
-                    }
+                    ProfileUpdateIntervalField(interval: $viewModel.autoUpdateInterval)
                 }
             } footer: {
                 if viewModel.profileType == .icloud {
