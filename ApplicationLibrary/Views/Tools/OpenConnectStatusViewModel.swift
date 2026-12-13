@@ -4,26 +4,6 @@ import Library
 import Perception
 import SwiftUI
 
-private enum OpenConnectBridgeError: LocalizedError {
-    case createFormValues
-    case createFormResponse
-    case createBrowserResult
-    case createBrowserResponse
-
-    var errorDescription: String? {
-        switch self {
-        case .createFormValues:
-            "Could not create the OpenConnect form values."
-        case .createFormResponse:
-            "Could not create the OpenConnect form response."
-        case .createBrowserResult:
-            "Could not create the OpenConnect browser result."
-        case .createBrowserResponse:
-            "Could not create the OpenConnect browser response."
-        }
-    }
-}
-
 public struct OpenConnectAuthFormChoiceData: Identifiable {
     public var id: String {
         value
@@ -172,19 +152,10 @@ public final class OpenConnectStatusViewModel: BaseViewModel {
     ) async -> String? {
         do {
             try await Task.detached {
-                guard let formValues = newOpenConnectFormValues() else {
-                    throw OpenConnectBridgeError.createFormValues
-                }
-                for (key, value) in values {
-                    formValues.add(key, value)
-                }
-                guard let response = newOpenConnectAuthFormResponse(formValues) else {
-                    throw OpenConnectBridgeError.createFormResponse
-                }
-                try CommandTarget.standaloneClient().submitOpenConnectAuthResponse(
+                try CommandTarget.standaloneClient().submitOpenConnectAuthFormResponse(
                     endpointTag,
                     challengeID,
-                    response
+                    values.map { OpenConnectFormValue(key: $0.key, value: $0.value) }
                 )
             }.value
             return nil
@@ -200,24 +171,15 @@ public final class OpenConnectStatusViewModel: BaseViewModel {
     ) async -> String? {
         do {
             try await Task.detached {
-                guard let browserResult = newOpenConnectBrowserResult(result.finalURL) else {
-                    throw OpenConnectBridgeError.createBrowserResult
-                }
-                for cookie in result.cookies {
-                    browserResult.addCookie(cookie.name, cookie.value)
-                }
-                for header in result.headers {
-                    for value in header.values {
-                        browserResult.addHeader(header.name, value)
-                    }
-                }
-                guard let response = newOpenConnectBrowserAuthResponse(browserResult) else {
-                    throw OpenConnectBridgeError.createBrowserResponse
-                }
-                try CommandTarget.standaloneClient().submitOpenConnectAuthResponse(
+                let browserResult = OpenConnectBrowserResult(
+                    finalURL: result.finalURL,
+                    cookies: result.cookies.map { OpenConnectBrowserCookie(name: $0.name, value: $0.value) },
+                    headers: result.headers.map { OpenConnectBrowserHeader(name: $0.name, values: $0.values) }
+                )
+                try CommandTarget.standaloneClient().submitOpenConnectBrowserAuthResponse(
                     endpointTag,
                     challengeID,
-                    response
+                    browserResult
                 )
             }.value
             return nil

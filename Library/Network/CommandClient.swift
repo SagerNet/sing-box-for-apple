@@ -332,24 +332,23 @@ public class CommandClient {
             await initializeConnectionFilterState()
         }
 
-        let clientOptions = newCommandClientOptions()
-        for connectionType in connectionTypes {
+        let commands: [Int32] = connectionTypes.map { connectionType in
             switch connectionType {
             case .status:
-                clientOptions.addCommand(CommandStatus)
+                CommandStatus
             case .groups:
-                clientOptions.addCommand(CommandGroup)
+                CommandGroup
             case .log:
-                clientOptions.addCommand(CommandLog)
+                CommandLog
             case .clashMode:
-                clientOptions.addCommand(CommandClashMode)
+                CommandClashMode
             case .connections:
-                clientOptions.addCommand(CommandConnections)
+                CommandConnections
             case .outbounds:
-                clientOptions.addCommand(CommandOutbounds)
+                CommandOutbounds
             }
         }
-        clientOptions.statusInterval = Int64(NSEC_PER_SEC)
+        let clientOptions = CommandClientOptions(commands: commands, statusInterval: Int64(NSEC_PER_SEC))
         let client: Libbox.CommandClient
         if !localOnly, let server = CommandTarget.remoteServer {
             do {
