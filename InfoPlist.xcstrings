@@ -1,0 +1,2263 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "sing-box"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "sing-box"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Privacy - Camera Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يلزم الوصول إلى الكاميرا لمسح رموز QR واستيراد ملفات التعريف."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Необходим е достъп до камерата за сканиране на QR кодове за импортиране на профили."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রোফাইল ইম্পোর্ট করার জন্য QR কোড স্ক্যান করতে ক্যামেরার অ্যাক্সেস প্রয়োজন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cal accés a la càmera per escanejar codis QR i importar perfils."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přístup k fotoaparátu je vyžadován ke skenování QR kódů pro import profilů."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kameraadgang kræves for at scanne QR-koder til import af profiler."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für das Scannen von QR-Codes zum Importieren von Profilen ist Kamerazugriff erforderlich."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απαιτείται πρόσβαση στην κάμερα για τη σάρωση κωδικών QR ώστε να εισάγετε προφίλ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Camera access is required to scan QR codes for importing profiles."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesita acceso a la cámara para escanear códigos QR e importar perfiles."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se requiere acceso a la cámara para escanear códigos QR e importar perfiles."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای اسکن کدهای QR جهت وارد کردن پیکربندی‌ها، دسترسی به دوربین لازم است."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kameran käyttöoikeus tarvitaan QR-koodien skannaamiseen profiilien tuomista varten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accès à la caméra est requis pour scanner des codes QR afin d’importer des profils."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accès à la caméra est requis pour numériser des codes QR afin d’importer des profils."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "પ્રોફાઇલ ઇમ્પોર્ટ કરવા માટે QR કોડ સ્કૅન કરવા કૅમેરાનો ઍક્સેસ જરૂરી છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נדרשת גישה למצלמה כדי לסרוק קודי QR לייבוא פרופילים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR कोड स्कैन करके प्रोफ़ाइल इम्पोर्ट करने के लिए कैमरे का ऐक्सेस आवश्यक है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pristup kameri potreban je za skeniranje QR kodova radi uvoza profila."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A profilok importálásához szükséges QR-kódok beolvasásához kamerahozzáférés szükséges."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akses kamera diperlukan untuk memindai kode QR guna mengimpor profil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È richiesto l’accesso alla fotocamera per scansionare i codici QR e importare i profili."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロファイルを読み込むためにQRコードをスキャンするには、カメラへのアクセスが必要です。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профильдерді импорттау үшін QR кодтарын сканерлеуге камераға қол жеткізу қажет."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ಆಮದು ಮಾಡಲು QR ಕೋಡ್‌ಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಲು ಕ್ಯಾಮೆರಾ ಪ್ರವೇಶದ ಅಗತ್ಯವಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로필을 가져오기 위해 QR 코드를 스캔하려면 카메라 접근 권한이 필요합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Norint nuskaityti QR kodus ir importuoti profilius, reikalinga prieiga prie kameros."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പ്രൊഫൈലുകൾ ഇംപോർട്ട് ചെയ്യുന്നതിനായി QR കോഡുകൾ സ്കാൻ ചെയ്യാൻ ക്യാമറ ആക്‌സസ് ആവശ്യമാണ്."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR कोड स्कॅन करून प्रोफाइल इम्पोर्ट करण्यासाठी कॅमेरा ॲक्सेस आवश्यक आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akses kamera diperlukan untuk mengimbas kod QR bagi mengimport profil."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kameratilgang kreves for å skanne QR-koder for å importere profiler."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cameratoegang is vereist om QR-codes te scannen voor het importeren van profielen."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ପ୍ରୋଫାଇଲ୍ ଇମ୍ପୋର୍ଟ କରିବା ପାଇଁ QR କୋଡ୍ ସ୍କାନ୍ କରିବାକୁ କ୍ୟାମେରା ଆକ୍ସେସ୍ ଆବଶ୍ୟକ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR ਕੋਡ ਸਕੈਨ ਕਰਕੇ ਪ੍ਰੋਫ਼ਾਈਲਾਂ ਇੰਪੋਰਟ ਕਰਨ ਲਈ ਕੈਮਰਾ ਐਕਸੈੱਸ ਲੋੜੀਂਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostęp do aparatu jest wymagany do skanowania kodów QR w celu importowania profili."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O acesso à câmera é necessário para escanear códigos QR e importar perfis."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É necessário acesso à câmara para ler códigos QR e importar perfis."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesul la cameră este necesar pentru a scana coduri QR în vederea importării profilurilor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для сканирования QR-кодов при импорте конфигураций требуется доступ к камере."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na skenovanie QR kódov pri importe profilov sa vyžaduje prístup ku kamere."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostop do kamere je potreben za branje kod QR za uvoz profilov."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kameraåtkomst krävs för att skanna QR-koder för import av profiler."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சுயவிவரங்களை இறக்குமதி செய்ய QR குறியீடுகளை ஸ்கேன் செய்வதற்கு கேமரா அணுகல் தேவை."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ప్రొఫైల్‌లను దిగుమతి చేసుకోవడానికి QR కోడ్‌లను స్కాన్ చేసేందుకు కెమెరా యాక్సెస్ అవసరం."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จำเป็นต้องเข้าถึงกล้องเพื่อสแกนคิวอาร์โค้ดสำหรับการนำเข้าโปรไฟล์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profilleri içe aktarmak üzere QR kodlarını taramak için kamera erişimi gerekiyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ до камери потрібен для сканування QR‑кодів під час імпорту профілів."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR کوڈ اسکین کر کے پروفائل امپورٹ کرنے کے لیے کیمرے تک رسائی درکار ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần quyền truy cập camera để quét mã QR nhằm nhập hồ sơ."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要取用相機以掃描二維碼並匯入設定檔。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要相机访问权限以扫描二维码来导入配置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要相機訪問權限以掃描二維碼來導入配置。"
+          }
+        }
+      }
+    },
+    "NSHumanReadableCopyright" : {
+      "comment" : "Copyright (human-readable)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : ""
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Privacy - Local Network Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بصفتها منصة وكيل شاملة، تقوم sing-box بضبط التوجيه وفقًا لتكوينك."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Като универсална прокси платформа, sing-box конфигурира маршрутизирането според Вашата конфигурация."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "একটি সর্বজনীন প্রক্সি প্ল্যাটফর্ম হিসেবে sing-box আপনার কনফিগারেশন অনুযায়ী রাউটিং কনফিগার করে।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com a plataforma de servidor intermediari universal, sing-box configura l’encaminament segons la teva configuració."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jako univerzální proxy platforma konfiguruje sing-box směrování podle vaší konfigurace."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som en universel proxyplatform konfigurerer sing-box routing i henhold til din konfiguration."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als universelle Proxy-Plattform konfiguriert sing-box das Routing entsprechend deiner Konfiguration."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ως καθολική πλατφόρμα διακομιστή μεσολάβησης, το sing-box διαμορφώνει τη δρομολόγηση σύμφωνα με τη διαμόρφωσή σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "As a universal proxy platform, sing-box configures routing according to your configuration."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como plataforma proxy universal, sing-box configura el enrutamiento según tu configuración."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como plataforma proxy universal, sing-box configura el enrutamiento según tu configuración."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "به عنوان یک پلتفرم پروکسی همه‌منظوره، sing-box مسیریابی را بر اساس پیکربندی شما تنظیم می‌کند."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yleiskäyttöisenä välityspalvelinalustana sing-box määrittää reitityksen määrityksesi mukaisesti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tant que plateforme proxy universelle, sing-box configure le routage selon votre configuration."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tant que plateforme proxy universelle, sing-box configure le routage selon votre configuration."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "સાર્વત્રિક પ્રોક્સી પ્લૅટફૉર્મ તરીકે, sing-box તમારા કૉન્ફિગરેશન અનુસાર રાઉટિંગ કૉન્ફિગર કરે છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כפלטפורמת פרוקסי אוניברסלית, sing-box מגדירה את הניתוב בהתאם לתצורה שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक सार्वभौमिक प्रॉक्सी प्लैटफ़ॉर्म के रूप में, sing-box आपके कॉन्फ़िगरेशन के अनुसार रूटिंग कॉन्फ़िगर करता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kao univerzalna proxy platforma, sing-box konfigurira usmjeravanje u skladu s vašom konfiguracijom."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Univerzális proxyplatformként a sing-box az Ön konfigurációjának megfelelően állítja be az útválasztást."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebagai platform proksi universal, sing-box mengonfigurasi perutean sesuai dengan konfigurasi Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come piattaforma proxy universale, sing-box configura l’instradamento in base alla tua configurazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "汎用プロキシプラットフォームとして、sing-boxは設定に応じてルーティングを構成します。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Әмбебап прокси платформасы ретінде sing-box бағыттауды сіздің конфигурацияңызға сәйкес баптайды."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಸಾರ್ವತ್ರಿಕ ಪ್ರಾಕ್ಸಿ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಆಗಿ, sing-box ನಿಮ್ಮ ಕಾನ್ಫಿಗರೇಶನ್‌ಗೆ ಅನುಗುಣವಾಗಿ ರೂಟಿಂಗ್ ಅನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "범용 프록시 플랫폼인 sing-box는 사용자 구성에 따라 라우팅을 구성합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaip universali tarpinio serverio platforma, „sing-box” konfigūruoja maršrutizavimą pagal jūsų konfigūraciją."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഒരു സാർവത്രിക പ്രോക്സി പ്ലാറ്റ്‌ഫോം എന്ന നിലയിൽ, sing-box നിങ്ങളുടെ കോൺഫിഗറേഷൻ അനുസരിച്ച് റൂട്ടിംഗ് കോൺഫിഗർ ചെയ്യുന്നു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सार्वत्रिक प्रॉक्सी प्लॅटफॉर्म म्हणून, sing-box तुमच्या कॉन्फिगरेशननुसार राउटिंग कॉन्फिगर करते."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebagai platform proksi universal, sing-box mengkonfigurasi penghalaan mengikut konfigurasi anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som en universell proxyplattform konfigurerer sing-box ruting i henhold til konfigurasjonen din."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als universeel proxyplatform configureert sing-box de routering op basis van je configuratie."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏକ ସାର୍ବଜନୀନ ପ୍ରକ୍ସି ପ୍ଲାଟଫର୍ମ ଭାବରେ, sing-box ଆପଣଙ୍କ କନଫିଗରେସନ୍ ଅନୁଯାୟୀ ରାଉଟିଂ କନଫିଗର୍ କରେ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇੱਕ ਯੂਨੀਵਰਸਲ ਪ੍ਰੌਕਸੀ ਪਲੈਟਫਾਰਮ ਵਜੋਂ, sing-box ਤੁਹਾਡੀ ਕੌਂਫਿਗਰੇਸ਼ਨ ਅਨੁਸਾਰ ਰਾਊਟਿੰਗ ਕੌਂਫਿਗਰ ਕਰਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jako uniwersalna platforma proxy, sing-box konfiguruje routing zgodnie z Twoją konfiguracją."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como uma plataforma de proxy universal, o sing-box configura o roteamento de acordo com a sua configuração."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como plataforma de proxy universal, o sing-box configura o encaminhamento de acordo com a sua configuração."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ca platformă proxy universală, sing-box configurează rutarea în funcție de configurarea dvs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как универсальная прокси-платформа, sing-box настраивает маршрутизацию в соответствии с вашей конфигурацией."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ako univerzálna proxy platforma konfiguruje sing-box smerovanie podľa vašej konfigurácie."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kot univerzalna platforma posredniškega strežnika sing-box konfigurira usmerjanje glede na vašo konfiguracijo."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som en universell proxyplattform konfigurerar sing-box dirigering enligt din konfiguration."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உலகளாவிய ப்ராக்ஸி தளமாக, sing-box உங்கள் உள்ளமைவுக்கு ஏற்ப ரூட்டிங்கை உள்ளமைக்கிறது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "యూనివర్సల్ ప్రాక్సీ ప్లాట్‌ఫారమ్‌గా, sing-box మీ కాన్ఫిగరేషన్ ప్రకారం రూటింగ్‌ను కాన్ఫిగర్ చేస్తుంది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ในฐานะแพลตฟอร์มพร็อกซีสากล sing-box จะกำหนดค่าการกำหนดเส้นทางตามการกำหนดค่าของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evrensel bir proxy platformu olan sing-box, yönlendirmeyi konfigürasyonunuza göre ayarlar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як універсальна проксі-платформа, sing-box налаштовує маршрутизацію відповідно до вашої конфігурації."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایک یونیورسل پراکسی پلیٹ فارم کے طور پر، sing-box آپ کی کنفیگریشن کے مطابق راؤٹنگ ترتیب دیتا ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là một nền tảng proxy đa năng, sing-box định cấu hình định tuyến theo cấu hình của bạn."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作為通用代理平台，sing-box 會根據你的設定配置路由。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作为通用代理平台，sing-box 会根据你的配置进行路由设置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作為通用代理平台，sing-box 會根據你的配置進行路由設定。"
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription" : {
+      "comment" : "Privacy - Location Always and When In Use Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تستخدم sing-box إذن الموقع لتوفير التوجيه للمستخدمين استنادًا إلى قواعد Wi-Fi SSID وBSSID، دون قراءة موقعك."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box използва разрешението за местоположение, за да предоставя на потребителите маршрутизиране въз основа на правила за Wi-Fi SSID и BSSID, без да чете Вашето местоположение."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box আপনার লোকেশন না পড়েই ব্যবহারকারীদের Wi-Fi SSID এবং BSSID নিয়মের ভিত্তিতে রাউটিং প্রদান করতে লোকেশন অনুমতি ব্যবহার করে।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilitza el permís d’ubicació per proporcionar encaminament basat en regles d’SSID i BSSID de Wi-Fi, sense llegir la teva ubicació."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box používá oprávnění Poloha k poskytování směrování na základě pravidel Wi-Fi SSID a BSSID, aniž by četl vaši polohu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box bruger tilladelsen Lokalitet til at levere routing baseret på Wi-Fi SSID- og BSSID-regler uden at læse din lokalitet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box verwendet die Standortberechtigung, um Routing basierend auf WLAN-SSID- und BSSID-Regeln bereitzustellen, ohne deinen Standort auszulesen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το sing-box χρησιμοποιεί την άδεια Τοποθεσίας για να παρέχει δρομολόγηση βάσει κανόνων Wi-Fi SSID και BSSID, χωρίς να διαβάζει την τοποθεσία σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "sing-box uses the Location permission to provide users with routing based on WIFI SSID and BSSID rules, without reading your location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utiliza el permiso de localización para ofrecer enrutamiento basado en reglas de SSID y BSSID de Wi‑Fi, sin leer tu ubicación."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box usa el permiso de ubicación para ofrecer enrutamiento basado en reglas de SSID y BSSID de Wi-Fi, sin leer tu ubicación."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box از مجوز موقعیت مکانی برای ارائه مسیریابی بر اساس قوانین SSID و BSSID شبکه Wi-Fi استفاده می‌کند، بدون اینکه موقعیت مکانی شما را بخواند."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box käyttää sijaintilupaa tarjotakseen reitityksen Wi-Fi-verkon SSID- ja BSSID-sääntöjen perusteella lukematta sijaintiasi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilise l’autorisation de localisation pour fournir un routage basé sur les règles SSID et BSSID du Wi-Fi, sans lire votre position."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilise l’autorisation de localisation pour fournir un routage basé sur les règles SSID et BSSID du Wi-Fi, sans lire votre position."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box તમારું સ્થાન વાંચ્યા વિના, વપરાશકર્તાઓને Wi-Fi SSID અને BSSID નિયમો પર આધારિત રાઉટિંગ પ્રદાન કરવા માટે સ્થાનની પરવાનગીનો ઉપયોગ કરે છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box משתמשת בהרשאת המיקום כדי לספק ניתוב על סמך כללי SSID ו‑BSSID של רשת Wi‑Fi, מבלי לקרוא את המיקום שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box आपकी लोकेशन पढ़े बिना, उपयोगकर्ताओं को Wi-Fi SSID और BSSID नियमों पर आधारित रूटिंग प्रदान करने के लिए लोकेशन अनुमति का उपयोग करता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box koristi dopuštenje za lokaciju kako bi korisnicima omogućio usmjeravanje na temelju pravila Wi-Fi SSID-a i BSSID-a, bez čitanja vaše lokacije."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sing-box a Helymeghatározás engedélyt a Wi‑Fi SSID és BSSID szabályokon alapuló útválasztás biztosítására használja, az Ön helyzetének kiolvasása nélkül."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box menggunakan izin Lokasi untuk menyediakan perutean berdasarkan aturan SSID dan BSSID Wi-Fi, tanpa membaca lokasi Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilizza l’autorizzazione di localizzazione per fornire l’instradamento basato sulle regole SSID e BSSID del Wi‑Fi, senza leggere la tua posizione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-boxは、ユーザーの位置情報を読み取ることなく、Wi-FiのSSIDおよびBSSIDルールに基づくルーティングを提供するために位置情報の権限を使用します。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box сіздің орналасқан жеріңізді оқымай-ақ, пайдаланушыларға Wi‑Fi SSID және BSSID ережелеріне негізделген бағыттауды ұсыну үшін Геолокация рұқсатын пайдаланады."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಓದದೆಯೇ, ಬಳಕೆದಾರರಿಗೆ Wi-Fi SSID ಮತ್ತು BSSID ನಿಯಮಗಳನ್ನು ಆಧರಿಸಿದ ರೂಟಿಂಗ್ ಒದಗಿಸಲು ಸ್ಥಳದ ಅನುಮತಿಯನ್ನು ಬಳಸುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box는 사용자의 위치를 읽지 않고 Wi-Fi SSID 및 BSSID 규칙을 기반으로 라우팅을 제공하기 위해 위치 권한을 사용합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„sing-box” naudoja vietos leidimą, kad suteiktų naudotojams maršrutizavimą pagal „Wi-Fi” SSID ir BSSID taisykles, nenuskaitydama jūsų vietos."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിങ്ങളുടെ ലൊക്കേഷൻ വായിക്കാതെ തന്നെ, Wi-Fi SSID, BSSID നിയമങ്ങളെ അടിസ്ഥാനമാക്കിയുള്ള റൂട്ടിംഗ് ഉപയോക്താക്കൾക്ക് നൽകാൻ sing-box ലൊക്കേഷൻ അനുമതി ഉപയോഗിക്കുന്നു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुमचे लोकेशन न वाचता, वापरकर्त्यांना Wi-Fi SSID आणि BSSID नियमांवर आधारित राउटिंग प्रदान करण्यासाठी sing-box लोकेशन परवानगी वापरते."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box menggunakan kebenaran Lokasi untuk menyediakan penghalaan berdasarkan peraturan SSID dan BSSID Wi-Fi, tanpa membaca lokasi anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box bruker stedstillatelsen til å tilby ruting basert på Wi-Fi SSID- og BSSID-regler, uten å lese posisjonen din."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box gebruikt de locatietoestemming om routering op basis van wifi-SSID- en BSSID-regels te bieden, zonder je locatie te lezen."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ଆପଣଙ୍କ ଅବସ୍ଥାନ ନ ପଢ଼ି, ଉପଭୋକ୍ତାମାନଙ୍କୁ Wi-Fi SSID ଏବଂ BSSID ନିୟମ ଆଧାରିତ ରାଉଟିଂ ପ୍ରଦାନ କରିବାକୁ ଅବସ୍ଥାନ ଅନୁମତି ବ୍ୟବହାର କରେ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ਤੁਹਾਡੇ ਟਿਕਾਣੇ ਨੂੰ ਪੜ੍ਹੇ ਬਿਨਾਂ, ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ Wi-Fi SSID ਅਤੇ BSSID ਨਿਯਮਾਂ ’ਤੇ ਆਧਾਰਿਤ ਰਾਊਟਿੰਗ ਪ੍ਰਦਾਨ ਕਰਨ ਲਈ ਟਿਕਾਣਾ ਇਜਾਜ਼ਤ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box używa uprawnienia Lokalizacja, aby zapewniać routing na podstawie reguł SSID i BSSID sieci Wi‑Fi, bez odczytywania Twojej lokalizacji."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sing-box usa a permissão de Localização para fornecer roteamento com base em regras de SSID e BSSID do Wi-Fi, sem ler a sua localização."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sing-box utiliza a permissão de Localização para disponibilizar encaminhamento com base em regras de SSID e BSSID de Wi‑Fi, sem ler a sua localização."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box folosește permisiunea de localizare pentru a oferi rutare pe baza regulilor Wi-Fi SSID și BSSID, fără a citi locația dvs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box использует разрешение на доступ к геопозиции для маршрутизации на основе правил Wi-Fi SSID и BSSID, не считывая ваше местоположение."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box používa povolenie Poloha na poskytovanie smerovania na základe pravidiel Wi‑Fi SSID a BSSID bez toho, aby čítal vašu polohu."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box uporablja dovoljenje za lokacijo za zagotavljanje usmerjanja na podlagi pravil Wi-Fi SSID in BSSID, ne da bi bral vašo lokacijo."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box använder platsbehörigheten för att tillhandahålla dirigering baserad på Wi-Fi SSID- och BSSID-regler, utan att läsa av din plats."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box உங்கள் இருப்பிடத்தைப் படிக்காமல், Wi-Fi SSID மற்றும் BSSID விதிகளின் அடிப்படையில் ரூட்டிங் வழங்க இருப்பிட அனுமதியைப் பயன்படுத்துகிறது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box మీ లొకేషన్‌ను చదవకుండానే, Wi-Fi SSID మరియు BSSID నియమాల ఆధారంగా రూటింగ్ అందించడానికి లొకేషన్ అనుమతిని ఉపయోగిస్తుంది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ใช้สิทธิ์การเข้าถึงตำแหน่งที่ตั้งเพื่อให้การกำหนดเส้นทางตามกฎ Wi-Fi SSID และ BSSID โดยไม่อ่านตำแหน่งที่ตั้งของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box, konumunuzu okumadan Wi‑Fi SSID ve BSSID kurallarına dayalı yönlendirme sağlamak için Konum iznini kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box використовує дозвіл на геолокацію, щоб забезпечувати маршрутизацію на основі правил Wi‑Fi SSID і BSSID, не зчитуючи ваше місцезнаходження."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box آپ کا مقام پڑھے بغیر صارفین کو Wi-Fi SSID اور BSSID اصولوں کی بنیاد پر راؤٹنگ فراہم کرنے کے لیے مقام کی اجازت استعمال کرتا ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box sử dụng quyền Vị trí để cung cấp tính năng định tuyến dựa trên các quy tắc SSID và BSSID của Wi-Fi mà không đọc vị trí của bạn."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 使用位置權限以根據 Wi-Fi SSID 及 BSSID 規則提供路由功能，不會讀取你的位置。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 使用定位权限以根据 Wi-Fi SSID 和 BSSID 规则提供路由功能，不会读取你的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 使用定位權限以根據 Wi-Fi SSID 和 BSSID 規則提供路由功能，不會讀取你的位置。"
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysUsageDescription" : {
+      "comment" : "Privacy - Location Always Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تستخدم sing-box إذن الموقع لتوفير التوجيه للمستخدمين استنادًا إلى قواعد Wi-Fi SSID وBSSID، دون قراءة موقعك."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box използва разрешението за местоположение, за да предоставя на потребителите маршрутизиране въз основа на правила за Wi-Fi SSID и BSSID, без да чете Вашето местоположение."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box আপনার লোকেশন না পড়েই ব্যবহারকারীদের Wi-Fi SSID এবং BSSID নিয়মের ভিত্তিতে রাউটিং প্রদান করতে লোকেশন অনুমতি ব্যবহার করে।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilitza el permís d’ubicació per proporcionar encaminament basat en regles d’SSID i BSSID de Wi-Fi, sense llegir la teva ubicació."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box používá oprávnění Poloha k poskytování směrování na základě pravidel Wi-Fi SSID a BSSID, aniž by četl vaši polohu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box bruger tilladelsen Lokalitet til at levere routing baseret på Wi-Fi SSID- og BSSID-regler uden at læse din lokalitet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box verwendet die Standortberechtigung, um Routing basierend auf WLAN-SSID- und BSSID-Regeln bereitzustellen, ohne deinen Standort auszulesen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το sing-box χρησιμοποιεί την άδεια Τοποθεσίας για να παρέχει δρομολόγηση βάσει κανόνων Wi-Fi SSID και BSSID, χωρίς να διαβάζει την τοποθεσία σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "sing-box uses the Location permission to provide users with routing based on WIFI SSID and BSSID rules, without reading your location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utiliza el permiso de localización para ofrecer enrutamiento basado en reglas de SSID y BSSID de Wi‑Fi, sin leer tu ubicación."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box usa el permiso de ubicación para ofrecer enrutamiento basado en reglas de SSID y BSSID de Wi-Fi, sin leer tu ubicación."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box از مجوز موقعیت مکانی برای ارائه مسیریابی بر اساس قوانین SSID و BSSID شبکه Wi-Fi استفاده می‌کند، بدون اینکه موقعیت مکانی شما را بخواند."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box käyttää sijaintilupaa tarjotakseen reitityksen Wi-Fi-verkon SSID- ja BSSID-sääntöjen perusteella lukematta sijaintiasi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilise l’autorisation de localisation pour fournir un routage basé sur les règles SSID et BSSID du Wi-Fi, sans lire votre position."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilise l’autorisation de localisation pour fournir un routage basé sur les règles SSID et BSSID du Wi-Fi, sans lire votre position."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box તમારું સ્થાન વાંચ્યા વિના, વપરાશકર્તાઓને Wi-Fi SSID અને BSSID નિયમો પર આધારિત રાઉટિંગ પ્રદાન કરવા માટે સ્થાનની પરવાનગીનો ઉપયોગ કરે છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box משתמשת בהרשאת המיקום כדי לספק ניתוב על סמך כללי SSID ו‑BSSID של רשת Wi‑Fi, מבלי לקרוא את המיקום שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box आपकी लोकेशन पढ़े बिना, उपयोगकर्ताओं को Wi-Fi SSID और BSSID नियमों पर आधारित रूटिंग प्रदान करने के लिए लोकेशन अनुमति का उपयोग करता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box koristi dopuštenje za lokaciju kako bi korisnicima omogućio usmjeravanje na temelju pravila Wi-Fi SSID-a i BSSID-a, bez čitanja vaše lokacije."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sing-box a Helymeghatározás engedélyt a Wi‑Fi SSID és BSSID szabályokon alapuló útválasztás biztosítására használja, az Ön helyzetének kiolvasása nélkül."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box menggunakan izin Lokasi untuk menyediakan perutean berdasarkan aturan SSID dan BSSID Wi-Fi, tanpa membaca lokasi Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilizza l’autorizzazione di localizzazione per fornire l’instradamento basato sulle regole SSID e BSSID del Wi‑Fi, senza leggere la tua posizione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-boxは、ユーザーの位置情報を読み取ることなく、Wi-FiのSSIDおよびBSSIDルールに基づくルーティングを提供するために位置情報の権限を使用します。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box сіздің орналасқан жеріңізді оқымай-ақ, пайдаланушыларға Wi‑Fi SSID және BSSID ережелеріне негізделген бағыттауды ұсыну үшін Геолокация рұқсатын пайдаланады."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಓದದೆಯೇ, ಬಳಕೆದಾರರಿಗೆ Wi-Fi SSID ಮತ್ತು BSSID ನಿಯಮಗಳನ್ನು ಆಧರಿಸಿದ ರೂಟಿಂಗ್ ಒದಗಿಸಲು ಸ್ಥಳದ ಅನುಮತಿಯನ್ನು ಬಳಸುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box는 사용자의 위치를 읽지 않고 Wi-Fi SSID 및 BSSID 규칙을 기반으로 라우팅을 제공하기 위해 위치 권한을 사용합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„sing-box” naudoja vietos leidimą, kad suteiktų naudotojams maršrutizavimą pagal „Wi-Fi” SSID ir BSSID taisykles, nenuskaitydama jūsų vietos."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിങ്ങളുടെ ലൊക്കേഷൻ വായിക്കാതെ തന്നെ, Wi-Fi SSID, BSSID നിയമങ്ങളെ അടിസ്ഥാനമാക്കിയുള്ള റൂട്ടിംഗ് ഉപയോക്താക്കൾക്ക് നൽകാൻ sing-box ലൊക്കേഷൻ അനുമതി ഉപയോഗിക്കുന്നു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुमचे लोकेशन न वाचता, वापरकर्त्यांना Wi-Fi SSID आणि BSSID नियमांवर आधारित राउटिंग प्रदान करण्यासाठी sing-box लोकेशन परवानगी वापरते."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box menggunakan kebenaran Lokasi untuk menyediakan penghalaan berdasarkan peraturan SSID dan BSSID Wi-Fi, tanpa membaca lokasi anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box bruker stedstillatelsen til å tilby ruting basert på Wi-Fi SSID- og BSSID-regler, uten å lese posisjonen din."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box gebruikt de locatietoestemming om routering op basis van wifi-SSID- en BSSID-regels te bieden, zonder je locatie te lezen."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ଆପଣଙ୍କ ଅବସ୍ଥାନ ନ ପଢ଼ି, ଉପଭୋକ୍ତାମାନଙ୍କୁ Wi-Fi SSID ଏବଂ BSSID ନିୟମ ଆଧାରିତ ରାଉଟିଂ ପ୍ରଦାନ କରିବାକୁ ଅବସ୍ଥାନ ଅନୁମତି ବ୍ୟବହାର କରେ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ਤੁਹਾਡੇ ਟਿਕਾਣੇ ਨੂੰ ਪੜ੍ਹੇ ਬਿਨਾਂ, ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ Wi-Fi SSID ਅਤੇ BSSID ਨਿਯਮਾਂ ’ਤੇ ਆਧਾਰਿਤ ਰਾਊਟਿੰਗ ਪ੍ਰਦਾਨ ਕਰਨ ਲਈ ਟਿਕਾਣਾ ਇਜਾਜ਼ਤ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box używa uprawnienia Lokalizacja, aby zapewniać routing na podstawie reguł SSID i BSSID sieci Wi‑Fi, bez odczytywania Twojej lokalizacji."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sing-box usa a permissão de Localização para fornecer roteamento com base em regras de SSID e BSSID do Wi-Fi, sem ler a sua localização."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sing-box utiliza a permissão de Localização para disponibilizar encaminhamento com base em regras de SSID e BSSID de Wi‑Fi, sem ler a sua localização."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box folosește permisiunea de localizare pentru a oferi rutare pe baza regulilor Wi-Fi SSID și BSSID, fără a citi locația dvs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box использует разрешение на доступ к геопозиции для маршрутизации на основе правил Wi-Fi SSID и BSSID, не считывая ваше местоположение."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box používa povolenie Poloha na poskytovanie smerovania na základe pravidiel Wi‑Fi SSID a BSSID bez toho, aby čítal vašu polohu."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box uporablja dovoljenje za lokacijo za zagotavljanje usmerjanja na podlagi pravil Wi-Fi SSID in BSSID, ne da bi bral vašo lokacijo."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box använder platsbehörigheten för att tillhandahålla dirigering baserad på Wi-Fi SSID- och BSSID-regler, utan att läsa av din plats."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box உங்கள் இருப்பிடத்தைப் படிக்காமல், Wi-Fi SSID மற்றும் BSSID விதிகளின் அடிப்படையில் ரூட்டிங் வழங்க இருப்பிட அனுமதியைப் பயன்படுத்துகிறது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box మీ లొకేషన్‌ను చదవకుండానే, Wi-Fi SSID మరియు BSSID నియమాల ఆధారంగా రూటింగ్ అందించడానికి లొకేషన్ అనుమతిని ఉపయోగిస్తుంది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ใช้สิทธิ์การเข้าถึงตำแหน่งที่ตั้งเพื่อให้การกำหนดเส้นทางตามกฎ Wi-Fi SSID และ BSSID โดยไม่อ่านตำแหน่งที่ตั้งของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box, konumunuzu okumadan Wi‑Fi SSID ve BSSID kurallarına dayalı yönlendirme sağlamak için Konum iznini kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box використовує дозвіл на геолокацію, щоб забезпечувати маршрутизацію на основі правил Wi‑Fi SSID і BSSID, не зчитуючи ваше місцезнаходження."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box آپ کا مقام پڑھے بغیر صارفین کو Wi-Fi SSID اور BSSID اصولوں کی بنیاد پر راؤٹنگ فراہم کرنے کے لیے مقام کی اجازت استعمال کرتا ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box sử dụng quyền Vị trí để cung cấp tính năng định tuyến dựa trên các quy tắc SSID và BSSID của Wi-Fi mà không đọc vị trí của bạn."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 使用位置權限以根據 Wi-Fi SSID 及 BSSID 規則提供路由功能，不會讀取你的位置。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 使用定位权限以根据 Wi-Fi SSID 和 BSSID 规则提供路由功能，不会读取你的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 使用定位權限以根據 Wi-Fi SSID 和 BSSID 規則提供路由功能，不會讀取你的位置。"
+          }
+        }
+      }
+    },
+    "NSLocationUsageDescription" : {
+      "comment" : "Privacy - Location Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تستخدم sing-box إذن الموقع لتوفير التوجيه للمستخدمين استنادًا إلى قواعد Wi-Fi SSID وBSSID، دون قراءة موقعك."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box използва разрешението за местоположение, за да предоставя на потребителите маршрутизиране въз основа на правила за Wi-Fi SSID и BSSID, без да чете Вашето местоположение."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box আপনার লোকেশন না পড়েই ব্যবহারকারীদের Wi-Fi SSID এবং BSSID নিয়মের ভিত্তিতে রাউটিং প্রদান করতে লোকেশন অনুমতি ব্যবহার করে।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilitza el permís d’ubicació per proporcionar encaminament basat en regles d’SSID i BSSID de Wi-Fi, sense llegir la teva ubicació."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box používá oprávnění Poloha k poskytování směrování na základě pravidel Wi-Fi SSID a BSSID, aniž by četl vaši polohu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box bruger tilladelsen Lokalitet til at levere routing baseret på Wi-Fi SSID- og BSSID-regler uden at læse din lokalitet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box verwendet die Standortberechtigung, um Routing basierend auf WLAN-SSID- und BSSID-Regeln bereitzustellen, ohne deinen Standort auszulesen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το sing-box χρησιμοποιεί την άδεια Τοποθεσίας για να παρέχει δρομολόγηση βάσει κανόνων Wi-Fi SSID και BSSID, χωρίς να διαβάζει την τοποθεσία σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "sing-box uses the Location permission to provide users with routing based on WIFI SSID and BSSID rules, without reading your location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utiliza el permiso de localización para ofrecer enrutamiento basado en reglas de SSID y BSSID de Wi‑Fi, sin leer tu ubicación."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box usa el permiso de ubicación para ofrecer enrutamiento basado en reglas de SSID y BSSID de Wi-Fi, sin leer tu ubicación."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box از مجوز موقعیت مکانی برای ارائه مسیریابی بر اساس قوانین SSID و BSSID شبکه Wi-Fi استفاده می‌کند، بدون اینکه موقعیت مکانی شما را بخواند."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box käyttää sijaintilupaa tarjotakseen reitityksen Wi-Fi-verkon SSID- ja BSSID-sääntöjen perusteella lukematta sijaintiasi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilise l’autorisation de localisation pour fournir un routage basé sur les règles SSID et BSSID du Wi-Fi, sans lire votre position."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilise l’autorisation de localisation pour fournir un routage basé sur les règles SSID et BSSID du Wi-Fi, sans lire votre position."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box તમારું સ્થાન વાંચ્યા વિના, વપરાશકર્તાઓને Wi-Fi SSID અને BSSID નિયમો પર આધારિત રાઉટિંગ પ્રદાન કરવા માટે સ્થાનની પરવાનગીનો ઉપયોગ કરે છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box משתמשת בהרשאת המיקום כדי לספק ניתוב על סמך כללי SSID ו‑BSSID של רשת Wi‑Fi, מבלי לקרוא את המיקום שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box आपकी लोकेशन पढ़े बिना, उपयोगकर्ताओं को Wi-Fi SSID और BSSID नियमों पर आधारित रूटिंग प्रदान करने के लिए लोकेशन अनुमति का उपयोग करता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box koristi dopuštenje za lokaciju kako bi korisnicima omogućio usmjeravanje na temelju pravila Wi-Fi SSID-a i BSSID-a, bez čitanja vaše lokacije."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sing-box a Helymeghatározás engedélyt a Wi‑Fi SSID és BSSID szabályokon alapuló útválasztás biztosítására használja, az Ön helyzetének kiolvasása nélkül."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box menggunakan izin Lokasi untuk menyediakan perutean berdasarkan aturan SSID dan BSSID Wi-Fi, tanpa membaca lokasi Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilizza l’autorizzazione di localizzazione per fornire l’instradamento basato sulle regole SSID e BSSID del Wi‑Fi, senza leggere la tua posizione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-boxは、ユーザーの位置情報を読み取ることなく、Wi-FiのSSIDおよびBSSIDルールに基づくルーティングを提供するために位置情報の権限を使用します。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box сіздің орналасқан жеріңізді оқымай-ақ, пайдаланушыларға Wi‑Fi SSID және BSSID ережелеріне негізделген бағыттауды ұсыну үшін Геолокация рұқсатын пайдаланады."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಓದದೆಯೇ, ಬಳಕೆದಾರರಿಗೆ Wi-Fi SSID ಮತ್ತು BSSID ನಿಯಮಗಳನ್ನು ಆಧರಿಸಿದ ರೂಟಿಂಗ್ ಒದಗಿಸಲು ಸ್ಥಳದ ಅನುಮತಿಯನ್ನು ಬಳಸುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box는 사용자의 위치를 읽지 않고 Wi-Fi SSID 및 BSSID 규칙을 기반으로 라우팅을 제공하기 위해 위치 권한을 사용합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„sing-box” naudoja vietos leidimą, kad suteiktų naudotojams maršrutizavimą pagal „Wi-Fi” SSID ir BSSID taisykles, nenuskaitydama jūsų vietos."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിങ്ങളുടെ ലൊക്കേഷൻ വായിക്കാതെ തന്നെ, Wi-Fi SSID, BSSID നിയമങ്ങളെ അടിസ്ഥാനമാക്കിയുള്ള റൂട്ടിംഗ് ഉപയോക്താക്കൾക്ക് നൽകാൻ sing-box ലൊക്കേഷൻ അനുമതി ഉപയോഗിക്കുന്നു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुमचे लोकेशन न वाचता, वापरकर्त्यांना Wi-Fi SSID आणि BSSID नियमांवर आधारित राउटिंग प्रदान करण्यासाठी sing-box लोकेशन परवानगी वापरते."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box menggunakan kebenaran Lokasi untuk menyediakan penghalaan berdasarkan peraturan SSID dan BSSID Wi-Fi, tanpa membaca lokasi anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box bruker stedstillatelsen til å tilby ruting basert på Wi-Fi SSID- og BSSID-regler, uten å lese posisjonen din."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box gebruikt de locatietoestemming om routering op basis van wifi-SSID- en BSSID-regels te bieden, zonder je locatie te lezen."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ଆପଣଙ୍କ ଅବସ୍ଥାନ ନ ପଢ଼ି, ଉପଭୋକ୍ତାମାନଙ୍କୁ Wi-Fi SSID ଏବଂ BSSID ନିୟମ ଆଧାରିତ ରାଉଟିଂ ପ୍ରଦାନ କରିବାକୁ ଅବସ୍ଥାନ ଅନୁମତି ବ୍ୟବହାର କରେ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ਤੁਹਾਡੇ ਟਿਕਾਣੇ ਨੂੰ ਪੜ੍ਹੇ ਬਿਨਾਂ, ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ Wi-Fi SSID ਅਤੇ BSSID ਨਿਯਮਾਂ ’ਤੇ ਆਧਾਰਿਤ ਰਾਊਟਿੰਗ ਪ੍ਰਦਾਨ ਕਰਨ ਲਈ ਟਿਕਾਣਾ ਇਜਾਜ਼ਤ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box używa uprawnienia Lokalizacja, aby zapewniać routing na podstawie reguł SSID i BSSID sieci Wi‑Fi, bez odczytywania Twojej lokalizacji."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sing-box usa a permissão de Localização para fornecer roteamento com base em regras de SSID e BSSID do Wi-Fi, sem ler a sua localização."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sing-box utiliza a permissão de Localização para disponibilizar encaminhamento com base em regras de SSID e BSSID de Wi‑Fi, sem ler a sua localização."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box folosește permisiunea de localizare pentru a oferi rutare pe baza regulilor Wi-Fi SSID și BSSID, fără a citi locația dvs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box использует разрешение на доступ к геопозиции для маршрутизации на основе правил Wi-Fi SSID и BSSID, не считывая ваше местоположение."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box používa povolenie Poloha na poskytovanie smerovania na základe pravidiel Wi‑Fi SSID a BSSID bez toho, aby čítal vašu polohu."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box uporablja dovoljenje za lokacijo za zagotavljanje usmerjanja na podlagi pravil Wi-Fi SSID in BSSID, ne da bi bral vašo lokacijo."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box använder platsbehörigheten för att tillhandahålla dirigering baserad på Wi-Fi SSID- och BSSID-regler, utan att läsa av din plats."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box உங்கள் இருப்பிடத்தைப் படிக்காமல், Wi-Fi SSID மற்றும் BSSID விதிகளின் அடிப்படையில் ரூட்டிங் வழங்க இருப்பிட அனுமதியைப் பயன்படுத்துகிறது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box మీ లొకేషన్‌ను చదవకుండానే, Wi-Fi SSID మరియు BSSID నియమాల ఆధారంగా రూటింగ్ అందించడానికి లొకేషన్ అనుమతిని ఉపయోగిస్తుంది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ใช้สิทธิ์การเข้าถึงตำแหน่งที่ตั้งเพื่อให้การกำหนดเส้นทางตามกฎ Wi-Fi SSID และ BSSID โดยไม่อ่านตำแหน่งที่ตั้งของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box, konumunuzu okumadan Wi‑Fi SSID ve BSSID kurallarına dayalı yönlendirme sağlamak için Konum iznini kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box використовує дозвіл на геолокацію, щоб забезпечувати маршрутизацію на основі правил Wi‑Fi SSID і BSSID, не зчитуючи ваше місцезнаходження."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box آپ کا مقام پڑھے بغیر صارفین کو Wi-Fi SSID اور BSSID اصولوں کی بنیاد پر راؤٹنگ فراہم کرنے کے لیے مقام کی اجازت استعمال کرتا ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box sử dụng quyền Vị trí để cung cấp tính năng định tuyến dựa trên các quy tắc SSID và BSSID của Wi-Fi mà không đọc vị trí của bạn."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 使用位置權限以根據 Wi-Fi SSID 及 BSSID 規則提供路由功能，不會讀取你的位置。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 使用定位权限以根据 Wi-Fi SSID 和 BSSID 规则提供路由功能，不会读取你的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 使用定位權限以根據 Wi-Fi SSID 和 BSSID 規則提供路由功能，不會讀取你的位置。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Privacy - Location When In Use Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تستخدم sing-box إذن الموقع لتوفير التوجيه للمستخدمين استنادًا إلى قواعد Wi-Fi SSID وBSSID، دون قراءة موقعك."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box използва разрешението за местоположение, за да предоставя на потребителите маршрутизиране въз основа на правила за Wi-Fi SSID и BSSID, без да чете Вашето местоположение."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box আপনার লোকেশন না পড়েই ব্যবহারকারীদের Wi-Fi SSID এবং BSSID নিয়মের ভিত্তিতে রাউটিং প্রদান করতে লোকেশন অনুমতি ব্যবহার করে।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilitza el permís d’ubicació per proporcionar encaminament basat en regles d’SSID i BSSID de Wi-Fi, sense llegir la teva ubicació."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box používá oprávnění Poloha k poskytování směrování na základě pravidel Wi-Fi SSID a BSSID, aniž by četl vaši polohu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box bruger tilladelsen Lokalitet til at levere routing baseret på Wi-Fi SSID- og BSSID-regler uden at læse din lokalitet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box verwendet die Standortberechtigung, um Routing basierend auf WLAN-SSID- und BSSID-Regeln bereitzustellen, ohne deinen Standort auszulesen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το sing-box χρησιμοποιεί την άδεια Τοποθεσίας για να παρέχει δρομολόγηση βάσει κανόνων Wi-Fi SSID και BSSID, χωρίς να διαβάζει την τοποθεσία σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "sing-box uses the Location permission to provide users with routing based on WIFI SSID and BSSID rules, without reading your location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utiliza el permiso de localización para ofrecer enrutamiento basado en reglas de SSID y BSSID de Wi‑Fi, sin leer tu ubicación."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box usa el permiso de ubicación para ofrecer enrutamiento basado en reglas de SSID y BSSID de Wi-Fi, sin leer tu ubicación."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box از مجوز موقعیت مکانی برای ارائه مسیریابی بر اساس قوانین SSID و BSSID شبکه Wi-Fi استفاده می‌کند، بدون اینکه موقعیت مکانی شما را بخواند."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box käyttää sijaintilupaa tarjotakseen reitityksen Wi-Fi-verkon SSID- ja BSSID-sääntöjen perusteella lukematta sijaintiasi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilise l’autorisation de localisation pour fournir un routage basé sur les règles SSID et BSSID du Wi-Fi, sans lire votre position."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilise l’autorisation de localisation pour fournir un routage basé sur les règles SSID et BSSID du Wi-Fi, sans lire votre position."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box તમારું સ્થાન વાંચ્યા વિના, વપરાશકર્તાઓને Wi-Fi SSID અને BSSID નિયમો પર આધારિત રાઉટિંગ પ્રદાન કરવા માટે સ્થાનની પરવાનગીનો ઉપયોગ કરે છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box משתמשת בהרשאת המיקום כדי לספק ניתוב על סמך כללי SSID ו‑BSSID של רשת Wi‑Fi, מבלי לקרוא את המיקום שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box आपकी लोकेशन पढ़े बिना, उपयोगकर्ताओं को Wi-Fi SSID और BSSID नियमों पर आधारित रूटिंग प्रदान करने के लिए लोकेशन अनुमति का उपयोग करता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box koristi dopuštenje za lokaciju kako bi korisnicima omogućio usmjeravanje na temelju pravila Wi-Fi SSID-a i BSSID-a, bez čitanja vaše lokacije."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sing-box a Helymeghatározás engedélyt a Wi‑Fi SSID és BSSID szabályokon alapuló útválasztás biztosítására használja, az Ön helyzetének kiolvasása nélkül."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box menggunakan izin Lokasi untuk menyediakan perutean berdasarkan aturan SSID dan BSSID Wi-Fi, tanpa membaca lokasi Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box utilizza l’autorizzazione di localizzazione per fornire l’instradamento basato sulle regole SSID e BSSID del Wi‑Fi, senza leggere la tua posizione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-boxは、ユーザーの位置情報を読み取ることなく、Wi-FiのSSIDおよびBSSIDルールに基づくルーティングを提供するために位置情報の権限を使用します。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box сіздің орналасқан жеріңізді оқымай-ақ, пайдаланушыларға Wi‑Fi SSID және BSSID ережелеріне негізделген бағыттауды ұсыну үшін Геолокация рұқсатын пайдаланады."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಓದದೆಯೇ, ಬಳಕೆದಾರರಿಗೆ Wi-Fi SSID ಮತ್ತು BSSID ನಿಯಮಗಳನ್ನು ಆಧರಿಸಿದ ರೂಟಿಂಗ್ ಒದಗಿಸಲು ಸ್ಥಳದ ಅನುಮತಿಯನ್ನು ಬಳಸುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box는 사용자의 위치를 읽지 않고 Wi-Fi SSID 및 BSSID 규칙을 기반으로 라우팅을 제공하기 위해 위치 권한을 사용합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„sing-box” naudoja vietos leidimą, kad suteiktų naudotojams maršrutizavimą pagal „Wi-Fi” SSID ir BSSID taisykles, nenuskaitydama jūsų vietos."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിങ്ങളുടെ ലൊക്കേഷൻ വായിക്കാതെ തന്നെ, Wi-Fi SSID, BSSID നിയമങ്ങളെ അടിസ്ഥാനമാക്കിയുള്ള റൂട്ടിംഗ് ഉപയോക്താക്കൾക്ക് നൽകാൻ sing-box ലൊക്കേഷൻ അനുമതി ഉപയോഗിക്കുന്നു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुमचे लोकेशन न वाचता, वापरकर्त्यांना Wi-Fi SSID आणि BSSID नियमांवर आधारित राउटिंग प्रदान करण्यासाठी sing-box लोकेशन परवानगी वापरते."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box menggunakan kebenaran Lokasi untuk menyediakan penghalaan berdasarkan peraturan SSID dan BSSID Wi-Fi, tanpa membaca lokasi anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box bruker stedstillatelsen til å tilby ruting basert på Wi-Fi SSID- og BSSID-regler, uten å lese posisjonen din."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box gebruikt de locatietoestemming om routering op basis van wifi-SSID- en BSSID-regels te bieden, zonder je locatie te lezen."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ଆପଣଙ୍କ ଅବସ୍ଥାନ ନ ପଢ଼ି, ଉପଭୋକ୍ତାମାନଙ୍କୁ Wi-Fi SSID ଏବଂ BSSID ନିୟମ ଆଧାରିତ ରାଉଟିଂ ପ୍ରଦାନ କରିବାକୁ ଅବସ୍ଥାନ ଅନୁମତି ବ୍ୟବହାର କରେ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ਤੁਹਾਡੇ ਟਿਕਾਣੇ ਨੂੰ ਪੜ੍ਹੇ ਬਿਨਾਂ, ਉਪਭੋਗਤਾਵਾਂ ਨੂੰ Wi-Fi SSID ਅਤੇ BSSID ਨਿਯਮਾਂ ’ਤੇ ਆਧਾਰਿਤ ਰਾਊਟਿੰਗ ਪ੍ਰਦਾਨ ਕਰਨ ਲਈ ਟਿਕਾਣਾ ਇਜਾਜ਼ਤ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box używa uprawnienia Lokalizacja, aby zapewniać routing na podstawie reguł SSID i BSSID sieci Wi‑Fi, bez odczytywania Twojej lokalizacji."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sing-box usa a permissão de Localização para fornecer roteamento com base em regras de SSID e BSSID do Wi-Fi, sem ler a sua localização."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sing-box utiliza a permissão de Localização para disponibilizar encaminhamento com base em regras de SSID e BSSID de Wi‑Fi, sem ler a sua localização."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box folosește permisiunea de localizare pentru a oferi rutare pe baza regulilor Wi-Fi SSID și BSSID, fără a citi locația dvs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box использует разрешение на доступ к геопозиции для маршрутизации на основе правил Wi-Fi SSID и BSSID, не считывая ваше местоположение."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box používa povolenie Poloha na poskytovanie smerovania na základe pravidiel Wi‑Fi SSID a BSSID bez toho, aby čítal vašu polohu."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box uporablja dovoljenje za lokacijo za zagotavljanje usmerjanja na podlagi pravil Wi-Fi SSID in BSSID, ne da bi bral vašo lokacijo."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box använder platsbehörigheten för att tillhandahålla dirigering baserad på Wi-Fi SSID- och BSSID-regler, utan att läsa av din plats."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box உங்கள் இருப்பிடத்தைப் படிக்காமல், Wi-Fi SSID மற்றும் BSSID விதிகளின் அடிப்படையில் ரூட்டிங் வழங்க இருப்பிட அனுமதியைப் பயன்படுத்துகிறது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box మీ లొకేషన్‌ను చదవకుండానే, Wi-Fi SSID మరియు BSSID నియమాల ఆధారంగా రూటింగ్ అందించడానికి లొకేషన్ అనుమతిని ఉపయోగిస్తుంది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ใช้สิทธิ์การเข้าถึงตำแหน่งที่ตั้งเพื่อให้การกำหนดเส้นทางตามกฎ Wi-Fi SSID และ BSSID โดยไม่อ่านตำแหน่งที่ตั้งของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box, konumunuzu okumadan Wi‑Fi SSID ve BSSID kurallarına dayalı yönlendirme sağlamak için Konum iznini kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box використовує дозвіл на геолокацію, щоб забезпечувати маршрутизацію на основі правил Wi‑Fi SSID і BSSID, не зчитуючи ваше місцезнаходження."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box آپ کا مقام پڑھے بغیر صارفین کو Wi-Fi SSID اور BSSID اصولوں کی بنیاد پر راؤٹنگ فراہم کرنے کے لیے مقام کی اجازت استعمال کرتا ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box sử dụng quyền Vị trí để cung cấp tính năng định tuyến dựa trên các quy tắc SSID và BSSID của Wi-Fi mà không đọc vị trí của bạn."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 使用位置權限以根據 Wi-Fi SSID 及 BSSID 規則提供路由功能，不會讀取你的位置。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 使用定位权限以根据 Wi-Fi SSID 和 BSSID 规则提供路由功能，不会读取你的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 使用定位權限以根據 Wi-Fi SSID 和 BSSID 規則提供路由功能，不會讀取你的位置。"
+          }
+        }
+      }
+    },
+    "sing-box Profile" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملف تعريف sing-box"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профил на sing-box"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box প্রোফাইল"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil de sing-box"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil sing-box"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box-profil"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box-Profil"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προφίλ sing-box"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil de sing-box"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil de sing-box"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیکربندی sing-box"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box-profiili"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil sing-box"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil sing-box"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box પ્રોફાઇલ"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פרופיל sing-box"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box प्रोफ़ाइल"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box profil"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box-profil"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil sing-box"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profilo sing-box"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-boxプロファイル"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box профилі"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ಪ್ರೊಫೈಲ್"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 프로필"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„sing-box” profilis"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box പ്രൊഫൈൽ"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box प्रोफाइल"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil sing-box"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box-profil"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box-profiel"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ପ୍ରୋଫାଇଲ୍"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ਪ੍ਰੋਫ਼ਾਈਲ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil sing-box"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil do sing-box"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil do sing-box"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil sing-box"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конфигурация sing-box"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil sing-box"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil sing-box"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box-profil"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box சுயவிவரம்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box ప్రొఫైల్"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โปรไฟล์ sing-box"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box Profili"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профіль sing-box"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box پروفائل"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hồ sơ sing-box"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 設定檔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 配置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sing-box 配置"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.3"
+}

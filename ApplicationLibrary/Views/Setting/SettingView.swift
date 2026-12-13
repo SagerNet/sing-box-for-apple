@@ -189,14 +189,16 @@ public struct SettingView: View {
             }
             #if !os(tvOS)
                 Section("About") {
-                    FormLink(destination: URL(string: String(localized: "https://sing-box.sagernet.org/"))!) {
+                    let language = Bundle.main.preferredLocalizations.first ?? "en"
+                    let documentation = URL(string: "https://sing-box.sagernet.org/\(language)/docs/")!
+                    FormLink(destination: documentation) {
                         Label("Documentation", systemImage: "doc.on.doc.fill")
                     }
                     .contextMenu {
-                        Link(destination: URL(string: String(localized: "https://sing-box.sagernet.org/changelog/"))!) {
+                        Link(destination: documentation.appendingPathComponent("changelog", isDirectory: true)) {
                             Text("Changelog")
                         }
-                        Link(destination: URL(string: String(localized: "https://sing-box.sagernet.org/configuration/"))!) {
+                        Link(destination: documentation.appendingPathComponent("configuration", isDirectory: true)) {
                             Text("Configuration")
                         }
                     }

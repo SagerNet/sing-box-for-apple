@@ -390,15 +390,13 @@ public struct AppView: View {
             return nil
         }
         let current = canonicalLanguageCode(selectedIdentifier)
-        for language in supportedLanguages {
-            guard let code = language.code else {
-                continue
-            }
-            if current == code || current.hasPrefix("\(code)-") || current.hasPrefix("\(code)_") {
-                return code
-            }
+        let codes = supportedLanguages.compactMap(\.code)
+        if codes.contains(current) {
+            return current
         }
-        return nil
+        return codes
+            .filter { current.hasPrefix("\($0)-") || current.hasPrefix("\($0)_") }
+            .max { $0.count < $1.count }
     }
 
     #if !os(tvOS)
