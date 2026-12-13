@@ -28,7 +28,7 @@ public struct QRCodeContentView: View {
         VStack {
             Spacer()
             ExternalQRCodeView(
-                content: LibboxGenerateRemoteProfileImportLink(profileName, remoteURL),
+                content: generateRemoteProfileImportLink(profileName, remoteURL),
                 foregroundColor: .labelColor,
                 backgroundColor: CGColor(gray: 1.0, alpha: 0.0)
             )

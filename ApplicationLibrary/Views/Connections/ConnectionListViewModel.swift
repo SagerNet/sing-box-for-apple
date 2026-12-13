@@ -9,7 +9,7 @@ public class ConnectionDataModel {
     public private(set) var filteredConnections: [Connection] = []
     public private(set) var isLoading = true
 
-    private let commandClient: CommandClient
+    private let commandClient: Library.CommandClient
     @PerceptionIgnored private var connectionsByID: [String: Connection] = [:]
     @PerceptionIgnored private var searchTerms: [ConnectionSearchTerm] = []
 
@@ -20,7 +20,7 @@ public class ConnectionDataModel {
         }
     }
 
-    init(commandClient: CommandClient) {
+    init(commandClient: Library.CommandClient) {
         self.commandClient = commandClient
     }
 
@@ -39,17 +39,16 @@ public class ConnectionDataModel {
         }
     }
 
-    private func updateFilteredConnections(_ connections: [LibboxConnection]) {
+    private func updateFilteredConnections(_ connections: [Libbox.Connection]) {
         var rows: [Connection] = []
         rows.reserveCapacity(connections.count)
         for value in connections where value.outboundType != "dns" {
             guard searchTerms.allSatisfy({ $0.matches(value) }) else { continue }
-            let id = value.id_
-            if let row = connectionsByID[id] {
+            if let row = connectionsByID[value.id] {
                 row.update(value)
                 rows.append(row)
             } else {
-                rows.append(Connection(id: id, value: value))
+                rows.append(Connection(value))
             }
         }
         if !rows.elementsEqual(filteredConnections, by: { $0 === $1 }) {
@@ -96,7 +95,7 @@ public class ConnectionListViewModel: BaseViewModel {
         }
     }
 
-    public let commandClient = CommandClient([.connections])
+    public let commandClient = Library.CommandClient([.connections])
     public let dataModel: ConnectionDataModel
 
     @PerceptionIgnored private var saveStateFilterTask: Task<Void, Never>?

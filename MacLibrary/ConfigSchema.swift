@@ -303,9 +303,7 @@ final class ConfigSchema: @unchecked Sendable {
         }
         if !loadAttempted {
             loadAttempted = true
-            var error: NSError?
-            let schemaString = LibboxGenerateConfigSchema(&error)?.value
-            if error == nil, let schemaString, let data = schemaString.data(using: .utf8) {
+            if let schemaString = try? generateConfigSchema(), let data = schemaString.data(using: .utf8) {
                 rootSchema = OrderedJSONParser.parse(data) as? [String: Any]
             }
         }

@@ -13,8 +13,8 @@ open class ExtensionProvider: NEPacketTunnelProvider {
     private static let logger = Logger(category: "ExtensionProvider")
 
     private let stateLock = NSLock()
-    private var storedCommandServer: LibboxCommandServer?
-    public private(set) var commandServer: LibboxCommandServer? {
+    private var storedCommandServer: CommandServer?
+    public private(set) var commandServer: CommandServer? {
         get {
             stateLock.lock()
             defer {
@@ -164,7 +164,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
     #endif
 
     override public init() {
-        LibboxPrepareCrashSignalHandlers()
+        prepareCrashSignalHandlers()
         #if os(macOS)
             if Variant.useSystemExtension {
                 NativeCrashReporter.installForCurrentProcess(
@@ -177,7 +177,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         #else
             NativeCrashReporter.installForCurrentProcess()
         #endif
-        LibboxReinstallCrashSignalHandlers()
+        reinstallCrashSignalHandlers()
         super.init()
     }
 
@@ -225,7 +225,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         } catch {
             throw ExtensionStartupError("(packet-tunnel) error: persist start options: \(error.localizedDescription)")
         }
-        let options = LibboxSetupOptions()
+        let options = newSetupOptions()
         options.basePath = basePath
         options.workingPath = workingPath
         options.tempPath = tempPath
@@ -256,17 +256,17 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         #endif
         options.powerReportEnabled = (effectiveOptions["powerReportEnabled"] as? NSNumber)?.boolValue ?? false
 
-        var setupError: NSError?
-        LibboxSetup(options, &setupError)
-        if let setupError {
-            throw ExtensionStartupError("(packet-tunnel) error: setup service: \(setupError.localizedDescription)")
+        do {
+            try setup(options)
+        } catch {
+            throw ExtensionStartupError("(packet-tunnel) error: setup service: \(error.localizedDescription)")
         }
-        LibboxPromoteOOMDraft()
-        LibboxDiscardPowerReportDraft()
+        promoteOOMDraft()
+        discardPowerReportDraft()
 
-        var error: NSError?
-        commandServer = LibboxNewCommandServer(platformInterface, platformInterface, &error)
-        if let error {
+        do {
+            commandServer = try newCommandServer(platformInterface, platformInterface)
+        } catch {
             throw ExtensionStartupError("(packet-tunnel): create command server error: \(error.localizedDescription)")
         }
         do {
@@ -320,7 +320,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
 
     func writeMessage(_ message: String, level: LogLevel = .error) {
         if let commandServer {
-            commandServer.writeMessage(Int32(level.rawValue), message: message)
+            commandServer.writeMessage(Int32(level.rawValue), message)
         }
     }
 
@@ -332,9 +332,9 @@ open class ExtensionProvider: NEPacketTunnelProvider {
             throw ExtensionStartupError("(packet-tunnel) error: missing configContent in tunnel options")
         }
 
-        let options = LibboxOverrideOptions()
+        let options = newOverrideOptions()
         do {
-            try commandServer.startOrReloadService(configContent, options: options)
+            try commandServer.startOrReloadService(configContent, options)
         } catch {
             throw ExtensionStartupError("(packet-tunnel) error: start service: \(error.localizedDescription)")
         }

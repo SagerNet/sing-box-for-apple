@@ -235,7 +235,7 @@ import UniformTypeIdentifiers
         }
 
         private func fileSubtitle(_ file: TaildropFileData) -> String {
-            var components = [LibboxFormatBytes(file.size)]
+            var components = [formatBytes(file.size)]
             if !file.senderName.isEmpty {
                 components.append(String(localized: "from \(file.senderName)"))
             }

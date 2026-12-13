@@ -25,7 +25,7 @@
 		3A5F26C82A503D4A00C27EDF /* Library.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3AEC211D2A459B4700A63465 /* Library.framework */; };
 		3A5F26C92A503D4A00C27EDF /* Library.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 3AEC211D2A459B4700A63465 /* Library.framework */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		3A648D542A4EF4C700D95A12 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3AF342B12A4AA520002B34AC /* NetworkExtension.framework */; };
-		3A76504C2A4F08BA003945C5 /* Libbox.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3AEC20DB2A4599D000A63465 /* Libbox.xcframework */; };
+		3A76504C2A4F08BA003945C5 /* Libbox in Frameworks */ = {isa = PBXBuildFile; productRef = EC5082D19144AFE2B901E5D8 /* Libbox */; };
 		3A7B322C2FDE1D54008C0F7F /* Library.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3AEC211D2A459B4700A63465 /* Library.framework */; };
 		3A7E90382A46778E00D53052 /* BinaryCodable in Frameworks */ = {isa = PBXBuildFile; productRef = 3A7E90372A46778E00D53052 /* BinaryCodable */; };
 		3A8655142A4FA26600B7181F /* IntentsExtension.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = 3A77016D2A4E6B34008F031F /* IntentsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -553,7 +553,6 @@
 		3AE595A32F08C4ED00C13426 /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
 		3AE595AE2F08D00000C13426 /* HelperService/LaunchDaemons/io.nekohasekai.sfamt.helper.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = HelperService/LaunchDaemons/io.nekohasekai.sfamt.helper.plist; sourceTree = "<group>"; };
 		3AE595AF2F08D00000C13426 /* UserHelper/LaunchAgents/io.nekohasekai.sfamt.userhelper.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = UserHelper/LaunchAgents/io.nekohasekai.sfamt.userhelper.plist; sourceTree = "<group>"; };
-		3AEC20DB2A4599D000A63465 /* Libbox.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = Libbox.xcframework; sourceTree = "<group>"; };
 		3AEC20F32A459AB400A63465 /* sing-box.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "sing-box.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3AEC21092A459B1900A63465 /* sing-box.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "sing-box.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3AEC211D2A459B4700A63465 /* Library.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Library.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -902,7 +901,7 @@
 				3A017F922A4AB2E4009149FA /* GRDB in Frameworks */,
 				3AFE19402EF5677100F61E06 /* SystemConfiguration.framework in Frameworks */,
 				3AF6A0012FEF0001000A0001 /* IOUSBHost.framework in Frameworks */,
-				3A76504C2A4F08BA003945C5 /* Libbox.xcframework in Frameworks */,
+				3A76504C2A4F08BA003945C5 /* Libbox in Frameworks */,
 				3A5AA1BA2F7DB10900BA2A0D /* CrashReporter in Frameworks */,
 				3AC89DD52FCD9E3B002A14E8 /* DeviceKit in Frameworks */,
 				3AFE5E012FF1A00100C0FFE3 /* Perception in Frameworks */,
@@ -979,7 +978,6 @@
 			isa = PBXGroup;
 			children = (
 				9C37F17C2C131100001B9FA8 /* Localizable.xcstrings */,
-				3AEC20DB2A4599D000A63465 /* Libbox.xcframework */,
 				3ADDCEB42E8B723B009ACE1D /* SFI */,
 				3ADDCEC02E8B7240009ACE1D /* SFM */,
 				3ADDCEC92E8B7243009ACE1D /* SFM.System */,
@@ -1430,6 +1428,7 @@
 			);
 			name = Library;
 			packageProductDependencies = (
+				EC5082D19144AFE2B901E5D8 /* Libbox */,
 				3A7E90372A46778E00D53052 /* BinaryCodable */,
 				3AD0F1012FD1000100000002 /* LegacyBinaryCodable */,
 				3A017F912A4AB2E4009149FA /* GRDB */,
@@ -1673,6 +1672,7 @@
 				3AD0F1022FD1000100000003 /* XCRemoteSwiftPackageReference "LegacyBinaryCodable" */,
 				3A017F902A4AB2E4009149FA /* XCRemoteSwiftPackageReference "GRDB" */,
 				3A4A020B2B53E3DC004EFB87 /* XCRemoteSwiftPackageReference "qrcode" */,
+				5F636A2EAD2F5F5072C4BC26 /* XCLocalSwiftPackageReference "Frameworks/Libbox" */,
 				3A2E87F02ED5A91100644195 /* XCLocalSwiftPackageReference "Frameworks/Runestone" */,
 				3A2E87F92ED5ABCF00644195 /* XCLocalSwiftPackageReference "Frameworks/TreeSitterJSON5" */,
 				3ACE5E012EE1A91100644196 /* XCRemoteSwiftPackageReference "CodeEditSourceEditor" */,
@@ -4052,6 +4052,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Frameworks/TreeSitterJSON5;
 		};
+		5F636A2EAD2F5F5072C4BC26 /* XCLocalSwiftPackageReference "Frameworks/Libbox" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Frameworks/Libbox;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -4202,6 +4206,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 3AFE5E012FF1A00100C0FFE1 /* XCRemoteSwiftPackageReference "swift-perception" */;
 			productName = Perception;
+		};
+		EC5082D19144AFE2B901E5D8 /* Libbox */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5F636A2EAD2F5F5072C4BC26 /* XCLocalSwiftPackageReference "Frameworks/Libbox" */;
+			productName = Libbox;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

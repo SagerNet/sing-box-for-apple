@@ -12,18 +12,18 @@ public struct STUNTestView: View {
 
     private func natMappingColor(_ value: Int32) -> Color {
         switch value {
-        case LibboxNATMappingEndpointIndependent: .green
-        case LibboxNATMappingAddressDependent: .yellow
-        case LibboxNATMappingAddressAndPortDependent: .red
+        case NATMappingEndpointIndependent: .green
+        case NATMappingAddressDependent: .yellow
+        case NATMappingAddressAndPortDependent: .red
         default: .primary
         }
     }
 
     private func natFilteringColor(_ value: Int32) -> Color {
         switch value {
-        case LibboxNATFilteringEndpointIndependent: .green
-        case LibboxNATFilteringAddressDependent: .yellow
-        case LibboxNATFilteringAddressAndPortDependent: .red
+        case NATFilteringEndpointIndependent: .green
+        case NATFilteringAddressDependent: .yellow
+        case NATFilteringAddressAndPortDependent: .red
         default: .primary
         }
     }
@@ -89,22 +89,22 @@ public struct STUNTestView: View {
                 if viewModel.phase >= 0 {
                     Section("Results") {
                         FormTextItem("External Address", "network") {
-                            resultValue(viewModel.externalAddr.isEmpty ? nil : viewModel.externalAddr, active: viewModel.phase == LibboxSTUNPhaseBinding)
+                            resultValue(viewModel.externalAddr.isEmpty ? nil : viewModel.externalAddr, active: viewModel.phase == STUNPhaseBinding)
                         }
                         FormTextItem("Latency", "timer") {
-                            resultValue(viewModel.latencyMs > 0 ? "\(viewModel.latencyMs) ms" : nil, active: viewModel.phase == LibboxSTUNPhaseBinding)
+                            resultValue(viewModel.latencyMs > 0 ? "\(viewModel.latencyMs) ms" : nil, active: viewModel.phase == STUNPhaseBinding)
                         }
-                        if viewModel.phase == LibboxSTUNPhaseDone, !viewModel.natTypeSupported {
+                        if viewModel.phase == STUNPhaseDone, !viewModel.natTypeSupported {
                             FormTextItem("NAT Type Detection", "exclamationmark.triangle") {
                                 Text("Not supported by server")
                             }
                         } else {
                             FormTextItem("NAT Mapping", "arrow.left.arrow.right") {
-                                resultValue(viewModel.natMapping > 0 ? LibboxFormatNATMapping(viewModel.natMapping) : nil, active: viewModel.phase == LibboxSTUNPhaseNATMapping)
+                                resultValue(viewModel.natMapping > 0 ? formatNATMapping(viewModel.natMapping) : nil, active: viewModel.phase == STUNPhaseNATMapping)
                                     .foregroundStyle(viewModel.natMapping > 0 ? natMappingColor(viewModel.natMapping) : .primary)
                             }
                             FormTextItem("NAT Filtering", "line.3.horizontal.decrease") {
-                                resultValue(viewModel.natFiltering > 0 ? LibboxFormatNATFiltering(viewModel.natFiltering) : nil, active: viewModel.phase == LibboxSTUNPhaseNATFiltering)
+                                resultValue(viewModel.natFiltering > 0 ? formatNATFiltering(viewModel.natFiltering) : nil, active: viewModel.phase == STUNPhaseNATFiltering)
                                     .foregroundStyle(viewModel.natFiltering > 0 ? natFilteringColor(viewModel.natFiltering) : .primary)
                             }
                         }

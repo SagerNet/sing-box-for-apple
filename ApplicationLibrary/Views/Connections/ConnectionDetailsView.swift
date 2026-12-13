@@ -1,11 +1,10 @@
 import Foundation
 import Libbox
-import Library
 import SwiftUI
 
 public struct ConnectionDetailsView: View {
-    private let connection: LibboxConnection
-    public init(_ connection: LibboxConnection) {
+    private let connection: Libbox.Connection
+    public init(_ connection: Libbox.Connection) {
         self.connection = connection
     }
 
@@ -16,8 +15,8 @@ public struct ConnectionDetailsView: View {
             if let closedAt = connection.closedDate {
                 FormTextItem("Closed At", closedAt.myFormat)
             }
-            FormTextItem("Uplink", LibboxFormatBytes(connection.uplinkTotal))
-            FormTextItem("Downlink", LibboxFormatBytes(connection.downlinkTotal))
+            FormTextItem("Uplink", formatBytes(connection.uplinkTotal))
+            FormTextItem("Downlink", formatBytes(connection.downlinkTotal))
             Section("Metadata") {
                 FormTextItem("Inbound", connection.inbound)
                 FormTextItem("Inbound Type", connection.inboundType)
@@ -42,9 +41,8 @@ public struct ConnectionDetailsView: View {
                 }
                 FormTextItem("Outbound", connection.outbound)
                 FormTextItem("Outbound Type", connection.outboundType)
-                let chain = connection.chain()!.toArray()
-                if chain.count > 1 {
-                    FormTextItem("Chain", chain.reversed().joined(separator: "/"))
+                if connection.chain.count > 1 {
+                    FormTextItem("Chain", connection.chain.reversed().joined(separator: "/"))
                 }
             }
         }

@@ -116,7 +116,7 @@ public struct CrashReportListView: View {
             Form {
                 Section("Application") {
                     Button("Go Crash") {
-                        LibboxTriggerGoPanic()
+                        triggerGoPanic()
                     }
                     Button("Native Crash") {
                         DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(200)) {
@@ -127,13 +127,13 @@ public struct CrashReportListView: View {
                         Thread.sleep(forTimeInterval: 5)
                     }
                     Button("Hang (Go)") {
-                        LibboxTriggerGoHang(5)
+                        triggerGoHang(5)
                     }
                 }
                 if let profile = environments.extensionProfile, profile.status.isConnectedStrict {
                     Section("NetworkExtension") {
                         Button("Go Crash") {
-                            try? LibboxNewStandaloneCommandClient()?.triggerGoCrash()
+                            try? newStandaloneCommandClient()?.triggerGoCrash()
                             dismiss()
                             Task {
                                 try? await Task.sleep(nanoseconds: NSEC_PER_SEC)
@@ -141,7 +141,7 @@ public struct CrashReportListView: View {
                             }
                         }
                         Button("Native Crash") {
-                            try? LibboxNewStandaloneCommandClient()?.triggerNativeCrash()
+                            try? newStandaloneCommandClient()?.triggerNativeCrash()
                             dismiss()
                             Task {
                                 try? await Task.sleep(nanoseconds: NSEC_PER_SEC)
@@ -169,14 +169,14 @@ public struct CrashReportListView: View {
                 if profile.status.isConnectedStrict {
                     Menu("NetworkExtension") {
                         Button("Go Crash") {
-                            try? LibboxNewStandaloneCommandClient()?.triggerGoCrash()
+                            try? newStandaloneCommandClient()?.triggerGoCrash()
                             Task {
                                 try? await Task.sleep(nanoseconds: NSEC_PER_SEC)
                                 await environments.crashReportManager.refresh()
                             }
                         }
                         Button("Native Crash") {
-                            try? LibboxNewStandaloneCommandClient()?.triggerNativeCrash()
+                            try? newStandaloneCommandClient()?.triggerNativeCrash()
                             Task {
                                 try? await Task.sleep(nanoseconds: NSEC_PER_SEC)
                                 await environments.crashReportManager.refresh()
@@ -246,7 +246,7 @@ public struct CrashReportListView: View {
                             Menu {
                                 Menu("Application") {
                                     Button("Go Crash") {
-                                        LibboxTriggerGoPanic()
+                                        triggerGoPanic()
                                     }
                                     Button("Native Crash") {
                                         DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(200)) {
@@ -257,7 +257,7 @@ public struct CrashReportListView: View {
                                         Thread.sleep(forTimeInterval: 5)
                                     }
                                     Button("Hang (Go)") {
-                                        LibboxTriggerGoHang(5)
+                                        triggerGoHang(5)
                                     }
                                 }
                                 if let profile = environments.extensionProfile {

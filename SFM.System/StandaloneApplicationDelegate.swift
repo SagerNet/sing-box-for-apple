@@ -5,9 +5,9 @@ import Library
 import MacLibrary
 
 class StandaloneApplicationDelegate: ApplicationDelegate {
-    func applicationWillFinishLaunching(_: Notification) {
+    func applicationWillFinishLaunching(_: Foundation.Notification) {
         Variant.useSystemExtension = true
-        LibboxSetXPCDialer(CommandXPCDialer.shared)
+        setXPCDialer(CommandXPCDialer.shared)
         Task {
             await setupSystemExtension()
             await HelperServiceManager.updateRootHelperIfNeeded()

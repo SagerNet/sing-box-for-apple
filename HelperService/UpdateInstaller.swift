@@ -83,7 +83,7 @@ enum UpdateInstaller {
             throw serviceError("update package has no version")
         }
         let installedVersion = Bundle.main.version
-        guard LibboxCompareSemver(packageVersion, installedVersion) else {
+        guard compareSemver(packageVersion, installedVersion) else {
             throw serviceError("update package \(packageVersion) is not newer than installed \(installedVersion)")
         }
     }

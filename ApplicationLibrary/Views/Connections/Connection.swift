@@ -6,17 +6,16 @@ import Perception
 @Perceptible
 public final class Connection: Identifiable {
     public nonisolated let id: String
-    private(set) var value: LibboxConnection
+    private(set) var value: Libbox.Connection
 
-    init(id: String, value: LibboxConnection) {
-        self.id = id
+    init(_ value: Libbox.Connection) {
+        id = value.id
         self.value = value
     }
 
-    func update(_ value: LibboxConnection) {
+    func update(_ value: Libbox.Connection) {
         let previous = self.value
-        guard previous.closedAt == 0 else { return }
-        if value.closedAt != 0 ||
+        if previous.closedAt != value.closedAt ||
             previous.uplink != value.uplink ||
             previous.downlink != value.downlink ||
             previous.uplinkTotal != value.uplinkTotal ||
@@ -27,7 +26,7 @@ public final class Connection: Identifiable {
     }
 }
 
-extension LibboxConnection {
+extension Libbox.Connection {
     var createdDate: Date {
         Date(timeIntervalSince1970: Double(createdAt) / 1000)
     }
@@ -52,7 +51,7 @@ struct ConnectionSearchTerm {
         }
     }
 
-    func matches(_ connection: LibboxConnection) -> Bool {
+    func matches(_ connection: Libbox.Connection) -> Bool {
         switch field {
         case "network":
             return connection.network == value

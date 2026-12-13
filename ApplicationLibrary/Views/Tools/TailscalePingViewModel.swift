@@ -18,7 +18,7 @@ public final class TailscalePingViewModel: BaseViewModel {
     public var latencyHistory: [CGFloat] = []
 
     private let maxHistorySize = 30
-    @PerceptionIgnored private var pingSession: LibboxTailscalePingSession?
+    @PerceptionIgnored private var pingSession: TailscalePingSession?
 
     public func start(endpointTag: String, peerIP: String) {
         latencyHistory = []
@@ -31,14 +31,22 @@ public final class TailscalePingViewModel: BaseViewModel {
         Task { [weak self] in
             do {
                 let session = try await Task.detached {
-                    try CommandTarget.standaloneClient().startTailscalePing(endpointTag, peerIP: peerIP, handler: handler)
+                    try CommandTarget.standaloneClient().startTailscalePing(endpointTag, peerIP, handler)
                 }.value
-                self?.pingSession = session
+                guard let self, self.isRunning else {
+                    try? session?.close()
+                    return
+                }
+                self.pingSession = session
             } catch {
                 guard let self else { return }
                 self.isRunning = false
             }
         }
+    }
+
+    deinit {
+        try? pingSession?.close()
     }
 
     public func stop() {
@@ -54,39 +62,32 @@ public final class TailscalePingViewModel: BaseViewModel {
         }
     }
 
-    private final class PingHandler: NSObject, LibboxTailscalePingHandlerProtocol, @unchecked Sendable {
+    private final class PingHandler: TailscalePingHandler, @unchecked Sendable {
         private weak var viewModel: TailscalePingViewModel?
 
         init(_ viewModel: TailscalePingViewModel?) {
             self.viewModel = viewModel
         }
 
-        func onPingResult(_ result: LibboxTailscalePingResult?) {
-            guard let result else { return }
-            let latencyMs = result.latencyMs
-            let isDirect = result.isDirect
-            let derpRegionCode = result.derpRegionCode
-            let endpoint = result.endpoint
-            let peerRelay = result.peerRelay
-            let error = result.error
+        func onPingResult(_ result: TailscalePingResult) {
             DispatchQueue.main.async { [self] in
                 guard let viewModel, viewModel.isRunning else { return }
-                if !error.isEmpty {
-                    viewModel.pingError = error
+                if !result.error.isEmpty {
+                    viewModel.pingError = result.error
                     return
                 }
-                viewModel.latencyMs = latencyMs
-                viewModel.isDirect = isDirect
-                viewModel.derpRegionCode = derpRegionCode
-                viewModel.endpoint = endpoint
-                viewModel.peerRelay = peerRelay
+                viewModel.latencyMs = result.latencyMs
+                viewModel.isDirect = result.isDirect
+                viewModel.derpRegionCode = result.derpRegionCode
+                viewModel.endpoint = result.endpoint
+                viewModel.peerRelay = result.peerRelay
                 viewModel.pingError = ""
                 viewModel.hasResult = true
-                viewModel.appendLatency(latencyMs)
+                viewModel.appendLatency(result.latencyMs)
             }
         }
 
-        func onError(_: String?) {
+        func onError(_: String) {
             DispatchQueue.main.async { [self] in
                 guard let viewModel, viewModel.isRunning else { return }
                 viewModel.isRunning = false

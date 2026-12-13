@@ -182,7 +182,7 @@ extension IOSRootHelperService: ShellHelperProtocol {
             ]))
             return
         }
-        let options = LibboxBridgeOptions()
+        let options = newBridgeOptions()
         options.bridgeName = bridgeName
         options.mtu = mtu
         options.inet4Port = inet4Port

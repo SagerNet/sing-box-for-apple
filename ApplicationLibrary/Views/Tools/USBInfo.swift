@@ -66,10 +66,10 @@ func usbClassTriplet(_ deviceClass: Int32, _ subClass: Int32, _ deviceProtocol: 
 
 func usbBackendLabel(_ backend: Int32) -> String? {
     switch backend {
-    case LibboxUSBBackendLinuxSysfs: return "linux-sysfs"
-    case LibboxUSBBackendDynamic: return "dynamic"
-    case LibboxUSBBackendDarwinIOKit: return "darwin-iokit"
-    case LibboxUSBBackendWindowsVBoxUSB: return "windows-vboxusb"
+    case USBBackendLinuxSysfs: return "linux-sysfs"
+    case USBBackendDynamic: return "dynamic"
+    case USBBackendDarwinIOKit: return "darwin-iokit"
+    case USBBackendWindowsVBoxUSB: return "windows-vboxusb"
     default: return nil
     }
 }
@@ -81,32 +81,26 @@ struct USBDeviceStatePresentation {
 
 func usbDeviceState(_ state: Int32) -> USBDeviceStatePresentation {
     switch state {
-    case LibboxUSBDeviceStateIdle:
+    case USBDeviceStateIdle:
         return USBDeviceStatePresentation(label: "Idle", color: .green)
-    case LibboxUSBDeviceStateAttached:
+    case USBDeviceStateAttached:
         return USBDeviceStatePresentation(label: "Attached", color: .orange)
-    case LibboxUSBDeviceStateUnavailable:
+    case USBDeviceStateUnavailable:
         return USBDeviceStatePresentation(label: "Unavailable", color: .red)
     default:
         return USBDeviceStatePresentation(label: "Unknown", color: Color(.systemGray))
     }
 }
 
-extension LibboxUSBSharedDeviceInterfaceIteratorProtocol {
+extension [USBSharedDeviceInterface] {
     func toInterfaceDataArray() -> [USBInterfaceData] {
-        var interfaces: [USBInterfaceData] = []
-        var index = 0
-        while hasNext() {
-            if let iface = next() {
-                interfaces.append(USBInterfaceData(
-                    id: index,
-                    interfaceClass: iface.interfaceClass,
-                    interfaceSubClass: iface.interfaceSubClass,
-                    interfaceProtocol: iface.interfaceProtocol
-                ))
-                index += 1
-            }
+        enumerated().map { index, iface in
+            USBInterfaceData(
+                id: index,
+                interfaceClass: iface.interfaceClass,
+                interfaceSubClass: iface.interfaceSubClass,
+                interfaceProtocol: iface.interfaceProtocol
+            )
         }
-        return interfaces
     }
 }
