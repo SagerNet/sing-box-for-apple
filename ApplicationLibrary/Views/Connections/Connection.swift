@@ -35,38 +35,3 @@ extension Libbox.Connection {
         closedAt > 0 ? Date(timeIntervalSince1970: Double(closedAt) / 1000) : nil
     }
 }
-
-struct ConnectionSearchTerm {
-    private let field: String?
-    private let value: String
-
-    init(_ term: String) {
-        let parts = term.components(separatedBy: ":")
-        if parts.count == 2 {
-            field = parts[0]
-            value = parts[1]
-        } else {
-            field = nil
-            value = term
-        }
-    }
-
-    func matches(_ connection: Libbox.Connection) -> Bool {
-        switch field {
-        case "network":
-            return connection.network == value
-        case "inbound":
-            return connection.inbound.contains(value)
-        case "inbound.type":
-            return connection.inboundType == value
-        case "source":
-            return connection.source.contains(value)
-        case "destination":
-            return connection.destination.contains(value)
-        case nil:
-            return connection.destination.contains(value) || connection.domain.contains(value)
-        default:
-            return false
-        }
-    }
-}
