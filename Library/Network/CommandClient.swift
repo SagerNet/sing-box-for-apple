@@ -128,6 +128,7 @@ public class CommandClient {
 
     public var connectionStateFilter = ConnectionStateFilter.active
     public var connectionSort = ConnectionSort.byDate
+    public var connectionSearch = ""
     public var connections: [Connection]?
     @PerceptionIgnored private lazy var connectionQueue = DispatchQueue(label: "CommandClient.connections", qos: .userInitiated)
     @PerceptionIgnored private var connectionsStore: Connections?
@@ -295,24 +296,16 @@ public class CommandClient {
         let token = activeConnectionToken
         let state = connectionStateFilter
         let sort = connectionSort
+        let search = connectionSearch
         connectionQueue.async {
             if let events {
                 store.applyEvents(events)
-            } else {
-                store.filterState(Int32(state.rawValue))
             }
-            switch sort {
-            case .byDate:
-                store.sortByDate()
-            case .byTraffic:
-                store.sortByTraffic()
-            case .byTrafficTotal:
-                store.sortByTrafficTotal()
-            }
-            let snapshot = store.list()
+            let snapshot = store.query(Int32(state.rawValue), Int32(sort.rawValue), search, 0).items
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.activeConnectionToken == token,
-                      self.connectionStateFilter == state, self.connectionSort == sort else { return }
+                      self.connectionStateFilter == state, self.connectionSort == sort,
+                      self.connectionSearch == search else { return }
                 self.connections = snapshot
             }
         }
@@ -554,7 +547,6 @@ public class CommandClient {
                     store = existing
                 } else {
                     store = newConnections()!
-                    store.filterState(Int32(commandClient.connectionStateFilter.rawValue))
                     commandClient.connectionsStore = store
                 }
                 commandClient.updateConnections(store, events: events)
