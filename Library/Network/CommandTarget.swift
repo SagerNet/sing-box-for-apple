@@ -30,18 +30,13 @@ public enum CommandTarget {
     }
 
     public static func libboxOptions(_ server: RemoteServer) -> RemoteConnectionOptions {
-        let options = newRemoteConnectionOptions()
-        options.url = RemoteServer.connectURL(server.url)
-        options.secret = server.secret
-        return options
+        RemoteConnectionOptions(url: RemoteServer.connectURL(server.url), secret: server.secret)
     }
 
     /// One-shot reachability probe for a draft (unsaved) server. Dials over the network
     /// and blocks until the probe completes, so it must run off the main thread.
     public static func probe(url: String, secret: String) -> Bool {
-        let options = newRemoteConnectionOptions()
-        options.url = RemoteServer.connectURL(url)
-        options.secret = secret
+        let options = RemoteConnectionOptions(url: RemoteServer.connectURL(url), secret: secret)
         guard let client = try? newStandaloneRemoteCommandClient(options) else {
             return false
         }

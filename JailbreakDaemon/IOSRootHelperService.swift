@@ -182,12 +182,15 @@ extension IOSRootHelperService: ShellHelperProtocol {
             ]))
             return
         }
-        let options = newBridgeOptions()
-        options.bridgeName = bridgeName
-        options.mtu = mtu
-        options.inet4Port = inet4Port
-        options.inet6Port = inet6Port
-        options.interface = interfaceName
+        let options = BridgeOptions(
+            bridgeName: bridgeName,
+            mtu: mtu,
+            inet4Port: inet4Port,
+            inet6Port: inet6Port,
+            interface: interfaceName,
+            ruleIndex: 0,
+            routeTable: 0
+        )
         do {
             let (handle, session) = try bridgeSessionManager.create(owner: ObjectIdentifier(currentConnection), options: options)
             logger.info("createBridgeService: \(session.name(), privacy: .public)")

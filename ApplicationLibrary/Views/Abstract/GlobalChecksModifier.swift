@@ -25,10 +25,10 @@ public struct GlobalChecksModifier: ViewModifier {
                     handleImportProfile()
                     handleImportRemoteProfile()
                 }
-                .onChangeCompat(of: importProfile.wrappedValue.map(ObjectIdentifier.init)) { _ in
+                .onChangeCompat(of: importProfile.wrappedValue != nil) { _ in
                     Task { @MainActor in handleImportProfile() }
                 }
-                .onChangeCompat(of: importRemoteProfile.wrappedValue.map(ObjectIdentifier.init)) { _ in
+                .onChangeCompat(of: importRemoteProfile.wrappedValue != nil) { _ in
                     Task { @MainActor in handleImportRemoteProfile() }
                 }
                 .task { [environments] in

@@ -264,10 +264,7 @@ public struct NewProfileMenuView: View {
 
         private func handleQRCodeString(_ string: String) {
             do {
-                guard let remoteProfile = try parseRemoteProfileImportLink(string) else {
-                    alert = AlertState(errorMessage: String(localized: "The QR code does not contain a valid profile import link."))
-                    return
-                }
+                let remoteProfile = try parseRemoteProfileImportLink(string)
                 importRequest = NewProfileView.ImportRequest(name: remoteProfile.name, url: remoteProfile.url)
             } catch {
                 alert = AlertState(action: "parse QR code profile link", error: error)

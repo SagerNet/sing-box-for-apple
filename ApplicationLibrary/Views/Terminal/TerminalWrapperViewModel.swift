@@ -139,16 +139,18 @@
             }
             terminalState = state
 
-            let options = newTailscaleSSHOptions()
-            options.endpointTag = presentedSession.endpointTag
-            options.peerAddress = presentedSession.peerAddress
-            options.username = presentedSession.username
-            options.terminalType = presentedSession.terminalType
-            options.columns = 80
-            options.rows = 24
-
-            options.hostKeys = presentedSession.hostKeys
-            options.forwardAgent = presentedSession.forwardAgent
+            let options = TailscaleSSHOptions(
+                endpointTag: presentedSession.endpointTag,
+                peerAddress: presentedSession.peerAddress,
+                username: presentedSession.username,
+                terminalType: presentedSession.terminalType,
+                columns: 80,
+                rows: 24,
+                widthPixels: 0,
+                heightPixels: 0,
+                hostKeys: presentedSession.hostKeys,
+                forwardAgent: presentedSession.forwardAgent
+            )
 
             let handler = SessionHandler(self)
             do {

@@ -72,10 +72,9 @@ public final class DashboardViewModel: BaseViewModel {
 
     public func reloadSystemProxy() async {
         do {
-            if let status = try newStandaloneCommandClient()!.getSystemProxyStatus() {
-                systemProxyAvailable = status.available
-                systemProxyEnabled = status.enabled
-            }
+            let status = try newStandaloneCommandClient()!.getSystemProxyStatus()
+            systemProxyAvailable = status.available
+            systemProxyEnabled = status.enabled
         } catch {
             logger.debug("reloadSystemProxy: \(error)")
         }

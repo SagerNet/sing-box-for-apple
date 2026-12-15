@@ -5,85 +5,33 @@ import UniformTypeIdentifiers
 
 public extension Profile {
     func toContent() throws -> ProfileContent {
-        let content = newProfileContent()
-        content.name = name
-        switch type {
-        case .local, .icloud:
-            content.type = ProfileTypeLocal
-        case .remote:
-            content.type = ProfileTypeRemote
-        }
-        content.config = try read()
-        if type == .remote {
-            content.remotePath = remoteURL!
-            content.autoUpdate = autoUpdate
-            content.autoUpdateInterval = autoUpdateInterval
-            if let lastUpdated {
-                content.lastUpdated = Int64(lastUpdated.timeIntervalSince1970 * 1000)
-            }
-        }
-        return content
+        try makeContent(config: read())
+    }
+
+    private func makeContent(config: String) -> ProfileContent {
+        let isRemote = type == .remote
+        return ProfileContent(
+            name: name,
+            type: isRemote ? ProfileTypeRemote : ProfileTypeLocal,
+            config: config,
+            remotePath: isRemote ? remoteURL! : "",
+            autoUpdate: isRemote && autoUpdate,
+            autoUpdateInterval: isRemote ? autoUpdateInterval : 0,
+            lastUpdated: isRemote ? lastUpdated.map { Int64($0.timeIntervalSince1970 * 1000) } ?? 0 : 0
+        )
     }
 
     func encodedContentDataAsync() async throws -> Data {
-        let name = name
-        let type = type
-        let remoteURL = remoteURL
-        let autoUpdate = autoUpdate
-        let autoUpdateInterval = autoUpdateInterval
-        let lastUpdated = lastUpdated
-
-        let config = try await readAsync()
+        let content = try await makeContent(config: readAsync())
         return await BlockingIO.run {
-            let content = newProfileContent()
-            content.name = name
-            switch type {
-            case .local, .icloud:
-                content.type = ProfileTypeLocal
-            case .remote:
-                content.type = ProfileTypeRemote
-            }
-            content.config = config
-            if type == .remote {
-                content.remotePath = remoteURL!
-                content.autoUpdate = autoUpdate
-                content.autoUpdateInterval = autoUpdateInterval
-                if let lastUpdated {
-                    content.lastUpdated = Int64(lastUpdated.timeIntervalSince1970 * 1000)
-                }
-            }
-            return content.encode()
+            encodeProfileContent(content)
         }
     }
 
     func generateShareFileAsync() async throws -> URL {
-        let name = name
-        let type = type
-        let remoteURL = remoteURL
-        let autoUpdate = autoUpdate
-        let autoUpdateInterval = autoUpdateInterval
-        let lastUpdated = lastUpdated
-
-        let config = try await readAsync()
+        let content = try await makeContent(config: readAsync())
         return try await BlockingIO.run {
-            let content = newProfileContent()
-            content.name = name
-            switch type {
-            case .local, .icloud:
-                content.type = ProfileTypeLocal
-            case .remote:
-                content.type = ProfileTypeRemote
-            }
-            content.config = config
-            if type == .remote {
-                content.remotePath = remoteURL!
-                content.autoUpdate = autoUpdate
-                content.autoUpdateInterval = autoUpdateInterval
-                if let lastUpdated {
-                    content.lastUpdated = Int64(lastUpdated.timeIntervalSince1970 * 1000)
-                }
-            }
-            return try content.generateShareFile()
+            try content.generateShareFile()
         }
     }
 
@@ -115,7 +63,7 @@ extension Profile: Transferable {
 
 public extension ProfileContent {
     static func from(_ data: Data) throws -> ProfileContent {
-        try decodeProfileContent(data)!
+        try decodeProfileContent(data)
     }
 
     @discardableResult
@@ -157,7 +105,7 @@ public extension ProfileContent {
         let shareDirectory = FilePath.cacheDirectory.appendingPathComponent("share", isDirectory: true)
         try FileManager.default.createDirectory(at: shareDirectory, withIntermediateDirectories: true)
         let shareFile = shareDirectory.appendingPathComponent("\(name).bpf")
-        try encode().write(to: shareFile)
+        try encodeProfileContent(self).write(to: shareFile)
         return shareFile
     }
 }
@@ -195,7 +143,7 @@ public struct TypedProfile: Transferable, Codable {
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
-        try container.encode(content.encode())
+        try container.encode(encodeProfileContent(content))
     }
 }
 
@@ -216,7 +164,7 @@ public extension UTType {
         public let filename: String
 
         public init(content: ProfileContent) {
-            data = content.encode()
+            data = encodeProfileContent(content)
             filename = "\(content.name).bpf"
         }
 
