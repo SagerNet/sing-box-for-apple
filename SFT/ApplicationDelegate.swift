@@ -31,10 +31,6 @@ class ApplicationDelegate: NSObject, UIApplicationDelegate {
     }
 
     private func setupService() async {
-        let options = newSetupOptions()
-        options.basePath = FilePath.sharedDirectory.relativePath
-        options.workingPath = FilePath.workingDirectory.relativePath
-        options.tempPath = FilePath.cacheDirectory.relativePath
         var port = await SharedPreferences.commandServerPort.get()
         var secret = await SharedPreferences.commandServerSecret.get()
         if port == 0 || secret.isEmpty {
@@ -51,12 +47,11 @@ class ApplicationDelegate: NSObject, UIApplicationDelegate {
             await SharedPreferences.commandServerPort.set(port)
             await SharedPreferences.commandServerSecret.set(secret)
         }
-        options.commandServerListenPort = port
-        options.commandServerSecret = secret
-        options.crashReportSource = "Application"
-        options.appVersion = Bundle.application.versionNumber
-        options.appMarketingVersion = Bundle.application.version
-        options.platformMetadata = PlatformMetadata.json()
+        let options = SetupOptions(
+            crashReportSource: "Application",
+            commandServerListenPort: port,
+            commandServerSecret: secret
+        )
         await BlockingIO.run {
             do {
                 try Libbox.setup(options)

@@ -1,16 +1,45 @@
 import Foundation
 import Libbox
 
+public extension SetupOptions {
+    init(
+        basePath: String = FilePath.sharedDirectory.relativePath,
+        workingPath: String = FilePath.workingDirectory.relativePath,
+        tempPath: String = FilePath.cacheDirectory.relativePath,
+        crashReportSource: String,
+        platformMetadata: String = PlatformMetadata.json(),
+        commandServerListenPort: Int32 = 0,
+        commandServerSecret: String = "",
+        logMaxLines: Int = 0,
+        debug: Bool = false,
+        oomKillerEnabled: Bool = false,
+        oomKillerDisabled: Bool = false,
+        oomMemoryLimit: Int64 = 0,
+        powerReportEnabled: Bool = false
+    ) {
+        self.init(
+            basePath: basePath,
+            workingPath: workingPath,
+            tempPath: tempPath,
+            fixAndroidStack: false,
+            commandServerListenPort: commandServerListenPort,
+            commandServerSecret: commandServerSecret,
+            logMaxLines: logMaxLines,
+            debug: debug,
+            crashReportSource: crashReportSource,
+            appVersion: Bundle.application.versionNumber,
+            appMarketingVersion: Bundle.application.version,
+            oomKillerEnabled: oomKillerEnabled,
+            oomKillerDisabled: oomKillerDisabled,
+            oomMemoryLimit: oomMemoryLimit,
+            powerReportEnabled: powerReportEnabled,
+            platformMetadata: platformMetadata
+        )
+    }
+}
+
 public enum ServiceSetup {
     public static func apply(crashReportSource: String) throws {
-        let options = newSetupOptions()
-        options.basePath = FilePath.sharedDirectory.relativePath
-        options.workingPath = FilePath.workingDirectory.relativePath
-        options.tempPath = FilePath.cacheDirectory.relativePath
-        options.crashReportSource = crashReportSource
-        options.appVersion = Bundle.application.versionNumber
-        options.appMarketingVersion = Bundle.application.version
-        options.platformMetadata = PlatformMetadata.json()
-        try setup(options)
+        try setup(SetupOptions(crashReportSource: crashReportSource))
     }
 }

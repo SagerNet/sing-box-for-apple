@@ -112,19 +112,15 @@
             }
         }
 
-        public func readWIFIState() -> WIFIState? {
-            var state: WIFIState?
-            do {
-                try call("readWIFIState") { proxy, reply in
-                    proxy.getWIFIState { ssid, bssid, error in
-                        if let ssid, let bssid {
-                            state = newWIFIState(ssid, bssid)
-                        }
-                        reply(error)
+        public func readWIFIState() -> WIFIState {
+            var state = WIFIState(ssid: "", bssid: "")
+            try? call("readWIFIState") { proxy, reply in
+                proxy.getWIFIState { ssid, bssid, error in
+                    if let ssid, let bssid {
+                        state = WIFIState(ssid: ssid, bssid: bssid)
                     }
+                    reply(error)
                 }
-            } catch {
-                return nil
             }
             return state
         }
