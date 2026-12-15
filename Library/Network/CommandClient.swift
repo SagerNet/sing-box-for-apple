@@ -121,7 +121,7 @@ public class CommandClient {
     /// subscribing (even when it is empty), so until it arrives an empty buffer
     /// means "still loading", not "no logs".
     public private(set) var initialLogsReceived = false
-    public var defaultLogLevel = 0
+    public var defaultLogLevel = LogLevel.info.rawValue
     public var selectedLogLevel: Int?
     public var clashModeList: [String]
     public var clashMode: String

@@ -105,10 +105,7 @@ public final class OpenVPNStatusViewModel: BaseViewModel {
     ) async -> String? {
         do {
             try await Task.detached {
-                let response = newOpenVPNChallengeResponse()
-                response.username = username
-                response.password = password
-                response.secret = secret
+                let response = OpenVPNChallengeResponse(username: username, password: password, secret: secret)
                 try CommandTarget.standaloneClient().submitOpenVPNChallengeResponse(endpointTag, challengeID, response)
             }.value
             return nil

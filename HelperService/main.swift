@@ -10,16 +10,13 @@ reinstallCrashSignalHandlers()
 
 let pendingCrashLogs = RootHelperService.readCrashLogFiles()
 
-let setupOptions = newSetupOptions()
-setupOptions.basePath = WorkingDirectoryManager.helperBasePath
-setupOptions.workingPath = WorkingDirectoryManager.helperWorkingDirectoryPath
-setupOptions.tempPath = WorkingDirectoryManager.helperTempDirectoryPath
-setupOptions.crashReportSource = "RootHelper"
-setupOptions.appVersion = Bundle.application.versionNumber
-setupOptions.appMarketingVersion = Bundle.application.version
-setupOptions.platformMetadata = PlatformMetadata.json()
 do {
-    try setup(setupOptions)
+    try setup(SetupOptions(
+        basePath: WorkingDirectoryManager.helperBasePath,
+        workingPath: WorkingDirectoryManager.helperWorkingDirectoryPath,
+        tempPath: WorkingDirectoryManager.helperTempDirectoryPath,
+        crashReportSource: "RootHelper"
+    ))
 } catch {
     NSLog("setup service error: \(error.localizedDescription)")
 }

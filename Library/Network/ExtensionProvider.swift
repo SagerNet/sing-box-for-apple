@@ -225,36 +225,39 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         } catch {
             throw ExtensionStartupError("(packet-tunnel) error: persist start options: \(error.localizedDescription)")
         }
-        let options = newSetupOptions()
-        options.basePath = basePath
-        options.workingPath = workingPath
-        options.tempPath = tempPath
-
-        options.logMaxLines = 3000
-        options.debug = Variant.inDebug
-        options.crashReportSource = "NetworkExtension"
-        options.appVersion = Bundle.application.versionNumber
-        options.appMarketingVersion = Bundle.application.version
-        options.platformMetadata = platformMetadata()
-
         #if os(tvOS)
-            if let port = effectiveOptions["commandServerPort"] as? NSNumber {
-                options.commandServerListenPort = port.int32Value
-            }
-            if let secret = effectiveOptions["commandServerSecret"] as? String {
-                options.commandServerSecret = secret
-            }
+            let commandServerListenPort = (effectiveOptions["commandServerPort"] as? NSNumber)?.int32Value ?? 0
+            let commandServerSecret = effectiveOptions["commandServerSecret"] as? String ?? ""
+        #else
+            let commandServerListenPort: Int32 = 0
+            let commandServerSecret = ""
         #endif
 
         #if os(macOS)
-            options.oomKillerEnabled = (effectiveOptions["oomKillerEnabled"] as? NSNumber)?.boolValue ?? false
+            let oomKillerEnabled = (effectiveOptions["oomKillerEnabled"] as? NSNumber)?.boolValue ?? false
             let oomMemoryLimitMB = (effectiveOptions["oomMemoryLimitMB"] as? NSNumber)?.int64Value ?? 0
-            options.oomMemoryLimit = oomMemoryLimitMB * 1024 * 1024
-            options.oomKillerDisabled = !((effectiveOptions["oomKillerKillConnections"] as? NSNumber)?.boolValue ?? false)
+            let oomKillerDisabled = !((effectiveOptions["oomKillerKillConnections"] as? NSNumber)?.boolValue ?? false)
         #else
-            options.oomKillerEnabled = true
+            let oomKillerEnabled = true
+            let oomMemoryLimitMB: Int64 = 0
+            let oomKillerDisabled = false
         #endif
-        options.powerReportEnabled = (effectiveOptions["powerReportEnabled"] as? NSNumber)?.boolValue ?? false
+
+        let options = SetupOptions(
+            basePath: basePath,
+            workingPath: workingPath,
+            tempPath: tempPath,
+            crashReportSource: "NetworkExtension",
+            platformMetadata: platformMetadata(),
+            commandServerListenPort: commandServerListenPort,
+            commandServerSecret: commandServerSecret,
+            logMaxLines: 3000,
+            debug: Variant.inDebug,
+            oomKillerEnabled: oomKillerEnabled,
+            oomKillerDisabled: oomKillerDisabled,
+            oomMemoryLimit: oomMemoryLimitMB * 1024 * 1024,
+            powerReportEnabled: (effectiveOptions["powerReportEnabled"] as? NSNumber)?.boolValue ?? false
+        )
 
         do {
             try setup(options)
@@ -332,9 +335,8 @@ open class ExtensionProvider: NEPacketTunnelProvider {
             throw ExtensionStartupError("(packet-tunnel) error: missing configContent in tunnel options")
         }
 
-        let options = newOverrideOptions()
         do {
-            try commandServer.startOrReloadService(configContent, options)
+            try commandServer.startOrReloadService(configContent, OverrideOptions(autoRedirect: false, includePackage: [], excludePackage: []))
         } catch {
             throw ExtensionStartupError("(packet-tunnel) error: start service: \(error.localizedDescription)")
         }

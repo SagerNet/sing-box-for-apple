@@ -70,9 +70,8 @@
                 }
                 switch Int(message[0]) {
                 case MessageTypeError:
-                    if let message = try decodeErrorMessage(message) {
-                        throw NSError(domain: "ImportProfileViewModel", code: 0, userInfo: [NSLocalizedDescriptionKey: String(localized: "Remote error: \(message.message)")])
-                    }
+                    let message = try decodeErrorMessage(message)
+                    throw NSError(domain: "ImportProfileViewModel", code: 0, userInfo: [NSLocalizedDescriptionKey: String(localized: "Remote error: \(message.message)")])
                 case MessageTypeProfileList:
                     let profiles = try decodeProfiles(message).filter { $0.type != ProfileTypeiCloud }
                     await MainActor.run { [self, profiles] in
@@ -81,7 +80,7 @@
                     }
                 case MessageTypeProfileContent:
                     let content = try decodeProfileContent(message)
-                    try await importProfile(content!, environments: environments)
+                    try await importProfile(content, environments: environments)
                     return
                 default:
                     throw NSError(domain: "ImportProfileViewModel", code: 0, userInfo: [NSLocalizedDescriptionKey: String(localized: "Unknown message type \(message[0])")])
@@ -94,12 +93,11 @@
                 return
             }
             connection.stateUpdateHandler = nil
-            let request = newProfileContentRequest()
-            request.profileID = profileID
+            let request = ProfileContentRequest(profileID: profileID)
             isImporting = true
             Task {
                 do {
-                    try await socket.write(request.encode())
+                    try await socket.write(encodeProfileContentRequest(request))
                 } catch {
                     isImporting = false
                     alert = AlertState(action: "request profile content from device", error: error)
