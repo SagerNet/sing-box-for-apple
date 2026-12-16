@@ -4060,7 +4060,7 @@
 			repositoryURL = "https://github.com/groue/GRDB.swift";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 7.11.1;
+				minimumVersion = 7.12.1;
 			};
 		};
 		3A4A020B2B53E3DC004EFB87 /* XCRemoteSwiftPackageReference "qrcode" */ = {
@@ -4068,7 +4068,7 @@
 			repositoryURL = "https://github.com/dagronf/qrcode.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 28.1.0;
+				minimumVersion = 29.0.0;
 			};
 		};
 		3A4CA8CA2F75381F009C36CA /* XCRemoteSwiftPackageReference "swift-markdown-ui" */ = {
@@ -4092,7 +4092,7 @@
 			repositoryURL = "https://github.com/christophhagen/BinaryCodable";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 4.0.0;
+				minimumVersion = 4.0.1;
 			};
 		};
 		3AC6CFCF2FC07CA200F5B0AE /* XCRemoteSwiftPackageReference "libghostty-spm" */ = {
@@ -4100,7 +4100,7 @@
 			repositoryURL = "https://github.com/Lakr233/libghostty-spm";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.2.2026100703;
+				minimumVersion = 2.2.2026121401;
 			};
 		};
 		3AC89DD32FCD9E3B002A14E8 /* XCRemoteSwiftPackageReference "DeviceKit" */ = {
