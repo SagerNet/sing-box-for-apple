@@ -210,7 +210,7 @@ public struct TailscalePeerView: View {
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #elseif os(macOS)
-                .navigationSubtitle(peer?.online == true ? String(localized: "Connected") : String(localized: "Not Connected"))
+                .navigationSubtitle(isSelf ? "" : (peer?.online == true ? String(localized: "Connected") : String(localized: "Not Connected")))
             #endif
                 .toolbar {
                     #if !os(macOS)
@@ -219,13 +219,15 @@ public struct TailscalePeerView: View {
                                 VStack(spacing: 4) {
                                     Text(peer.displayName)
                                         .font(.headline)
-                                    HStack(spacing: 4) {
-                                        Image(systemName: "circle.fill")
-                                            .font(.system(size: 6))
-                                            .foregroundStyle(peer.online ? .green : Color(.systemGray))
-                                        Text(peer.online ? "Connected" : "Not Connected")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
+                                    if !isSelf {
+                                        HStack(spacing: 4) {
+                                            Image(systemName: "circle.fill")
+                                                .font(.system(size: 6))
+                                                .foregroundStyle(peer.online ? .green : Color(.systemGray))
+                                            Text(peer.online ? "Connected" : "Not Connected")
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
                                     }
                                 }
                             }
