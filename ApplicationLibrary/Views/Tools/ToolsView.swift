@@ -10,8 +10,7 @@ public struct ToolsView: View {
     @EnvironmentModel private var tailscaleViewModel: TailscaleStatusViewModel
     @StateModel private var viewModel = SettingViewModel()
     @StateModel private var usbipViewModel = USBIPStatusViewModel()
-    @StateModel private var openConnectViewModel = OpenConnectStatusViewModel()
-    @StateModel private var openVPNViewModel = OpenVPNStatusViewModel()
+    @StateModel private var vpnViewModel = VPNStatusViewModel()
     #if os(macOS)
         @StateModel private var usbipProviderViewModel = USBIPProviderViewModel()
     #endif
@@ -36,8 +35,9 @@ public struct ToolsView: View {
     public var body: some View {
         WithPerceptionTracking {
             @Bindable var tailscaleViewModel = tailscaleViewModel
+            @Bindable var vpnViewModel = vpnViewModel
             FormView {
-                if !tailscaleViewModel.endpoints.isEmpty || !openConnectViewModel.endpoints.isEmpty || !openVPNViewModel.endpoints.isEmpty {
+                if !tailscaleViewModel.endpoints.isEmpty || !vpnViewModel.endpoints.isEmpty {
                     Section("Endpoints") {
                         ForEach(tailscaleViewModel.endpoints) { endpoint in
                             WithPerceptionTracking {
@@ -86,29 +86,12 @@ public struct ToolsView: View {
                                 #endif
                             }
                         }
-                        ForEach(openConnectViewModel.endpoints) { endpoint in
+                        ForEach(vpnViewModel.endpoints, id: \.endpointTag) { endpoint in
                             WithPerceptionTracking {
                                 FormNavigationLink {
-                                    OpenConnectEndpointView(viewModel: openConnectViewModel, endpointTag: endpoint.endpointTag)
+                                    VPNEndpointView(viewModel: vpnViewModel, endpointTag: endpoint.endpointTag)
                                 } label: {
-                                    if openConnectViewModel.endpoints.count == 1 {
-                                        Label("OpenConnect", systemImage: "network.badge.shield.half.filled")
-                                    } else {
-                                        Label("OpenConnect: \(endpoint.endpointTag)", systemImage: "network.badge.shield.half.filled")
-                                    }
-                                }
-                            }
-                        }
-                        ForEach(openVPNViewModel.endpoints) { endpoint in
-                            WithPerceptionTracking {
-                                FormNavigationLink {
-                                    OpenVPNEndpointView(viewModel: openVPNViewModel, endpointTag: endpoint.endpointTag)
-                                } label: {
-                                    if openVPNViewModel.endpoints.count == 1 {
-                                        Label("OpenVPN", systemImage: "network.badge.shield.half.filled")
-                                    } else {
-                                        Label("OpenVPN: \(endpoint.endpointTag)", systemImage: "network.badge.shield.half.filled")
-                                    }
+                                    Label(vpnViewModel.title(for: endpoint), systemImage: "network.badge.shield.half.filled")
                                 }
                             }
                         }
@@ -260,12 +243,12 @@ public struct ToolsView: View {
                 }
             }
             .modifier(ConnectionLifecycleObserver(profile: environments.extensionProfile, remoteServerID: environments.remoteServer?.id, onActive: { usbipViewModel.subscribe() }, onInactive: { usbipViewModel.cancel() }))
-            .modifier(ConnectionLifecycleObserver(profile: environments.extensionProfile, remoteServerID: environments.remoteServer?.id, onActive: { openConnectViewModel.subscribe() }, onInactive: { openConnectViewModel.cancel() }))
-            .modifier(ConnectionLifecycleObserver(profile: environments.extensionProfile, remoteServerID: environments.remoteServer?.id, onActive: { openVPNViewModel.subscribe() }, onInactive: { openVPNViewModel.cancel() }))
+            .modifier(ConnectionLifecycleObserver(profile: environments.extensionProfile, remoteServerID: environments.remoteServer?.id, onActive: { vpnViewModel.subscribe() }, onInactive: { vpnViewModel.cancel() }))
             #if os(macOS)
                 .modifier(ConnectionLifecycleObserver(profile: environments.extensionProfile, remoteServerID: environments.remoteServer?.id, onActive: { usbipProviderViewModel.start() }, onInactive: { usbipProviderViewModel.cancel() }))
             #endif
                 .alert($tailscaleViewModel.alert)
+                .alert($vpnViewModel.alert)
             #if os(iOS)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
