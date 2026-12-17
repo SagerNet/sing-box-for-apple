@@ -20869,6 +20869,316 @@
         }
       }
     },
+    "Code" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الرمز"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Код"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "কোড"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Codi"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kód"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kode"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Code"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Κωδικός"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Código"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Código"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "کد"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Koodi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Code"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Code"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "કોડ"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "קוד"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "कोड"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kôd"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kód"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kode"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Codice"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "コード"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Код"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ಕೋಡ್"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "코드"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kodas"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "കോഡ്"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "कोड"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kod"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kode"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Code"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "କୋଡ୍"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ਕੋਡ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kod"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Código"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Código"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Cod"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Код"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kód"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Koda"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kod"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "குறியீடு"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "కోడ్"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "รหัส"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kod"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Код"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "کوڈ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Mã"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "驗證碼"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "验证码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "驗證碼"
+          }
+        }
+      }
+    },
     "Conditions" : {
       "localizations" : {
         "ar" : {
@@ -50016,316 +50326,6 @@
         }
       }
     },
-    "Expires" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "تاريخ الانتهاء"
-          }
-        },
-        "bg" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Изтича"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "মেয়াদ শেষ"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Caduca"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Platnost do"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Udløber"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Ablauf"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Λήγει"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Caducidad"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Vencimiento"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "انقضا"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Vanhenee"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Expiration"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Expiration"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "સમાપ્તિ સમય"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "תפוגה"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "समाप्ति"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Istječe"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Lejárat"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Kedaluwarsa"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Scadenza"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "有効期限"
-          }
-        },
-        "kk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Жарамдылық мерзімі"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ಅವಧಿ ಮುಗಿಯುವುದು"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "만료"
-          }
-        },
-        "lt" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Galioja iki"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "കാലഹരണപ്പെടുന്നത്"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "कालबाह्य होण्याची वेळ"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Tamat Tempoh"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Utløper"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Verloopt"
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ମିଆଦ ଶେଷ"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ਮਿਆਦ ਸਮਾਪਤੀ"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Wygasa"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Expira em"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Expira"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Expiră"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Истекает"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Platnosť do"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Poteče"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Upphör"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "காலாவதியாகும் நேரம்"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "గడువు ముగింపు"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "หมดอายุ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Son Geçerlilik"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Діє до"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "میعاد ختم ہونے کی تاریخ"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Hết hạn"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "到期時間"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "过期时间"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "過期時間"
-          }
-        }
-      }
-    },
     "Expires %@" : {
       "localizations" : {
         "ar" : {
@@ -72201,6 +72201,316 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重啟應用後語言將生效。"
+          }
+        }
+      }
+    },
+    "Last Error" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "آخر خطأ"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Последна грешка"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "সর্বশেষ ত্রুটি"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Darrer error"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Poslední chyba"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Seneste fejl"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Letzter Fehler"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Τελευταίο σφάλμα"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Último error"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Último error"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "آخرین خطا"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Viimeisin virhe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dernière erreur"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dernière erreur"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "છેલ્લી ભૂલ"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "שגיאה אחרונה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "आख़िरी त्रुटि"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Zadnja pogreška"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Legutóbbi hiba"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kesalahan Terakhir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ultimo errore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "直近のエラー"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Соңғы қате"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ಕೊನೆಯ ದೋಷ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "마지막 오류"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Paskutinė klaida"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "അവസാന പിശക്"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "शेवटची त्रुटी"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ralat Terakhir"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Siste feil"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Laatste fout"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ଶେଷ ତ୍ରୁଟି"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ਆਖਰੀ ਗਲਤੀ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ostatni błąd"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Último Erro"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Último erro"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ultima eroare"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Последняя ошибка"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Posledná chyba"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Zadnja napaka"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Senaste fel"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "கடைசிப் பிழை"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "చివరి లోపం"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ข้อผิดพลาดล่าสุด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Son Hata"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Остання помилка"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "آخری نقص"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Lỗi gần nhất"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "上次錯誤"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "上次错误"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "上次錯誤"
           }
         }
       }
@@ -96421,17 +96731,315 @@
         }
       }
     },
-    "OpenConnect" : {
-      "shouldTranslate" : false
-    },
-    "OpenConnect: %@" : {
-      "shouldTranslate" : false
-    },
-    "OpenVPN" : {
-      "shouldTranslate" : false
-    },
-    "OpenVPN: %@" : {
-      "shouldTranslate" : false
+    "Open the login page on the device running sing-box." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "افتح صفحة تسجيل الدخول على الجهاز الذي يعمل عليه sing-box."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Отворете страницата за вход на устройството, на което работи sing-box."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "যে ডিভাইসে sing-box চলছে, সেখানে লগ ইন পৃষ্ঠাটি খুলুন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Obre la pàgina d’inici de sessió al dispositiu on s’executa sing-box."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Otevřete přihlašovací stránku na zařízení, na kterém běží sing-box."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Åbn loginsiden på den enhed, der kører sing-box."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Öffne die Anmeldeseite auf dem Gerät, auf dem sing-box ausgeführt wird."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ανοίξτε τη σελίδα σύνδεσης στη συσκευή όπου εκτελείται το sing-box."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Abre la página de inicio de sesión en el dispositivo que ejecuta sing-box."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Abre la página de inicio de sesión en el dispositivo que ejecuta sing-box."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "صفحه ورود را در دستگاهی که sing-box روی آن اجرا می‌شود باز کنید."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Avaa kirjautumissivu laitteella, jossa sing-box on käynnissä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ouvrez la page de connexion sur l’appareil qui exécute sing-box."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ouvrez la page de connexion sur l’appareil qui exécute sing-box."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "જે ડિવાઇસ પર sing-box ચાલી રહ્યું છે તેના પર લૉગિન પેજ ખોલો."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "יש לפתוח את דף ההתחברות במכשיר שבו פועל sing-box."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "जिस डिवाइस पर sing-box चल रहा है, उस पर लॉग इन पेज खोलें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Otvorite stranicu za prijavu na uređaju na kojem je pokrenut sing-box."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Nyissa meg a bejelentkezési oldalt azon az eszközön, amelyen a sing-box fut."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Buka halaman masuk di perangkat yang menjalankan sing-box."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Apri la pagina di accesso sul dispositivo su cui è in esecuzione sing-box."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "sing-boxを実行しているデバイスでログインページを開いてください。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Кіру бетін sing-box іске қосулы құрылғыда ашыңыз."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "sing-box ಚಾಲನೆಯಲ್ಲಿರುವ ಸಾಧನದಲ್ಲಿ ಲಾಗಿನ್ ಪುಟವನ್ನು ತೆರೆಯಿರಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "sing-box가 실행 중인 기기에서 로그인 페이지를 여십시오."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Atidarykite prisijungimo puslapį įrenginyje, kuriame veikia „sing-box”."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "sing-box പ്രവർത്തിക്കുന്ന ഡിവൈസിൽ ലോഗിൻ പേജ് തുറക്കൂ."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ज्या डिव्हाइसवर sing-box सुरू आहे त्यावर लॉगिन पेज उघडा."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Buka halaman log masuk pada peranti yang menjalankan sing-box."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Åpne påloggingssiden på enheten som kjører sing-box."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Open de inlogpagina op het apparaat waarop sing-box actief is."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ଯେଉଁ ଡିଭାଇସ୍‌ରେ sing-box ଚାଲୁଛି, ସେଥିରେ ଲଗ୍ ଇନ୍ ପୃଷ୍ଠା ଖୋଲନ୍ତୁ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ਜਿਸ ਡਿਵਾਈਸ 'ਤੇ sing-box ਚੱਲ ਰਿਹਾ ਹੈ, ਉਸ 'ਤੇ ਲੌਗਇਨ ਪੰਨਾ ਖੋਲ੍ਹੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Otwórz stronę logowania na urządzeniu, na którym działa sing-box."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Abra a página de início de sessão no dispositivo que está executando o sing-box."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Abra a página de início de sessão no dispositivo que está a executar o sing-box."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Deschideți pagina de autentificare pe dispozitivul pe care rulează sing-box."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Откройте страницу входа на устройстве, на котором работает sing-box."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Otvorte prihlasovaciu stránku v zariadení, v ktorom beží sing-box."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Odprite stran za prijavo v napravi, v kateri se izvaja sing-box."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Öppna inloggningssidan på enheten som kör sing-box."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "sing-box இயங்கும் சாதனத்தில் உள்நுழைவுப் பக்கத்தைத் திறக்கவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "sing-box రన్ అవుతున్న డివైజ్‌లో లాగిన్ పేజీని తెరవండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "เปิดหน้าเข้าสู่ระบบบนอุปกรณ์ที่กำลังใช้งาน sing-box"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Oturum açma sayfasını sing-box’ın çalıştığı aygıtta açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Відкрийте сторінку входу на пристрої, на якому працює sing-box."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "جس ڈیوائس پر sing-box چل رہا ہے، اس پر لاگ ان صفحہ کھولیں۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Mở trang đăng nhập trên thiết bị đang chạy sing-box."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "請在執行 sing-box 的裝置上開啟登入頁面。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "请在运行 sing-box 的设备上打开登录页面。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "請在運行 sing-box 的裝置上開啟登入頁面。"
+          }
+        }
+      }
     },
     "Optional" : {
       "localizations" : {
@@ -98289,316 +98897,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隧道"
-          }
-        }
-      }
-    },
-    "Password" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "كلمة السر"
-          }
-        },
-        "bg" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Парола"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "পাসওয়ার্ড"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Contrasenya"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Heslo"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Adgangskode"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Passwort"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Συνθηματικό"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Contraseña"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Contraseña"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "گذرواژه"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Salasana"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Mot de passe"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Mot de passe"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "પાસવર્ડ"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "סיסמה"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "पासवर्ड"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Lozinka"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Jelszó"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Kata Sandi"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Password"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "パスワード"
-          }
-        },
-        "kk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Құпиясөз"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ಪಾಸ್‌ವರ್ಡ್"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "암호"
-          }
-        },
-        "lt" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Slaptažodis"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "പാസ്‌വേഡ്"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "पासवर्ड"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Kata Laluan"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Passord"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Wachtwoord"
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ପାସ୍‌ୱର୍ଡ୍"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ਪਾਸਵਰਡ"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Hasło"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Senha"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Palavra‑passe"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Parolă"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пароль"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Heslo"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Geslo"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Lösenord"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "பாஸ்வேர்டு"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "పాస్‌వర్డ్"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "รหัสผ่าน"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Parola"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Пароль"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "پاس ورڈ"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Mật khẩu"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "密碼"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "密码"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "密碼"
           }
         }
       }
@@ -109500,6 +109798,316 @@
         }
       }
     },
+    "Request Device Code" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "طلب رمز الجهاز"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Поискай код за устройството"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ডিভাইস কোডের অনুরোধ করুন"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Sol·licita un codi de dispositiu"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Vyžádat kód zařízení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Anmod om enhedskode"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gerätecode anfordern"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Αίτηση κωδικού συσκευής"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Solicitar código de dispositivo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Solicitar código de dispositivo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "درخواست کد دستگاه"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pyydä laitekoodi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Demander un code d’appareil"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Demander un code d’appareil"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ડિવાઇસ કોડની વિનંતી કરો"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "בקשת קוד למכשיר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "डिवाइस कोड का अनुरोध करें"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Zatraži kôd uređaja"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Eszközkód kérése"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Minta Kode Perangkat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Richiedi codice dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "デバイスコードをリクエスト"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Құрылғы кодын сұрау"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ಸಾಧನದ ಕೋಡ್ ವಿನಂತಿಸಿ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "기기 코드 요청"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Prašyti įrenginio kodo"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ഡിവൈസ് കോഡ് അഭ്യർത്ഥിക്കൂ"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "डिव्हाइस कोडची विनंती करा"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Minta Kod Peranti"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Be om enhetskode"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Vraag apparaatcode aan"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ଡିଭାଇସ୍ କୋଡ୍ ପାଇଁ ଅନୁରୋଧ କରନ୍ତୁ"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ਡਿਵਾਈਸ ਕੋਡ ਲਈ ਬੇਨਤੀ ਕਰੋ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Poproś o kod urządzenia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Solicitar Código do Dispositivo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pedir código do dispositivo"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Solicitați codul dispozitivului"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Запросить код устройства"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Vyžiadať kód zariadenia"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Zahtevaj kodo naprave"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Begär enhetskod"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "சாதனக் குறியீட்டைக் கோரு"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "డివైజ్ కోడ్‌ను అభ్యర్థించండి"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ขอรหัสอุปกรณ์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aygıt Kodu İste"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Запросити код пристрою"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ڈیوائس کوڈ کی درخواست کریں"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Yêu cầu mã thiết bị"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "取得裝置驗證碼"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "获取设备验证码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "取得裝置驗證碼"
+          }
+        }
+      }
+    },
     "Required" : {
       "localizations" : {
         "ar" : {
@@ -110116,316 +110724,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重置"
-          }
-        }
-      }
-    },
-    "Response" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "الاستجابة"
-          }
-        },
-        "bg" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Отговор"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "প্রতিক্রিয়া"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Resposta"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Odpověď"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Svar"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Antwort"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Απόκριση"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Respuesta"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Respuesta"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پاسخ"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Vastaus"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Réponse"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Réponse"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "પ્રતિસાદ"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "תגובה"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "जवाब"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Odgovor"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Válasz"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Respons"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Risposta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "レスポンス"
-          }
-        },
-        "kk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Жауап"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ಪ್ರತಿಕ್ರಿಯೆ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "응답"
-          }
-        },
-        "lt" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Atsakas"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "പ്രതികരണം"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "प्रतिसाद"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Respons"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Svar"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Reactie"
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ପ୍ରତିକ୍ରିୟା"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ਜਵਾਬ"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Odpowiedź"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Resposta"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Resposta"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Răspuns"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ответ"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Odpoveď"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Odziv"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Svar"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "பதில்"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ప్రతిస్పందన"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "การตอบกลับ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Yanıt"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Відповідь"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "جواب"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Phản hồi"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "回應"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "响应"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回應"
           }
         }
       }
@@ -144892,316 +145190,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "VPN 不會自動連接。"
-          }
-        }
-      }
-    },
-    "Verifying" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "يجري التحقق"
-          }
-        },
-        "bg" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Проверка"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "যাচাই করা হচ্ছে"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Verificant"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Ověřování"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Bekræfter"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Wird überprüft"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Επαλήθευση"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Verificando"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Verificando"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "در حال تأیید"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Vahvistetaan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Vérification"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Vérification"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ચકાસાઈ રહ્યું છે"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "מאמת"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "सत्यापित किया जा रहा है"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Provjera"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Ellenőrzés"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Memverifikasi"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Verifica in corso"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "検証中"
-          }
-        },
-        "kk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Тексерілуде"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "확인 중"
-          }
-        },
-        "lt" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Tikrinama"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "പരിശോധിക്കുന്നു"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "पडताळणी होत आहे"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Mengesahkan"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Bekrefter"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Verifiëren"
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ଯାଞ୍ଚ ହେଉଛି"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ਪੁਸ਼ਟੀ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Weryfikuję"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Verificando"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "A verificar"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Verificare"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Проверка"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Overujem"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Preverjanje"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Verifierar"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "சரிபார்க்கப்படுகிறது"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ధృవీకరించబడుతోంది"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "กำลังยืนยัน"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Doğrulanıyor"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Перевірка"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "تصدیق ہو رہی ہے"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Đang xác minh"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "正在驗證"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在验证"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在驗證"
           }
         }
       }

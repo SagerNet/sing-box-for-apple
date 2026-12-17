@@ -4,7 +4,7 @@ import Library
 import QRCode
 import SwiftUI
 
-private extension CGColor {
+extension CGColor {
     static var labelColor: CGColor {
         #if canImport(UIKit)
             UIColor.label.cgColor
