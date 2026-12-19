@@ -3,6 +3,8 @@ import Perception
 import SwiftUI
 
 enum GroupsLayout {
+    static let itemSpacing: CGFloat = 10
+
     #if os(tvOS)
         static let dotSize: CGFloat = 33
         static let dotSpacing: CGFloat = 12
@@ -23,9 +25,12 @@ public struct GroupHeaderView: View {
     @EnvironmentModel private var listViewModel: GroupListViewModel
 
     private let group: OutboundGroup
+    private let scrollProxy: ScrollViewProxy?
+    @State private var isPinned = false
 
-    public init(group: OutboundGroup) {
+    public init(group: OutboundGroup, scrollProxy: ScrollViewProxy? = nil) {
         self.group = group
+        self.scrollProxy = scrollProxy
     }
 
     private var isTesting: Bool {
@@ -69,7 +74,7 @@ public struct GroupHeaderView: View {
                         .buttonStyle(.borderless)
                     #endif
                     Button {
-                        listViewModel.toggleExpand(groupTag: group.tag)
+                        toggleExpand()
                     } label: {
                         Image(systemName: group.isExpand ? "chevron.up" : "chevron.down")
                             .frame(minWidth: 28, minHeight: 28)
@@ -83,14 +88,39 @@ public struct GroupHeaderView: View {
                 }
                 .padding(.leading, 12)
             }
+            #if os(iOS)
+            .padding(EdgeInsets(top: 12, leading: 16, bottom: 10, trailing: 8))
+            #endif
             .frame(maxWidth: .infinity, alignment: .leading)
             #if !os(tvOS)
                 .contentShape(Rectangle())
                 .onTapGesture {
-                    listViewModel.toggleExpand(groupTag: group.tag)
+                    toggleExpand()
                 }
             #endif
+            #if os(iOS)
+            .background(Color(uiColor: .secondarySystemGroupedBackground))
+            .clipShape(GroupCardShape(corners: [.topLeft, .topRight]))
+            .onChangeCompat(of: group.isExpand) { expanded in
+                if !expanded, isPinned {
+                    scrollProxy?.scrollTo(group.tag, anchor: .top)
+                }
+            }
+            .background {
+                GeometryReader { geometry in
+                    let pinned = geometry.frame(in: .named(GroupListView.Space.list)).minY <= 0
+                    Color.clear
+                        .onAppear { isPinned = pinned }
+                        .onChangeCompat(of: pinned) { isPinned = $0 }
+                }
+            }
+            #endif
         }
+    }
+
+    private func toggleExpand() {
+        let collapsePinned = group.isExpand && isPinned
+        listViewModel.toggleExpand(groupTag: group.tag, animated: !collapsePinned)
     }
 }
 
@@ -109,7 +139,7 @@ public struct GroupContentView: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if group.isExpand {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: GroupsLayout.itemMinWidth), spacing: 10)], spacing: 10) {
+                LazyVGrid(columns: itemColumns, spacing: GroupsLayout.itemSpacing) {
                     ForEach(group.items, id: \.tag) { item in
                         GroupItemView(
                             groupTag: group.tag,
@@ -119,6 +149,7 @@ public struct GroupContentView: View {
                         )
                     }
                 }
+                #if !os(iOS)
                 .mask {
                     GeometryReader { geometry in
                         let headerHeight = geometry.frame(in: .named(GroupListView.Space.group)).minY
@@ -126,6 +157,7 @@ public struct GroupContentView: View {
                         Rectangle().offset(y: max(0, headerHeight - top))
                     }
                 }
+                #endif
             } else {
                 dotGrid
                 #if !os(tvOS)
@@ -136,7 +168,34 @@ public struct GroupContentView: View {
                 #endif
             }
         }
+        .background {
+            GeometryReader { geometry in
+                Color.clear
+                    .onAppear {
+                        contentWidth = geometry.size.width
+                    }
+                    .onChangeCompat(of: geometry.size.width) { newValue in
+                        contentWidth = newValue
+                    }
+            }
+        }
+        #if os(iOS)
+        .padding(EdgeInsets(top: 2, leading: 16, bottom: 14, trailing: 16))
+        #endif
         .frame(maxWidth: .infinity, alignment: .leading)
+        #if os(iOS)
+            .background(Color(uiColor: .secondarySystemGroupedBackground))
+            .clipShape(GroupCardShape(corners: [.bottomLeft, .bottomRight]))
+        #endif
+    }
+
+    private var itemColumns: [GridItem] {
+        #if os(iOS)
+            if contentWidth < GroupsLayout.itemMinWidth * 2 + GroupsLayout.itemSpacing {
+                return Array(repeating: GridItem(.flexible(), spacing: GroupsLayout.itemSpacing), count: 2)
+            }
+        #endif
+        return [GridItem(.adaptive(minimum: GroupsLayout.itemMinWidth), spacing: GroupsLayout.itemSpacing)]
     }
 
     private var dotGrid: some View {
@@ -169,16 +228,15 @@ public struct GroupContentView: View {
         }
         .frame(height: contentWidth > 0 ? height : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            GeometryReader { geometry in
-                Color.clear
-                    .onAppear {
-                        contentWidth = geometry.size.width
-                    }
-                    .onChangeCompat(of: geometry.size.width) { newValue in
-                        contentWidth = newValue
-                    }
-            }
-        }
     }
 }
+
+#if os(iOS)
+    private struct GroupCardShape: Shape {
+        let corners: UIRectCorner
+
+        func path(in rect: CGRect) -> Path {
+            Path(UIBezierPath(roundedRect: rect, byRoundingCorners: corners, cornerRadii: CGSize(width: 16, height: 16)).cgPath)
+        }
+    }
+#endif

@@ -83,9 +83,9 @@ public class GroupListViewModel: BaseViewModel {
         }
     }
 
-    public func toggleExpand(groupTag: String) {
+    public func toggleExpand(groupTag: String, animated: Bool = true) {
         guard let index = groups.firstIndex(where: { $0.tag == groupTag }) else { return }
-        withAnimation(.easeInOut(duration: 0.25)) {
+        withAnimation(animated ? .easeInOut(duration: 0.25) : nil) {
             groups[index].isExpand.toggle()
         }
         let isExpand = groups[index].isExpand
