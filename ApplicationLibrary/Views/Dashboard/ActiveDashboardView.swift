@@ -60,11 +60,10 @@ import SwiftUI
     private var content: some View {
         overviewPage
         #if os(tvOS)
-            .toolbar {
-                ToolbarItemGroup(placement: .topBarLeading) {
+            .safeAreaInset(edge: .top, spacing: 16) {
+                HStack(spacing: 16) {
                     navigationButtons
-                }
-                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Spacer()
                     Button {
                         showCardManagement = true
                     } label: {
@@ -72,6 +71,7 @@ import SwiftUI
                     }
                     StartStopButton()
                 }
+                .focusSection()
             }
             .navigationDestination(isPresented: $showGroups) {
                 GroupListView()

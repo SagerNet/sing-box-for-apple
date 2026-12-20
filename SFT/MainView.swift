@@ -21,23 +21,23 @@ struct MainView: View {
     @State private var importRemoteProfile: LibboxImportRemoteProfile?
 
     var body: some View {
-        TabView(selection: $selection) {
-            ForEach(NavigationPage.allCases, id: \.self) { page in
-                NavigationStackCompat {
+        NavigationStackCompat {
+            TabView(selection: $selection) {
+                ForEach(NavigationPage.allCases, id: \.self) { page in
                     page.contentView
                         .focusSection()
-                }
-                .tag(page)
-                .tabItem {
-                    if page == .tools, environments.totalUnreadReportCount > 0 {
-                        Label {
-                            Text(verbatim: "\(page.title) (\(environments.totalUnreadReportCount))")
-                        } icon: {
-                            Image(systemName: "terminal.fill")
+                        .tag(page)
+                        .tabItem {
+                            if page == .tools, environments.totalUnreadReportCount > 0 {
+                                Label {
+                                    Text(verbatim: "\(page.title) (\(environments.totalUnreadReportCount))")
+                                } icon: {
+                                    Image(systemName: "terminal.fill")
+                                }
+                            } else {
+                                page.label
+                            }
                         }
-                    } else {
-                        page.label
-                    }
                 }
             }
         }

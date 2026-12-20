@@ -43,8 +43,8 @@ public struct RemoteDashboardView: View {
                 environments.connect()
             }
             #if os(tvOS)
-            .toolbar {
-                ToolbarItemGroup(placement: .topBarLeading) {
+            .safeAreaInset(edge: .top, spacing: 16) {
+                HStack(spacing: 16) {
                     NavigationButtonsView(
                         showGroupsButton: buttonState.showGroupsButton,
                         showConnectionsButton: buttonState.showConnectionsButton,
@@ -53,8 +53,7 @@ public struct RemoteDashboardView: View {
                         onGroupsTap: { showGroups = true },
                         onConnectionsTap: { showConnections = true }
                     )
-                }
-                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Spacer()
                     Button {
                         showCardManagement = true
                     } label: {
@@ -71,6 +70,7 @@ public struct RemoteDashboardView: View {
                         Image(systemName: "antenna.radiowaves.left.and.right.slash")
                     }
                 }
+                .focusSection()
             }
             .navigationDestination(isPresented: $showGroups) {
                 GroupListView()
