@@ -92,7 +92,7 @@
         }
     }
 
-    private class CommandXPCHandler: NSObject, CommandXPCProtocol {
+    private class CommandXPCHandler: NSObject, CommandXPCProtocol, UserServiceCallbackProtocol {
         private let service: CommandXPCService
 
         init(service: CommandXPCService) {
@@ -109,9 +109,15 @@
         }
 
         func registerUserServiceEndpoint(_ endpoint: NSXPCListenerEndpoint?, reply: @escaping (NSError?) -> Void) {
-            UserServiceClient.shared.updateEndpoint(endpoint)
+            UserServiceClient.shared.updateEndpoint(endpoint, callback: self)
             reply(nil)
-            guard endpoint != nil, let commandServer = service.commandServer, commandServer.needWIFIState() else {
+            if endpoint != nil {
+                updateWIFIState()
+            }
+        }
+
+        func updateWIFIState() {
+            guard let commandServer = service.commandServer, commandServer.needWIFIState() else {
                 return
             }
             DispatchQueue.global().async {

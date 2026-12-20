@@ -1,4 +1,5 @@
 #if os(macOS)
+    import CoreLocation
     import CoreWLAN
     import Dispatch
     import Foundation
@@ -8,7 +9,7 @@
     private let logger = Logger(category: "UserService")
 
     public extension Notification.Name {
-        static let extensionRequiresWIFIState = Notification.Name("extensionRequiresWIFIState")
+        static let wifiStateAccessGranted = Notification.Name("wifiStateAccessGranted")
         static let extensionRequiresHelperService = Notification.Name("extensionRequiresHelperService")
     }
 
@@ -58,6 +59,10 @@
             UserServiceXPC.configureInterface(exportedInterface)
             newConnection.exportedInterface = exportedInterface
             newConnection.exportedObject = exportedObject
+            newConnection.remoteObjectInterface = NSXPCInterface(with: UserServiceCallbackProtocol.self)
+            Task { @MainActor in
+                WIFIStateLocationManager.shared.connection = newConnection
+            }
             newConnection.resume()
             return true
         }
@@ -87,7 +92,7 @@
                     }
                     if needWIFI {
                         Task { @MainActor in
-                            NotificationCenter.default.post(name: .extensionRequiresWIFIState, object: nil)
+                            WIFIStateLocationManager.shared.requestAuthorization()
                         }
                     }
                     if needProcess {
@@ -121,6 +126,46 @@
                     logger.error("UserService register failed: \(error.localizedDescription)")
                 }
                 connection.invalidate()
+            }
+        }
+    }
+
+    @MainActor
+    private final class WIFIStateLocationManager: NSObject, CLLocationManagerDelegate {
+        static let shared = WIFIStateLocationManager()
+
+        weak var connection: NSXPCConnection?
+        private let manager = CLLocationManager()
+        private var authorizationStatus: CLAuthorizationStatus
+        private var pendingAuthorizationRequest = false
+
+        override private init() {
+            authorizationStatus = manager.authorizationStatus
+            super.init()
+            manager.delegate = self
+        }
+
+        func requestAuthorization() {
+            guard manager.authorizationStatus == .notDetermined else { return }
+            pendingAuthorizationRequest = true
+            manager.requestAlwaysAuthorization()
+        }
+
+        nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+            Task { @MainActor in
+                let status = manager.authorizationStatus
+                guard status != self.authorizationStatus else { return }
+                self.authorizationStatus = status
+                let proxy = self.connection?.remoteObjectProxyWithErrorHandler { error in
+                    logger.error("WiFi state update error: \(error.localizedDescription)")
+                } as? UserServiceCallbackProtocol
+                proxy?.updateWIFIState()
+
+                guard self.pendingAuthorizationRequest, status != .notDetermined else { return }
+                self.pendingAuthorizationRequest = false
+                if status == .authorized || status == .authorizedAlways {
+                    NotificationCenter.default.post(name: .wifiStateAccessGranted, object: nil)
+                }
             }
         }
     }

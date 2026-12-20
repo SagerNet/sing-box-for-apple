@@ -24,6 +24,10 @@
         )
     }
 
+    @objc protocol UserServiceCallbackProtocol {
+        func updateWIFIState()
+    }
+
     public enum UserServiceXPC {
         public static func configureInterface(_ interface: NSXPCInterface) {
             let fileHandleClasses = NSSet(array: [FileHandle.self]) as! Set<AnyHashable>
@@ -44,13 +48,15 @@
 
         private init() {}
 
-        func updateEndpoint(_ endpoint: NSXPCListenerEndpoint?) {
+        func updateEndpoint(_ endpoint: NSXPCListenerEndpoint?, callback: UserServiceCallbackProtocol) {
             var newConnection: NSXPCConnection?
             if let endpoint {
                 let endpointConnection = NSXPCConnection(listenerEndpoint: endpoint)
                 let remoteInterface = NSXPCInterface(with: UserServiceProtocol.self)
                 UserServiceXPC.configureInterface(remoteInterface)
                 endpointConnection.remoteObjectInterface = remoteInterface
+                endpointConnection.exportedInterface = NSXPCInterface(with: UserServiceCallbackProtocol.self)
+                endpointConnection.exportedObject = callback
                 endpointConnection.invalidationHandler = { [weak self, weak endpointConnection] in
                     guard let self else { return }
                     connectionLock.lock()

@@ -3,46 +3,6 @@ import Library
 import NetworkExtension
 import Perception
 import SwiftUI
-#if os(macOS)
-    import CoreLocation
-#endif
-
-#if os(macOS)
-    @MainActor
-    @Perceptible
-    private final class WIFIStateLocationManager: NSObject, CLLocationManagerDelegate {
-        @PerceptionIgnored private lazy var manager: CLLocationManager = {
-            let manager = CLLocationManager()
-            manager.delegate = self
-            return manager
-        }()
-
-        var onAuthorizationGranted: (() -> Void)?
-        private var pendingAuthorizationRequest = false
-
-        func requestAuthorizationAndShowWarning() {
-            let status = manager.authorizationStatus
-            switch status {
-            case .notDetermined:
-                pendingAuthorizationRequest = true
-                manager.requestAlwaysAuthorization()
-            default:
-                break
-            }
-        }
-
-        nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-            Task { @MainActor in
-                let status = manager.authorizationStatus
-                guard self.pendingAuthorizationRequest, status != .notDetermined else { return }
-                self.pendingAuthorizationRequest = false
-                if status == .authorized || status == .authorizedAlways {
-                    self.onAuthorizationGranted?()
-                }
-            }
-        }
-    }
-#endif
 
 @MainActor
 public struct GlobalChecksModifier: ViewModifier {
@@ -54,10 +14,6 @@ public struct GlobalChecksModifier: ViewModifier {
     @State private var alert: AlertState?
     @State private var notStarted = false
     @Environment(\.openURL) private var openURL
-
-    #if os(macOS)
-        @StateModel private var wifiLocationManager = WIFIStateLocationManager()
-    #endif
 
     public init() {}
 
@@ -99,8 +55,11 @@ public struct GlobalChecksModifier: ViewModifier {
                     guard Variant.useSystemExtension, systemExtension.status == .installed else { return }
                     await checkRootHelperPrompt()
                 }
-                .onReceive(NotificationCenter.default.publisher(for: .extensionRequiresWIFIState)) { _ in
-                    Task { @MainActor in handleWiFiStateNotification() }
+                .onReceive(NotificationCenter.default.publisher(for: .wifiStateAccessGranted)) { _ in
+                    alert = AlertState(
+                        title: String(localized: "WiFi State Access"),
+                        message: String(localized: "In the standalone version of SFM, reading WiFi state requires this app to be running. After you quit the SFM app, the sing-box service cannot continue to provide `wifi_ssid` and `wifi_bssid` routing rules.")
+                    )
                 }
                 .onReceive(NotificationCenter.default.publisher(for: .extensionRequiresHelperService)) { _ in
                     Task { @MainActor in handleHelperServiceNotification() }
@@ -235,17 +194,6 @@ public struct GlobalChecksModifier: ViewModifier {
     }
 
     #if os(macOS)
-        private func handleWiFiStateNotification() {
-            guard Variant.useSystemExtension else { return }
-            wifiLocationManager.onAuthorizationGranted = {
-                alert = AlertState(
-                    title: String(localized: "WiFi State Access"),
-                    message: String(localized: "In the standalone version of SFM, reading WiFi state requires this app to be running. After you quit the SFM app, the sing-box service cannot continue to provide `wifi_ssid` and `wifi_bssid` routing rules.")
-                )
-            }
-            wifiLocationManager.requestAuthorizationAndShowWarning()
-        }
-
         private func checkRootHelperPrompt() async {
             guard await SharedPreferences.rootHelperPromptPending.get() else { return }
             await SharedPreferences.rootHelperPromptPending.set(false)
