@@ -36,6 +36,8 @@ private struct LogViewContent: View {
         WithPerceptionTracking {
             #if os(tvOS)
                 LogContentInnerView(dataModel: viewModel.dataModel, viewModel: viewModel)
+                    .clipped()
+                    .padding()
                     .task {
                         await viewModel.dataModel.observe()
                     }
@@ -343,6 +345,12 @@ private struct LogContentInnerView: View {
     let viewModel: LogViewModel
     @Environment(\.colorScheme) private var colorScheme
     private let logFont = Font.system(.caption2, design: .monospaced)
+    #if os(tvOS)
+        private let logSpacing: CGFloat = 8
+        @State private var contentHeight: CGFloat = 0
+        @State private var readingOffset: CGFloat?
+        @State private var indicatorVisible = false
+    #endif
 
     var body: some View {
         WithPerceptionTracking {
@@ -365,7 +373,7 @@ private struct LogContentInnerView: View {
         ]
         #if os(tvOS)
             return ScrollView {
-                LazyVStack(alignment: .leading, spacing: 8) {
+                LazyVStack(alignment: .leading, spacing: logSpacing) {
                     ForEach(logList.indices, id: \.self) { index in
                         Text(contrastAdjustedText(for: logList[index]))
                             .font(logFont)
@@ -373,7 +381,6 @@ private struct LogContentInnerView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .padding()
             }
             .focusEffectDisabled()
             .focusSection()
@@ -413,26 +420,68 @@ private struct LogContentInnerView: View {
 
     private var logScrollView: some View {
         #if os(tvOS)
-            ScrollViewReader { reader in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 8) {
-                        ForEach(dataModel.visibleLogs) { logEntry in
-                            Text(highlightedText(for: logEntry.message))
-                                .font(logFont)
-                                .focusable()
+            GeometryReader { geometry in
+                let height = geometry.size.height
+                ScrollViewReader { reader in
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: logSpacing) {
+                            ForEach(dataModel.visibleLogs) { logEntry in
+                                Text(highlightedText(for: logEntry.message))
+                                    .font(logFont)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .id("logs")
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+                    }
+                    .scrollIndicators(.hidden)
+                    .overlay {
+                        LogScrollFocus(canScrollUp: contentHeight > height && readingOffset != 0) { direction, repeating in
+                            let bottom = contentHeight - height
+                            guard bottom > 0 else { return false }
+                            let offset = readingOffset ?? bottom
+                            let lineHeight = ceil(UIFont.preferredFont(forTextStyle: .caption2).lineHeight) + logSpacing
+                            let lines = repeating ? 1 : max(1, (height / 5 / lineHeight).rounded())
+                            let step = lines * lineHeight
+                            let target = min(max(0, offset + (direction == .up ? -step : step)), bottom)
+                            guard target != offset else { return false }
+                            withAnimation(repeating ? nil : .easeOut(duration: 0.2)) {
+                                readingOffset = target == bottom ? nil : target
+                                reader.scrollTo("logs", anchor: UnitPoint(x: 0.5, y: target / bottom))
+                            }
+                            return target > 0 && target < bottom
                         }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .padding()
-                }
-                .focusEffectDisabled()
-                .focusSection()
-                .onAppear {
-                    scrollToLastEntry(reader)
-                }
-                .onChangeCompat(of: dataModel.visibleLogs.count) { _ in
-                    if !viewModel.isPaused {
+                    .overlay(alignment: .topTrailing) {
+                        if contentHeight > height {
+                            let track = height - 6
+                            let thumb = max(24, track * height / contentHeight)
+                            let progress = readingOffset.map { min(1, $0 / (contentHeight - height)) } ?? 1
+                            Capsule()
+                                .fill(.primary.opacity(0.7))
+                                .frame(width: 3, height: thumb)
+                                .offset(y: progress * (track - thumb))
+                                .padding(3)
+                                .opacity(indicatorVisible ? 1 : 0)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                                .task(id: readingOffset) {
+                                    indicatorVisible = true
+                                    try? await Task.sleep(for: .milliseconds(900))
+                                    guard !Task.isCancelled else { return }
+                                    withAnimation(.easeOut(duration: 0.25)) { indicatorVisible = false }
+                                }
+                        }
+                    }
+                    .focusSection()
+                    .onAppear {
+                        readingOffset = nil
                         scrollToLastEntry(reader)
+                    }
+                    .onChangeCompat(of: dataModel.visibleLogs.last?.id) { _ in
+                        if readingOffset == nil, !viewModel.isPaused {
+                            scrollToLastEntry(reader)
+                        }
                     }
                 }
             }
@@ -491,6 +540,76 @@ private struct LogContentInnerView: View {
         }
     #endif
 }
+
+#if os(tvOS)
+    private struct LogScrollFocus: UIViewRepresentable {
+        let canScrollUp: Bool
+        let scroll: (MoveCommandDirection, Bool) -> Bool
+
+        func makeUIView(context _: Context) -> FocusView {
+            FocusView()
+        }
+
+        func updateUIView(_ view: FocusView, context _: Context) {
+            view.canScrollUp = canScrollUp
+            view.scroll = scroll
+        }
+
+        final class FocusView: UIView {
+            var canScrollUp = false
+            var scroll: ((MoveCommandDirection, Bool) -> Bool)?
+            private var holdingUp = false
+            private var repeatTask: Task<Void, Error>?
+
+            override var canBecomeFocused: Bool { true }
+
+            override func shouldUpdateFocus(in context: UIFocusUpdateContext) -> Bool {
+                if context.previouslyFocusedView === self, context.focusHeading == .up, canScrollUp || holdingUp {
+                    return false
+                }
+                return super.shouldUpdateFocus(in: context)
+            }
+
+            override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+                guard isFocused, let press = presses.first(where: { $0.type == .upArrow || $0.type == .downArrow }) else {
+                    super.pressesBegan(presses, with: event)
+                    return
+                }
+                repeatTask?.cancel()
+                let direction: MoveCommandDirection = press.type == .upArrow ? .up : .down
+                holdingUp = direction == .up
+                guard scroll?(direction, false) == true else { return }
+                repeatTask = Task { [weak self] in
+                    try await Task.sleep(for: .milliseconds(350))
+                    while self?.isFocused == true, self?.scroll?(direction, true) == true {
+                        try await Task.sleep(for: .milliseconds(40))
+                    }
+                }
+            }
+
+            private func stopScrolling() {
+                holdingUp = false
+                repeatTask?.cancel()
+                repeatTask = nil
+            }
+
+            override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+                stopScrolling()
+                super.pressesEnded(presses, with: event)
+            }
+
+            override func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+                stopScrolling()
+                super.pressesCancelled(presses, with: event)
+            }
+
+            override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
+                super.didUpdateFocus(in: context, with: coordinator)
+                if !isFocused { stopScrolling() }
+            }
+        }
+    }
+#endif
 
 #if !os(tvOS)
     private extension View {
