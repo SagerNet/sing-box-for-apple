@@ -298,7 +298,7 @@
                 return
             }
             cookieSnapshotInFlight = true
-            let startedAfterFinalGeneration = completedFinalURLs.isEmpty ? nil : finalCompletionGeneration
+            let generation = finalCompletionGeneration
             cookieStore.getAllCookies { [weak self] cookies in
                 DispatchQueue.main.async {
                     guard let self, !self.completed else { return }
@@ -307,7 +307,7 @@
                     if self.completeEarlyCookieIfPresent() {
                         return
                     }
-                    if startedAfterFinalGeneration == self.finalCompletionGeneration,
+                    if generation == self.finalCompletionGeneration,
                        self.completeNormalCookieResultIfReady()
                     {
                         return
@@ -349,9 +349,13 @@
         }
 
         private func completeNormalCookieResultIfReady() -> Bool {
-            guard let completedFinalURL = completedFinalURLs.values.first else { return false }
-            let cookies = accumulatedCookieResult(preferredURL: completedFinalURL)
-            guard !cookies.isEmpty else { return false }
+            let preferredURL = request.cookies.finalURL.isEmpty ? initialURL : completedFinalURLs.values.first
+            guard let preferredURL, !request.cookies.names.isEmpty else { return false }
+            var cookies: [VPNBrowserCookie] = []
+            for name in request.cookies.names {
+                guard let candidate = bestCookie(named: name, preferredURL: preferredURL) else { return false }
+                cookies.append(VPNBrowserCookie(name: name, value: candidate.cookie.value))
+            }
             complete(VPNBrowserResult(
                 finalURL: request.cookies.finalURL,
                 cookies: cookies,
@@ -378,17 +382,11 @@
             return nil
         }
 
-        private func accumulatedCookieResult(preferredURL: URL) -> [VPNBrowserCookie] {
-            request.cookies.names.compactMap { requestedName in
-                guard let candidate = bestCookie(named: requestedName, preferredURL: preferredURL) else { return nil }
-
-                return VPNBrowserCookie(name: candidate.cookie.name, value: candidate.cookie.value)
-            }
-        }
-
         private func bestCookie(named name: String, preferredURL: URL) -> CookieCandidate? {
             let rankedURLs = [preferredURL, initialURL].compactMap { $0 }
-            return cookieCandidates.values.filter { $0.cookie.name == name }.min { lhs, rhs in
+            return cookieCandidates.values.filter {
+                $0.cookie.name == name && (!request.cookies.finalURL.isEmpty || $0.cookie.matches(url: preferredURL))
+            }.min { lhs, rhs in
                 let lhsRank = Self.cookieURLRank(lhs.cookie, urls: rankedURLs)
                 let rhsRank = Self.cookieURLRank(rhs.cookie, urls: rankedURLs)
                 if lhsRank != rhsRank {
