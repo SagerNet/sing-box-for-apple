@@ -205,6 +205,7 @@ extension RootHelperService: RootHelperProtocol {
         pendingCrashLogs.removeAll()
         crashLogs.append(contentsOf: Self.readCrashLogFiles())
         result.crashLogs = crashLogs
+        result.reports = Self.collectArchivedReports(at: WorkingDirectoryManager.extensionCrashReportsPath)
 
         result.helperNativeCrashData = NativeCrashReporter.loadAndPurgePendingCrashReportData()
 
@@ -222,44 +223,43 @@ extension RootHelperService: RootHelperProtocol {
 
     func collectOOMReportArtifacts(reply: @escaping (OOMReportArtifactsResult?, NSError?) -> Void) {
         let result = OOMReportArtifactsResult()
-        let oomReportsPath = WorkingDirectoryManager.extensionOOMReportsPath
-        let fm = FileManager.default
+        result.reports = Self.collectArchivedReports(at: WorkingDirectoryManager.extensionOOMReportsPath)
+        reply(result, nil)
+    }
 
-        guard fm.fileExists(atPath: oomReportsPath),
-              let entries = try? fm.contentsOfDirectory(atPath: oomReportsPath)
-        else {
-            reply(result, nil)
-            return
+    private static func collectArchivedReports(at path: String) -> [ReportDirectoryResult] {
+        let fm = FileManager.default
+        guard let entries = try? fm.contentsOfDirectory(atPath: path) else {
+            return []
         }
 
+        var reports: [ReportDirectoryResult] = []
         for entry in entries {
-            let dirPath = (oomReportsPath as NSString).appendingPathComponent(entry)
+            let dirPath = (path as NSString).appendingPathComponent(entry)
             var isDir: ObjCBool = false
-            guard fm.fileExists(atPath: dirPath, isDirectory: &isDir), isDir.boolValue else {
+            guard fm.fileExists(atPath: dirPath, isDirectory: &isDir), isDir.boolValue,
+                  let fileNames = try? fm.contentsOfDirectory(atPath: dirPath)
+            else {
                 continue
             }
 
-            guard let fileNames = try? fm.contentsOfDirectory(atPath: dirPath) else {
-                continue
-            }
-
-            var files: [OOMReportFileResult] = []
+            var files: [ReportFileResult] = []
             for fileName in fileNames {
                 let filePath = (dirPath as NSString).appendingPathComponent(fileName)
                 guard let data = fm.contents(atPath: filePath) else {
                     continue
                 }
-                files.append(OOMReportFileResult(name: fileName, data: data))
+                files.append(ReportFileResult(name: fileName, data: data))
             }
 
             if !files.isEmpty {
-                result.reports.append(OOMReportDirectoryResult(directoryName: entry, files: files))
+                reports.append(ReportDirectoryResult(directoryName: entry, files: files))
             }
 
             try? fm.removeItem(atPath: dirPath)
         }
 
-        reply(result, nil)
+        return reports
     }
 
     func promoteOOMDraft(reply: @escaping (NSError?) -> Void) {

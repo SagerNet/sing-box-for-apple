@@ -34,6 +34,10 @@ enum WorkingDirectoryManager {
         "/var/root/Library/Containers/\(AppConfiguration.systemExtensionBundleID)/Data/NativeCrash"
     }
 
+    static var extensionCrashReportsPath: String {
+        (extensionWorkingDirectoryPath as NSString).appendingPathComponent("crash_reports")
+    }
+
     static var extensionOOMReportsPath: String {
         (extensionWorkingDirectoryPath as NSString).appendingPathComponent("oom_reports")
     }

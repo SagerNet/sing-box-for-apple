@@ -22,10 +22,17 @@ public struct CrashReportFile: Identifiable, Hashable, Sendable {
         case nativeLog
         case metadata
         case hangReport
+        case leakReport
+        case runtime
+        case profile
         case configContent
     }
 
-    public let id: Kind
+    public var id: String {
+        fileURL.lastPathComponent
+    }
+
+    public let kind: Kind
     public let displayName: String
     public let fileURL: URL
 }
@@ -81,6 +88,7 @@ public class CrashReportManager {
                 return
             }
 
+            ReportArchive.importReports(artifacts.reports, into: CrashReportArchive.crashReportsDirectory)
             var configContent: String?
             for crashLog in artifacts.crashLogs {
                 if crashLog.fileName == ReportArchive.configFileName {
@@ -255,7 +263,7 @@ public class CrashReportManager {
     }
 
     private nonisolated static func coalesceArchivedCrashReports() {
-        let records = loadArchivedReportRecords().filter { $0.metadata.kind != CrashReportMetadata.hangKind }
+        let records = loadArchivedReportRecords()
         let goOnlyRecords = records.filter { $0.contents.goLog != nil && $0.contents.nativeLog == nil }
         let nativeOnlyRecords = records.filter { $0.contents.nativeLog != nil && $0.contents.goLog == nil }
         guard !goOnlyRecords.isEmpty, !nativeOnlyRecords.isEmpty else {
@@ -300,23 +308,37 @@ public class CrashReportManager {
             var files: [CrashReportFile] = []
             let metadataURL = CrashReportArchive.metadataURL(for: report.fileURL)
             if fm.fileExists(atPath: metadataURL.path) {
-                files.append(CrashReportFile(id: .metadata, displayName: "Metadata", fileURL: metadataURL))
+                files.append(CrashReportFile(kind: .metadata, displayName: "Metadata", fileURL: metadataURL))
             }
             let hangURL = CrashReportArchive.hangReportURL(for: report.fileURL)
             if fm.fileExists(atPath: hangURL.path) {
-                files.append(CrashReportFile(id: .hangReport, displayName: "Hang", fileURL: hangURL))
+                files.append(CrashReportFile(kind: .hangReport, displayName: "Hang", fileURL: hangURL))
+            }
+            if report.kind == CrashReportMetadata.leakKind {
+                let leakURL = report.fileURL.appendingPathComponent(ReportArchive.leakReportFileName)
+                if fm.fileExists(atPath: leakURL.path) {
+                    files.append(CrashReportFile(kind: .leakReport, displayName: String(localized: "Leak"), fileURL: leakURL))
+                }
+                let runtimeURL = report.fileURL.appendingPathComponent("runtime.json")
+                if fm.fileExists(atPath: runtimeURL.path) {
+                    files.append(CrashReportFile(kind: .runtime, displayName: runtimeURL.lastPathComponent, fileURL: runtimeURL))
+                }
+                let attachments = (try? fm.contentsOfDirectory(at: report.fileURL, includingPropertiesForKeys: nil)) ?? []
+                for url in attachments.filter({ $0.pathExtension == "pb" }).sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+                    files.append(CrashReportFile(kind: .profile, displayName: url.lastPathComponent, fileURL: url))
+                }
             }
             let nativeURL = CrashReportArchive.nativeLogURL(for: report.fileURL)
             if fm.fileExists(atPath: nativeURL.path) {
-                files.append(CrashReportFile(id: .nativeLog, displayName: "Crash Report", fileURL: nativeURL))
+                files.append(CrashReportFile(kind: .nativeLog, displayName: "Crash Report", fileURL: nativeURL))
             }
             let goURL = CrashReportArchive.goLogURL(for: report.fileURL)
             if fm.fileExists(atPath: goURL.path) {
-                files.append(CrashReportFile(id: .goLog, displayName: "Go Crash Log", fileURL: goURL))
+                files.append(CrashReportFile(kind: .goLog, displayName: "Go Crash Log", fileURL: goURL))
             }
             let configURL = CrashReportArchive.configURL(for: report.fileURL)
             if fm.fileExists(atPath: configURL.path) {
-                files.append(CrashReportFile(id: .configContent, displayName: "Configuration", fileURL: configURL))
+                files.append(CrashReportFile(kind: .configContent, displayName: "Configuration", fileURL: configURL))
             }
             return files
         }
@@ -369,10 +391,11 @@ public class CrashReportManager {
                 (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
             }
             .compactMap { reportURL in
+                guard let metadata = CrashReportArchive.readMetadata(for: reportURL), metadata.kind == nil else {
+                    return nil
+                }
                 let contents = CrashReportArchive.readContents(for: reportURL)
-                guard let metadata = CrashReportArchive.readMetadata(for: reportURL),
-                      !contents.isEmpty
-                else {
+                guard !contents.isEmpty else {
                     return nil
                 }
                 let date = CrashReportArchive.crashDate(for: reportURL)

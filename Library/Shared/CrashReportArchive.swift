@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 public struct CrashReportMetadata: Codable, Sendable {
     public var source: String?
@@ -29,6 +30,7 @@ public struct CrashReportMetadata: Codable, Sendable {
     public var sinceForeground: String?
 
     public static let hangKind = "hang"
+    public static let leakKind = "leak"
 
     public init(
         source: String? = nil,
@@ -114,6 +116,7 @@ public enum ReportArchive {
     public static let goLogFileName = "go.log"
     public static let nativeLogFileName = "native.log"
     public static let hangReportFileName = "hang.json"
+    public static let leakReportFileName = "leak.txt"
     public static let tvOSDeviceOrigin = "tvOS"
 
     public static let timestampFormatter: DateFormatter = {
@@ -147,6 +150,23 @@ public enum ReportArchive {
             index += 1
         }
     }
+
+    #if os(macOS)
+        static func importReports(_ reports: [ReportDirectoryResult], into directory: URL) {
+            for report in reports {
+                let source = URL(fileURLWithPath: report.directoryName)
+                let destination = nextAvailableArtifactURL(in: directory, for: parseArtifactDate(for: source) ?? Date())
+                do {
+                    try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
+                    for file in report.files {
+                        try file.data.write(to: destination.appendingPathComponent(file.name), options: .atomic)
+                    }
+                } catch {
+                    Logger(category: "ReportArchive").warning("write report \(report.directoryName): \(error.localizedDescription)")
+                }
+            }
+        }
+    #endif
 
     static func removeArtifact(at artifactURL: URL) {
         try? FileManager.default.removeItem(at: artifactURL)

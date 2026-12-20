@@ -64,6 +64,7 @@
         public static let supportsSecureCoding = true
 
         @objc public var crashLogs: [CrashLogFileResult] = []
+        @objc public var reports: [ReportDirectoryResult] = []
         @objc public var helperNativeCrashData: Data?
         @objc public var extensionNativeCrashData: Data?
 
@@ -74,18 +75,23 @@
         public required init?(coder: NSCoder) {
             let logClasses = [NSArray.self, CrashLogFileResult.self] as [AnyClass]
             crashLogs = coder.decodeObject(of: logClasses, forKey: "crashLogs") as? [CrashLogFileResult] ?? []
+            if coder.containsValue(forKey: "reports") {
+                let reportClasses = [NSArray.self, ReportDirectoryResult.self] as [AnyClass]
+                reports = coder.decodeObject(of: reportClasses, forKey: "reports") as? [ReportDirectoryResult] ?? []
+            }
             helperNativeCrashData = coder.decodeObject(of: NSData.self, forKey: "helperNativeCrashData") as? Data
             extensionNativeCrashData = coder.decodeObject(of: NSData.self, forKey: "extensionNativeCrashData") as? Data
         }
 
         public func encode(with coder: NSCoder) {
             coder.encode(crashLogs as NSArray, forKey: "crashLogs")
+            coder.encode(reports as NSArray, forKey: "reports")
             coder.encode(helperNativeCrashData as NSData?, forKey: "helperNativeCrashData")
             coder.encode(extensionNativeCrashData as NSData?, forKey: "extensionNativeCrashData")
         }
     }
 
-    @objc(OOMReportFileResult) public class OOMReportFileResult: NSObject, NSSecureCoding {
+    @objc(OOMReportFileResult) public class ReportFileResult: NSObject, NSSecureCoding {
         public static let supportsSecureCoding = true
 
         @objc public var name: String
@@ -107,21 +113,21 @@
         }
     }
 
-    @objc(OOMReportDirectoryResult) public class OOMReportDirectoryResult: NSObject, NSSecureCoding {
+    @objc(OOMReportDirectoryResult) public class ReportDirectoryResult: NSObject, NSSecureCoding {
         public static let supportsSecureCoding = true
 
         @objc public var directoryName: String
-        @objc public var files: [OOMReportFileResult] = []
+        @objc public var files: [ReportFileResult] = []
 
-        public init(directoryName: String, files: [OOMReportFileResult]) {
+        public init(directoryName: String, files: [ReportFileResult]) {
             self.directoryName = directoryName
             self.files = files
         }
 
         public required init?(coder: NSCoder) {
             directoryName = coder.decodeObject(of: NSString.self, forKey: "directoryName") as? String ?? ""
-            let fileClasses = [NSArray.self, OOMReportFileResult.self] as [AnyClass]
-            files = coder.decodeObject(of: fileClasses, forKey: "files") as? [OOMReportFileResult] ?? []
+            let fileClasses = [NSArray.self, ReportFileResult.self] as [AnyClass]
+            files = coder.decodeObject(of: fileClasses, forKey: "files") as? [ReportFileResult] ?? []
         }
 
         public func encode(with coder: NSCoder) {
@@ -133,15 +139,15 @@
     @objc(OOMReportArtifactsResult) public class OOMReportArtifactsResult: NSObject, NSSecureCoding {
         public static let supportsSecureCoding = true
 
-        @objc public var reports: [OOMReportDirectoryResult] = []
+        @objc public var reports: [ReportDirectoryResult] = []
 
         override public init() {
             super.init()
         }
 
         public required init?(coder: NSCoder) {
-            let reportClasses = [NSArray.self, OOMReportDirectoryResult.self] as [AnyClass]
-            reports = coder.decodeObject(of: reportClasses, forKey: "reports") as? [OOMReportDirectoryResult] ?? []
+            let reportClasses = [NSArray.self, ReportDirectoryResult.self] as [AnyClass]
+            reports = coder.decodeObject(of: reportClasses, forKey: "reports") as? [ReportDirectoryResult] ?? []
         }
 
         public func encode(with coder: NSCoder) {
@@ -168,7 +174,7 @@
             ShellHelperXPC.configureInterface(interface)
 
             let crashArtifactClasses = NSSet(array: [
-                CrashArtifactsResult.self, NSArray.self, CrashLogFileResult.self, NSData.self,
+                CrashArtifactsResult.self, NSArray.self, CrashLogFileResult.self, ReportDirectoryResult.self, ReportFileResult.self, NSData.self,
             ]) as! Set<AnyHashable>
             interface.setClasses(
                 crashArtifactClasses,
@@ -177,7 +183,7 @@
                 ofReply: true
             )
             let oomArtifactClasses = NSSet(array: [
-                OOMReportArtifactsResult.self, NSArray.self, OOMReportDirectoryResult.self, OOMReportFileResult.self, NSData.self,
+                OOMReportArtifactsResult.self, NSArray.self, ReportDirectoryResult.self, ReportFileResult.self, NSData.self,
             ]) as! Set<AnyHashable>
             interface.setClasses(
                 oomArtifactClasses,

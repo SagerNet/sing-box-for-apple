@@ -154,19 +154,7 @@ public class OOMReportManager {
                 return
             }
 
-            let reportsDir = OOMReportArchive.reportsDirectory
-            for report in artifacts.reports {
-                let destURL = reportsDir.appendingPathComponent(report.directoryName, isDirectory: true)
-                do {
-                    try FileManager.default.createDirectory(at: destURL, withIntermediateDirectories: true)
-                    for file in report.files {
-                        let fileURL = destURL.appendingPathComponent(file.name)
-                        try file.data.write(to: fileURL, options: .atomic)
-                    }
-                } catch {
-                    logger.warning("write OOM report \(report.directoryName): \(error.localizedDescription)")
-                }
-            }
+            ReportArchive.importReports(artifacts.reports, into: OOMReportArchive.reportsDirectory)
         }
     #endif
 }
