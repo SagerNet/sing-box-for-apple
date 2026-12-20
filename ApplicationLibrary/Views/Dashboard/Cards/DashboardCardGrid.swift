@@ -18,7 +18,7 @@ struct DashboardCardGrid<Content: View>: View {
                                 content(card)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(EdgeInsets(top: 20, leading: 26, bottom: 20, trailing: 26))
-                                    .cardStyle()
+                                    .background(FormCardBackground())
                             #else
                                 GroupBox {
                                     content(card)

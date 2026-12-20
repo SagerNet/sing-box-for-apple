@@ -57,7 +57,7 @@ public struct GroupListView: View {
                                             .focusSection()
                                     }
                                     .padding(16)
-                                    .background(.background, in: RoundedRectangle(cornerRadius: 16))
+                                    .background(FormCardBackground())
                                 }
                             }
                             .padding(.horizontal, 16)

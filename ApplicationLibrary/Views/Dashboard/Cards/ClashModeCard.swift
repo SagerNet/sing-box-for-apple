@@ -94,7 +94,9 @@ public struct ClashModeCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .selectorBackground()
+        #if !os(tvOS)
+            .selectorBackground()
+        #endif
     }
 
     #if !os(tvOS)
