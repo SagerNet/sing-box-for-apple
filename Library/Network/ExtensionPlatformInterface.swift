@@ -752,7 +752,7 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
                 groups: groups
             )
 
-            let (fileHandle, handle) = try ShellHelperClient.shared.openShellSession(
+            return try ShellHelperClient.shared.openShellSession(
                 user: payload,
                 command: command,
                 environ: envStrings,
@@ -760,8 +760,6 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
                 rows: rows,
                 cols: cols
             )
-
-            return RootHelperShellSession(fileHandle: fileHandle, handle: handle)
         #else
             throw NSError(domain: "ExtensionPlatformInterface", code: -1, userInfo: [
                 NSLocalizedDescriptionKey: "SSH server is not supported",

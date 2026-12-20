@@ -91,7 +91,7 @@
             term: String,
             rows: Int32,
             cols: Int32,
-            reply: @escaping (FileHandle?, String?, NSError?) -> Void
+            replyWithHandles reply: @escaping (FileHandle?, FileHandle?, String?, NSError?) -> Void
         )
         func signalShellSession(handle: String, signal: Int32, reply: @escaping (NSError?) -> Void)
         func waitShellSession(handle: String, reply: @escaping (Int32, NSError?) -> Void)
@@ -118,7 +118,7 @@
 
     public enum ShellHelperXPC {
         public static func configureInterface(_ interface: NSXPCInterface) {
-            let openShellSelector = #selector(ShellHelperProtocol.openShellSession(user:command:environ:term:rows:cols:reply:))
+            let openShellSelector = #selector(ShellHelperProtocol.openShellSession(user:command:environ:term:rows:cols:replyWithHandles:))
             let userPayloadClasses = NSSet(array: [PlatformUserPayload.self, NSArray.self, NSNumber.self, NSString.self]) as! Set<AnyHashable>
             interface.setClasses(
                 userPayloadClasses,
@@ -141,11 +141,6 @@
                 ofReply: true
             )
         }
-    }
-
-    struct ShellSessionHandshake {
-        let fileHandle: FileHandle
-        let handle: String
     }
 
     public final class ShellHelperClient: MachServiceClient {
@@ -186,15 +181,15 @@
             }
         }
 
-        public func openShellSession(
+        func openShellSession(
             user: PlatformUserPayload,
             command: String,
             environ: [String],
             term: String,
             rows: Int32,
             cols: Int32
-        ) throws -> (FileHandle, String) {
-            let handshake: ShellSessionHandshake = try call("openShellSession", timeout: .seconds(10)) { proxy, reply in
+        ) throws -> RootHelperShellSession {
+            try call("openShellSession", timeout: .seconds(10)) { proxy, reply in
                 (proxy as! ShellHelperProtocol).openShellSession(
                     user: user,
                     command: command,
@@ -202,15 +197,14 @@
                     term: term,
                     rows: rows,
                     cols: cols
-                ) { fileHandle, handle, error in
+                ) { fileHandle, stderrHandle, handle, error in
                     if let fileHandle, let handle {
-                        reply(ShellSessionHandshake(fileHandle: fileHandle, handle: handle), error)
+                        reply(RootHelperShellSession(fileHandle: fileHandle, stderrHandle: stderrHandle, handle: handle), error)
                     } else {
                         reply(nil, error)
                     }
                 }
             }
-            return (handshake.fileHandle, handshake.handle)
         }
 
         public func signalShellSession(handle: String, signal: Int32) throws {
@@ -285,15 +279,21 @@
 
     final class RootHelperShellSession: NSObject, LibboxShellSessionProtocol {
         private let fileHandle: FileHandle
+        private let stderrHandle: FileHandle?
         private let handle: String
 
-        init(fileHandle: FileHandle, handle: String) {
+        init(fileHandle: FileHandle, stderrHandle: FileHandle?, handle: String) {
             self.fileHandle = fileHandle
+            self.stderrHandle = stderrHandle
             self.handle = handle
         }
 
         func masterFD() -> Int32 {
             fileHandle.fileDescriptor
+        }
+
+        func stderrFD() -> Int32 {
+            stderrHandle?.fileDescriptor ?? -1
         }
 
         func resize(_ rows: Int32, cols: Int32) throws {
@@ -320,6 +320,7 @@
         func close() throws {
             try? ShellHelperClient.shared.closeShellSession(handle: handle)
             fileHandle.closeFile()
+            stderrHandle?.closeFile()
         }
     }
 #endif

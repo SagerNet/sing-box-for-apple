@@ -30,7 +30,7 @@
             term: String,
             rows: Int32,
             cols: Int32
-        ) throws -> (FileHandle, String) {
+        ) throws -> (fileHandle: FileHandle, stderrHandle: FileHandle?, handle: String) {
             let shell = resolveShell(user.shell)
             let homeDirectory = resolveHomeDirectory(user.homeDir)
             logger.info("open: user=\(user.username, privacy: .public), shell=\(shell, privacy: .public), term=\(term, privacy: .public), rows=\(rows), cols=\(cols)")
@@ -65,13 +65,15 @@
                 throw error ?? Self.error("spawn shell session failed")
             }
 
-            let masterFD = dup(session.masterFD())
-            if masterFD < 0 {
-                let dupErrno = errno
+            let fileHandle: FileHandle
+            let stderrHandle: FileHandle?
+            do {
+                fileHandle = try Self.duplicate(session.masterFD())
+                let stderrFD = session.stderrFD()
+                stderrHandle = stderrFD >= 0 ? try Self.duplicate(stderrFD) : nil
+            } catch {
                 try? session.close()
-                throw NSError(domain: "ShellSessionManager", code: Int(dupErrno), userInfo: [
-                    NSLocalizedDescriptionKey: "dup master fd: \(String(cString: strerror(dupErrno)))",
-                ])
+                throw error
             }
 
             let handle = UUID().uuidString
@@ -81,7 +83,7 @@
             ownerBySession[handle] = owner
             access.unlock()
 
-            return (FileHandle(fileDescriptor: masterFD, closeOnDealloc: true), handle)
+            return (fileHandle, stderrHandle, handle)
         }
 
         public func signal(handle: String, signal: Int32) throws {
@@ -90,7 +92,7 @@
 
         public func wait(handle: String) throws -> Int32 {
             let session = try requireSession(handle)
-            defer { forget(handle) }
+            defer { try? close(handle: handle) }
             var exitStatus: Int32 = 0
             try session.waitExit(&exitStatus)
             logger.info("wait: handle \(handle, privacy: .public) exited with status \(exitStatus)")
@@ -138,13 +140,6 @@
             return session
         }
 
-        private func forget(_ handle: String) {
-            access.lock()
-            sessions.removeValue(forKey: handle)
-            forgetOwnerLocked(handle)
-            access.unlock()
-        }
-
         private func forgetOwnerLocked(_ handle: String) {
             guard let owner = ownerBySession.removeValue(forKey: handle) else { return }
             guard var handles = sessionsByOwner[owner] else { return }
@@ -154,6 +149,14 @@
             } else {
                 sessionsByOwner[owner] = handles
             }
+        }
+
+        private static func duplicate(_ fd: Int32) throws -> FileHandle {
+            let copy = dup(fd)
+            guard copy >= 0 else {
+                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+            }
+            return FileHandle(fileDescriptor: copy, closeOnDealloc: true)
         }
 
         private static func error(_ message: String) -> NSError {
