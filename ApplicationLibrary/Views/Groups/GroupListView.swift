@@ -22,7 +22,7 @@ public struct GroupListView: View {
                 if viewModel.isLoading {
                     Text("Loading...")
                 } else {
-                    #if os(iOS) || os(tvOS)
+                    #if os(iOS)
                         ScrollViewReader { proxy in
                             ScrollView {
                                 LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
@@ -38,7 +38,6 @@ public struct GroupListView: View {
                                 }
                                 .padding(16)
                             }
-                            #if os(iOS)
                             .coordinateSpace(name: Space.list)
                             .background(Color(uiColor: .systemGroupedBackground))
                             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -46,8 +45,25 @@ public struct GroupListView: View {
                                     Color.clear.frame(height: bottomInset)
                                 }
                             }
-                            #endif
                         }
+                    #elseif os(tvOS)
+                        ScrollView {
+                            LazyVStack(spacing: 14) {
+                                ForEach(viewModel.groups, id: \.tag) { group in
+                                    VStack(spacing: 12) {
+                                        GroupHeaderView(group: group)
+                                            .focusSection()
+                                        GroupContentView(group: group)
+                                            .focusSection()
+                                    }
+                                    .padding(16)
+                                    .background(.background, in: RoundedRectangle(cornerRadius: 16))
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                        }
+                        .clipped()
+                        .padding(.vertical, 16)
                     #else
                         FormView {
                             ForEach(viewModel.groups, id: \.tag) { group in

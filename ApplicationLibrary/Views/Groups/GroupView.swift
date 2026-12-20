@@ -85,7 +85,7 @@ public struct GroupHeaderView: View {
                 #endif
                 .padding(.leading, 12)
             }
-            #if os(iOS) || os(tvOS)
+            #if os(iOS)
             .padding(EdgeInsets(top: 12, leading: 16, bottom: 10, trailing: 8))
             #endif
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -111,9 +111,6 @@ public struct GroupHeaderView: View {
                         .onChangeCompat(of: pinned) { isPinned = $0 }
                 }
             }
-            #elseif os(tvOS)
-            .background(.background, in: GroupCardShape(corners: [.topLeft, .topRight]))
-            .focusSection()
             #endif
         }
     }
@@ -179,16 +176,13 @@ public struct GroupContentView: View {
                     }
             }
         }
-        #if os(iOS) || os(tvOS)
+        #if os(iOS)
         .padding(EdgeInsets(top: 2, leading: 16, bottom: 14, trailing: 16))
         #endif
         .frame(maxWidth: .infinity, alignment: .leading)
         #if os(iOS)
             .background(Color(uiColor: .secondarySystemGroupedBackground))
             .clipShape(GroupCardShape(corners: [.bottomLeft, .bottomRight]))
-        #elseif os(tvOS)
-            .background(.background, in: GroupCardShape(corners: [.bottomLeft, .bottomRight]))
-            .focusSection()
         #endif
     }
 
@@ -234,7 +228,7 @@ public struct GroupContentView: View {
     }
 }
 
-#if os(iOS) || os(tvOS)
+#if os(iOS)
     private struct GroupCardShape: Shape {
         let corners: UIRectCorner
 
