@@ -22,7 +22,7 @@ public struct GroupListView: View {
                 if viewModel.isLoading {
                     Text("Loading...")
                 } else {
-                    #if os(iOS)
+                    #if os(iOS) || os(tvOS)
                         ScrollViewReader { proxy in
                             ScrollView {
                                 LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
@@ -38,6 +38,7 @@ public struct GroupListView: View {
                                 }
                                 .padding(16)
                             }
+                            #if os(iOS)
                             .coordinateSpace(name: Space.list)
                             .background(Color(uiColor: .systemGroupedBackground))
                             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -45,6 +46,7 @@ public struct GroupListView: View {
                                     Color.clear.frame(height: bottomInset)
                                 }
                             }
+                            #endif
                         }
                     #else
                         FormView {

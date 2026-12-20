@@ -68,11 +68,6 @@ public struct GroupHeaderView: View {
                         .contentShape(Rectangle())
                     }
                     .disabled(isTesting)
-                    #if os(macOS) || os(tvOS)
-                        .buttonStyle(.plain)
-                    #else
-                        .buttonStyle(.borderless)
-                    #endif
                     Button {
                         toggleExpand()
                     } label: {
@@ -80,15 +75,17 @@ public struct GroupHeaderView: View {
                             .frame(minWidth: 28, minHeight: 28)
                             .contentShape(Rectangle())
                     }
-                    #if os(macOS) || os(tvOS)
-                    .buttonStyle(.plain)
-                    #else
-                    .buttonStyle(.borderless)
-                    #endif
                 }
+                #if os(tvOS)
+                .actionButtonStyle()
+                #elseif os(macOS)
+                .buttonStyle(.plain)
+                #else
+                .buttonStyle(.borderless)
+                #endif
                 .padding(.leading, 12)
             }
-            #if os(iOS)
+            #if os(iOS) || os(tvOS)
             .padding(EdgeInsets(top: 12, leading: 16, bottom: 10, trailing: 8))
             #endif
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -114,6 +111,9 @@ public struct GroupHeaderView: View {
                         .onChangeCompat(of: pinned) { isPinned = $0 }
                 }
             }
+            #elseif os(tvOS)
+            .background(.background, in: GroupCardShape(corners: [.topLeft, .topRight]))
+            .focusSection()
             #endif
         }
     }
@@ -149,7 +149,7 @@ public struct GroupContentView: View {
                         )
                     }
                 }
-                #if !os(iOS)
+                #if os(macOS)
                 .mask {
                     GeometryReader { geometry in
                         let headerHeight = geometry.frame(in: .named(GroupListView.Space.group)).minY
@@ -179,13 +179,16 @@ public struct GroupContentView: View {
                     }
             }
         }
-        #if os(iOS)
+        #if os(iOS) || os(tvOS)
         .padding(EdgeInsets(top: 2, leading: 16, bottom: 14, trailing: 16))
         #endif
         .frame(maxWidth: .infinity, alignment: .leading)
         #if os(iOS)
             .background(Color(uiColor: .secondarySystemGroupedBackground))
             .clipShape(GroupCardShape(corners: [.bottomLeft, .bottomRight]))
+        #elseif os(tvOS)
+            .background(.background, in: GroupCardShape(corners: [.bottomLeft, .bottomRight]))
+            .focusSection()
         #endif
     }
 
@@ -231,7 +234,7 @@ public struct GroupContentView: View {
     }
 }
 
-#if os(iOS)
+#if os(iOS) || os(tvOS)
     private struct GroupCardShape: Shape {
         let corners: UIRectCorner
 
