@@ -27,6 +27,9 @@ struct ReportLabel: View {
                     if kind == CrashReportMetadata.hangKind {
                         Image(systemName: "hourglass")
                         Text("Hang")
+                    } else if kind == CrashReportMetadata.leakKind {
+                        Image(systemName: "memorychip")
+                        Text("Leak")
                     }
                 }
                 .font(.caption)

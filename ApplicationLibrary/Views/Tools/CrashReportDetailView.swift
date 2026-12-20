@@ -76,12 +76,14 @@ public struct CrashReportDetailView: View {
             if !isLoading, !files.isEmpty {
                 Section("Files") {
                     ForEach(files) { file in
-                        if file.id == .metadata {
+                        if file.kind == .metadata {
                             FormNavigationLink {
                                 MetadataFormView(url: file.fileURL, title: file.displayName)
                             } label: {
                                 Text(file.displayName)
                             }
+                        } else if file.kind == .profile {
+                            Text(file.displayName)
                         } else {
                             FormNavigationLink {
                                 ReportFileContentView(fileURL: file.fileURL, displayName: file.displayName)
@@ -134,7 +136,7 @@ public struct CrashReportDetailView: View {
                 }
             }) {
                 ReportSharePopup(
-                    hasConfig: files.contains(where: { $0.id == .configContent }),
+                    hasConfig: files.contains(where: { $0.kind == .configContent }),
                     hasLog: false,
                     includeConfig: $includeConfig,
                     includeLog: $includeLog,

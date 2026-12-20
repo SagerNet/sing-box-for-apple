@@ -36,9 +36,19 @@ private struct OrderedStringMap {
 
         guard skip("{") else { return nil }
         while true {
-            guard let key = readString(), skip(":"), let value = readString() else { break }
-            if !value.isEmpty {
-                entries.append((key: key, value: value))
+            guard let key = readString(), skip(":") else { break }
+            if let value = readString() {
+                if !value.isEmpty {
+                    entries.append((key: key, value: value))
+                }
+            } else if skip("{") {
+                var depth = 1
+                while depth > 0, !rest.isEmpty {
+                    if readString() != nil { continue }
+                    if rest.first == "{" { depth += 1 }
+                    if rest.first == "}" { depth -= 1 }
+                    rest = rest.dropFirst()
+                }
             }
             if !skip(",") {
                 break
