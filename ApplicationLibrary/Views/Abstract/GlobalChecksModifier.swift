@@ -68,9 +68,6 @@ public struct GlobalChecksModifier: ViewModifier {
                 .onAppear {
                     handleImportProfile()
                     handleImportRemoteProfile()
-                    #if os(macOS)
-                        Task { @MainActor in await checkRootHelperPrompt() }
-                    #endif
                 }
                 .onChangeCompat(of: importProfile.wrappedValue) { _ in
                     Task { @MainActor in handleImportProfile() }
@@ -95,15 +92,18 @@ public struct GlobalChecksModifier: ViewModifier {
 
     private func contentView(_ content: Content) -> some View {
         #if os(macOS)
-            content
+            @Bindable var systemExtension = SystemExtension.shared
+            return content
+                .alert($systemExtension.alert)
+                .task(id: systemExtension.status) {
+                    guard Variant.useSystemExtension, systemExtension.status == .installed else { return }
+                    await checkRootHelperPrompt()
+                }
                 .onReceive(NotificationCenter.default.publisher(for: .extensionRequiresWIFIState)) { _ in
                     Task { @MainActor in handleWiFiStateNotification() }
                 }
                 .onReceive(NotificationCenter.default.publisher(for: .extensionRequiresHelperService)) { _ in
                     Task { @MainActor in handleHelperServiceNotification() }
-                }
-                .onReceive(NotificationCenter.default.publisher(for: .systemExtensionInstalled)) { _ in
-                    Task { @MainActor in await checkRootHelperPrompt() }
                 }
         #else
             content
@@ -247,7 +247,7 @@ public struct GlobalChecksModifier: ViewModifier {
         }
 
         private func checkRootHelperPrompt() async {
-            guard Variant.useSystemExtension, await SharedPreferences.rootHelperPromptPending.get(), await SystemExtension.isInstalled() else { return }
+            guard await SharedPreferences.rootHelperPromptPending.get() else { return }
             await SharedPreferences.rootHelperPromptPending.set(false)
             guard HelperServiceManager.rootHelperStatus != .enabled else { return }
             alert = AlertState(

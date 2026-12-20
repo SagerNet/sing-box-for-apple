@@ -86,6 +86,10 @@ public struct DashboardView: View {
                     guard state != .inactive, Variant.useSystemExtension, !coordinator.isLoading else { return }
                     Task { await coordinator.reload() }
             }
+            .onChangeCompat(of: SystemExtension.shared.status) { status in
+                guard Variant.useSystemExtension, status == .installed else { return }
+                Task { await coordinator.reload() }
+            }
             .onChangeCompat(of: cardConfigurationVersion) { _ in
                 Task { await cardConfiguration.reload() }
             }
@@ -133,11 +137,9 @@ public struct DashboardView: View {
     @ViewBuilder
     private var content: some View {
         #if os(macOS)
-            if Variant.useSystemExtension, !coordinator.systemExtensionInstalled {
+            if Variant.useSystemExtension, SystemExtension.shared.status != .installed {
                 FormView {
-                    InstallSystemExtensionButton {
-                        await coordinator.reload()
-                    }
+                    SystemExtensionSection(dashboard: true)
                 }
             } else {
                 mainContent

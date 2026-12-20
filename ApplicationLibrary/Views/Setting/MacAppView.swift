@@ -32,7 +32,6 @@ public struct AppView: View {
         @Environment(\.showMenuBarExtra) private var showMenuBarExtra
         @Environment(\.menuBarExtraSpeedMode) private var menuBarExtraSpeedMode
         @State private var menuBarExtraInBackground = false
-        @State private var systemExtensionInstalled = false
         @State private var helperStatusLoaded = false
         @State private var rootHelperRegistrationStatus: SMAppService.Status = .notRegistered
         @EnvironmentModel private var environments: ExtensionEnvironments
@@ -246,32 +245,7 @@ public struct AppView: View {
                                     }
                                 }
 
-                                Section("System Extension") {
-                                    if systemExtensionInstalled {
-                                        FormButton {
-                                            Task {
-                                                await updateSystemExtension()
-                                            }
-                                        } label: {
-                                            Label("Update", systemImage: "arrow.down.doc.fill")
-                                        }
-                                        FormButton(role: .destructive) {
-                                            Task {
-                                                await uninstallSystemExtension()
-                                            }
-                                        } label: {
-                                            Label("Uninstall", systemImage: "trash.fill").foregroundColor(.red)
-                                        }
-                                    } else {
-                                        FormButton {
-                                            Task {
-                                                await installSystemExtension()
-                                            }
-                                        } label: {
-                                            Label("Install", systemImage: "lock.doc.fill")
-                                        }
-                                    }
-                                }
+                                SystemExtensionSection()
 
                                 Section {
                                     if !helperStatusLoaded {
@@ -357,7 +331,6 @@ public struct AppView: View {
             startAtLogin = SMAppService.mainApp.status == .enabled
             menuBarExtraInBackground = await SharedPreferences.menuBarExtraInBackground.get()
             if Variant.useSystemExtension {
-                systemExtensionInstalled = await SystemExtension.isInstalled()
                 let trackString = await SharedPreferences.updateTrack.get()
                 updateTrack = UpdateTrack.resolved(from: trackString)
                 githubToken = await SharedPreferences.githubToken.get()
@@ -487,64 +460,6 @@ public struct AppView: View {
                 }
             } catch {
                 alert = AlertState(action: "update login items", error: error)
-            }
-        }
-
-        private func installSystemExtension() async {
-            do {
-                let result = try await SystemExtension.install()
-                await SharedPreferences.rootHelperPromptPending.set(true)
-                if result == .willCompleteAfterReboot {
-                    alert = AlertState(errorMessage: String(localized: "Need Reboot"))
-                    return
-                }
-                systemExtensionInstalled = true
-                NotificationCenter.default.post(name: .systemExtensionInstalled, object: nil)
-            } catch {
-                alert = AlertState(action: "install system extension", error: error)
-            }
-        }
-
-        private func updateSystemExtension() async {
-            do {
-                if let result = try await SystemExtension.install(forceUpdate: true) {
-                    switch result {
-                    case .completed:
-                        alert = AlertState(
-                            title: String(localized: "Update"),
-                            message: String(localized: "System Extension updated.")
-                        )
-                    case .willCompleteAfterReboot:
-                        alert = AlertState(
-                            title: String(localized: "Update"),
-                            message: String(localized: "Reboot required.")
-                        )
-                    }
-                }
-            } catch {
-                alert = AlertState(action: "update system extension", error: error)
-            }
-        }
-
-        private func uninstallSystemExtension() async {
-            do {
-                if let result = try await SystemExtension.uninstall() {
-                    switch result {
-                    case .completed:
-                        systemExtensionInstalled = false
-                        alert = AlertState(
-                            title: String(localized: "Uninstall"),
-                            message: String(localized: "System Extension removed.")
-                        )
-                    case .willCompleteAfterReboot:
-                        alert = AlertState(
-                            title: String(localized: "Uninstall"),
-                            message: String(localized: "Reboot required.")
-                        )
-                    }
-                }
-            } catch {
-                alert = AlertState(action: "uninstall system extension", error: error)
             }
         }
 

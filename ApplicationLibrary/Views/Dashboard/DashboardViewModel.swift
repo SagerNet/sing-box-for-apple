@@ -20,10 +20,6 @@ public final class DashboardViewModel: BaseViewModel {
     public var systemProxyAvailable = false
     public var systemProxyEnabled = false
 
-    #if os(macOS)
-        public var systemExtensionInstalled = true
-    #endif
-
     @PerceptionIgnored private weak var environments: ExtensionEnvironments?
 
     public func setEnvironments(_ environments: ExtensionEnvironments) {
@@ -37,13 +33,9 @@ public final class DashboardViewModel: BaseViewModel {
 
     public func reload() async {
         #if os(macOS)
-            if Variant.useSystemExtension {
-                let installed = await SystemExtension.isInstalled()
-                systemExtensionInstalled = installed
-                guard installed else {
-                    isLoading = false
-                    return
-                }
+            if Variant.useSystemExtension, SystemExtension.shared.status != .installed {
+                isLoading = false
+                return
             }
         #endif
 
