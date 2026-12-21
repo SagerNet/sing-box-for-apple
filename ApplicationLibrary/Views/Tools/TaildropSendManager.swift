@@ -24,7 +24,7 @@ import UniformTypeIdentifiers
 
         public private(set) var sendingSessions: [SendingSession] = []
 
-        @PerceptionIgnored private var activeSessions: [UUID: TaildropSendSession] = [:]
+        @PerceptionIgnored private var activeTasks: [UUID: Task<Void, Never>] = [:]
 
         public init() {}
 
@@ -59,53 +59,35 @@ import UniformTypeIdentifiers
                 peerName: peerName,
                 files: opened
             ))
-            let onProgress: @Sendable (Int32, Int64) -> Void = { [weak self] fileIndex, sentBytes in
-                Task { @MainActor in
-                    self?.mutateFile(sessionID: sessionID, fileIndex: fileIndex) { file in
-                        file.sentBytes = sentBytes
-                    }
-                }
-            }
-            let onFileCompleted: @Sendable (Int32, Int64) -> Void = { [weak self] fileIndex, sentBytes in
-                Task { @MainActor in
-                    self?.mutateFile(sessionID: sessionID, fileIndex: fileIndex) { file in
-                        file.completed = true
-                        file.sentBytes = sentBytes
-                    }
-                }
-            }
-            let onFinish: @Sendable (String?) -> Void = { [weak self] errorMessage in
-                Task { @MainActor in
-                    self?.finish(sessionID: sessionID, errorMessage: errorMessage)
-                }
-            }
-            do {
-                activeSessions[sessionID] = try await Task.detached {
-                    try TaildropSendSession.start(
+            activeTasks[sessionID] = Task { [weak self] in
+                do {
+                    try await CommandTarget.sendTaildropFiles(
                         endpointTag: endpointTag,
                         peerStableID: peerStableID,
-                        files: opened,
-                        onProgress: onProgress,
-                        onFileCompleted: onFileCompleted,
-                        onFinish: onFinish
-                    )
-                }.value
-            } catch {
-                sendingSessions.removeAll { $0.id == sessionID }
-                for file in opened {
-                    file.close()
+                        files: opened
+                    ) { [weak self] fileIndex, sentBytes, completed in
+                        Task { @MainActor in
+                            self?.mutateFile(sessionID: sessionID, fileIndex: fileIndex) { file in
+                                file.sentBytes = sentBytes
+                                file.completed = completed
+                            }
+                        }
+                    }
+                    self?.finish(sessionID: sessionID, errorMessage: nil)
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    self?.finish(sessionID: sessionID, errorMessage: error.localizedDescription)
                 }
-                throw error
             }
         }
 
         public func cancel(sessionID: UUID) {
-            activeSessions.removeValue(forKey: sessionID)?.close()
+            activeTasks.removeValue(forKey: sessionID)?.cancel()
             sendingSessions.removeAll { $0.id == sessionID }
         }
 
         private func finish(sessionID: UUID, errorMessage message: String?) {
-            activeSessions.removeValue(forKey: sessionID)
+            activeTasks.removeValue(forKey: sessionID)
             let position = sendingSessions.firstIndex { $0.id == sessionID }
             guard let position else { return }
             sendingSessions[position].finished = true
@@ -118,7 +100,8 @@ import UniformTypeIdentifiers
             let sessionPosition = sendingSessions.firstIndex { $0.id == sessionID }
             guard let sessionPosition else { return }
             let filePosition = Int(fileIndex)
-            guard sendingSessions[sessionPosition].files.indices.contains(filePosition) else { return }
+            guard sendingSessions[sessionPosition].files.indices.contains(filePosition),
+                  !sendingSessions[sessionPosition].files[filePosition].completed else { return }
             mutate(&sendingSessions[sessionPosition].files[filePosition])
         }
 
