@@ -31,7 +31,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         }
     }
 
-    private lazy var platformInterface = ExtensionPlatformInterface(self)
+    private var platformInterface: ExtensionPlatformInterface?
     private var storedTunnelOptions: [String: NSObject]?
     public var tunnelOptions: [String: NSObject]? {
         get {
@@ -157,8 +157,8 @@ open class ExtensionProvider: NEPacketTunnelProvider {
     }
 
     #if os(macOS)
-        private var xpcListener: NSXPCListener!
-        private var xpcService: CommandXPCService!
+        private var xpcListener: NSXPCListener?
+        private var xpcService: CommandXPCService?
         private var locationManager: CLLocationManager?
         private var locationDelegate: stubLocationDelegate?
     #endif
@@ -181,7 +181,8 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         super.init()
     }
 
-    override open func startTunnel(options startOptions: [String: NSObject]?) async throws {
+    private func startSession(options startOptions: [String: NSObject]?) async throws {
+        serviceStopped = false
         let basePath: String
         let workingPath: String
         let tempPath: String
@@ -204,16 +205,6 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         #endif
 
         startOptionsURL = URL(fileURLWithPath: basePath).appendingPathComponent(ExtensionStartOptions.snapshotFileName)
-
-        #if os(macOS)
-            if Variant.useSystemExtension {
-                let socketPath = basePath + "/command.sock"
-                let machServiceName = AppConfiguration.systemExtensionMachServiceName
-                xpcService = CommandXPCService(socketPath: socketPath)
-                xpcListener = NSXPCListener(machServiceName: machServiceName)
-                xpcListener.delegate = xpcService
-            }
-        #endif
 
         let effectiveOptions = try await resolveStartOptions(startOptions)
         try applyStartOptions(effectiveOptions)
@@ -264,6 +255,9 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         LibboxPromoteOOMDraft()
         LibboxDiscardPowerReportDraft()
 
+        let platformInterface = ExtensionPlatformInterface(self)
+        self.platformInterface = platformInterface
+
         var error: NSError?
         commandServer = LibboxNewCommandServer(platformInterface, platformInterface, &error)
         if let error {
@@ -277,20 +271,23 @@ open class ExtensionProvider: NEPacketTunnelProvider {
 
         #if os(macOS)
             if Variant.useSystemExtension {
-                xpcListener.resume()
-                Self.logger.info("set Command Server")
-                xpcService.commandServer = commandServer
+                let service = CommandXPCService(socketPath: basePath + "/command.sock")
+                let listener = NSXPCListener(machServiceName: AppConfiguration.systemExtensionMachServiceName)
+                service.commandServer = commandServer
+                listener.delegate = service
+                xpcService = service
+                xpcListener = listener
+                listener.resume()
             }
         #endif
+        try startService()
+    }
 
+    override open func startTunnel(options startOptions: [String: NSObject]?) async throws {
         do {
-            try startService()
+            try await startSession(options: startOptions)
         } catch {
-            #if os(macOS)
-                if Variant.useSystemExtension {
-                    xpcService.markServiceNotReady(error)
-                }
-            #endif
+            await closeSession(startError: error)
             throw error
         }
         writeMessage("(packet-tunnel): Here I stand")
@@ -307,9 +304,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
             }
         #endif
         #if os(macOS)
-            if Variant.useSystemExtension {
-                xpcService.markServiceReady()
-            }
+            xpcService?.markServiceReady()
         #endif
         #if os(iOS)
             if #available(iOS 18.0, *) {
@@ -366,7 +361,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         } catch {
             writeMessage("(packet-tunnel) stop service: \(error.localizedDescription)")
         }
-        platformInterface.reset()
+        platformInterface?.reset()
     }
 
     private func runOnServiceQueue<T>(_ body: @escaping () throws -> T) async throws -> T {
@@ -417,33 +412,43 @@ open class ExtensionProvider: NEPacketTunnelProvider {
             profileUpdater?.cancel()
             profileUpdater = nil
         #endif
-        _ = try? await runOnServiceQueue { [self] in
-            serviceStopped = true
-            stopService()
-        }
-        if let server = commandServer {
-            try? await Task.sleep(nanoseconds: 100 * NSEC_PER_MSEC)
-            server.close()
-            commandServer = nil
-        }
-        #if os(macOS)
-            if Variant.useSystemExtension {
-                xpcService.markServiceNotReady(NSError(domain: "CommandXPC", code: -1, userInfo: [
-                    NSLocalizedDescriptionKey: "Command server stopped",
-                ]))
-                xpcListener.invalidate()
-                xpcListener = nil
-                xpcService.commandServer = nil
-                xpcService = nil
-            }
-            locationManager = nil
-            locationDelegate = nil
-        #endif
+        await closeSession()
         #if os(iOS)
             if #available(iOS 18.0, *) {
                 ControlCenter.shared.reloadControls(ofKind: ExtensionProfile.controlKind)
             }
         #endif
+    }
+
+    private func closeSession(startError: Error? = nil) async {
+        #if os(macOS)
+            xpcService?.markServiceNotReady(startError ?? NSError(domain: "CommandXPC", code: -1, userInfo: [
+                NSLocalizedDescriptionKey: "Command server stopped",
+            ]))
+            xpcListener?.invalidate()
+            xpcListener = nil
+            xpcService?.commandServer = nil
+            xpcService = nil
+        #endif
+        let server = try? await runOnServiceQueue { [self] in
+            serviceStopped = true
+            stopService()
+            #if os(macOS)
+                locationManager = nil
+                locationDelegate = nil
+            #endif
+            let server = commandServer
+            commandServer = nil
+            tunnelOptions = nil
+            return server
+        }
+        if let server {
+            if startError == nil {
+                try? await Task.sleep(nanoseconds: 100 * NSEC_PER_MSEC)
+            }
+            server.close()
+        }
+        platformInterface = nil
     }
 
     override open func handleAppMessage(_ messageData: Data) async -> Data? {
