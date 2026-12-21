@@ -22,7 +22,7 @@ final class ShareViewModel {
     @PerceptionIgnored var onCancel: (() -> Void)?
 
     @PerceptionIgnored private var loaded = false
-    @PerceptionIgnored private var session: TaildropSendSession?
+    @PerceptionIgnored private var sendTask: Task<Void, Never>?
 
     static func setupService() {
         do {
@@ -80,48 +80,28 @@ final class ShareViewModel {
         guard !isSending, !files.isEmpty else { return }
         isSending = true
         let queued = files
-        let progressHandler: @Sendable (Int32, Int64) -> Void = { [weak self] fileIndex, sentBytes in
-            Task { @MainActor in
-                self?.mutateFile(fileIndex) { file in
-                    file.sentBytes = sentBytes
-                }
-            }
-        }
-        let fileCompletedHandler: @Sendable (Int32, Int64) -> Void = { [weak self] fileIndex, sentBytes in
-            Task { @MainActor in
-                self?.mutateFile(fileIndex) { file in
-                    file.completed = true
-                    file.sentBytes = sentBytes
-                }
-            }
-        }
-        let finishHandler: @Sendable (String?) -> Void = { [weak self] message in
-            Task { @MainActor in
-                guard let self else { return }
-                self.session = nil
-                guard let message, !message.isEmpty else {
-                    self.isFinished = true
-                    return
-                }
-                self.isSending = false
-                self.presentError(message)
-            }
-        }
-        Task {
+        sendTask = Task { [weak self] in
+            defer { self?.sendTask = nil }
             do {
-                session = try await Task.detached {
-                    try TaildropSendSession.start(
-                        endpointTag: endpointTag,
-                        peerStableID: peer.stableID,
-                        files: queued,
-                        onProgress: progressHandler,
-                        onFileCompleted: fileCompletedHandler,
-                        onFinish: finishHandler
-                    )
-                }.value
+                try await CommandTarget.sendTaildropFiles(
+                    endpointTag: endpointTag,
+                    peerStableID: peer.stableID,
+                    files: queued
+                ) { [weak self] fileIndex, sentBytes, completed in
+                    Task { @MainActor in
+                        self?.mutateFile(fileIndex) { file in
+                            guard !file.completed else { return }
+                            file.sentBytes = sentBytes
+                            file.completed = completed
+                        }
+                    }
+                }
+                guard !Task.isCancelled else { return }
+                self?.isFinished = true
             } catch {
-                isSending = false
-                presentError(error.localizedDescription)
+                guard !Task.isCancelled else { return }
+                self?.isSending = false
+                self?.presentError(error.localizedDescription)
             }
         }
     }
@@ -135,9 +115,8 @@ final class ShareViewModel {
     }
 
     func cancel() {
-        if let session {
-            self.session = nil
-            session.close()
+        if let sendTask {
+            sendTask.cancel()
         } else {
             for file in files {
                 file.close()
