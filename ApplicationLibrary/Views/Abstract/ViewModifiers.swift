@@ -137,23 +137,32 @@ public extension View {
     }
 }
 
-#if os(tvOS)
+#if !os(macOS)
     struct FormCardBackground: View {
-        private static let configuration: UIBackgroundConfiguration = {
-            if #available(tvOS 18.0, *) {
-                let traits = UITraitCollection { $0.listEnvironment = .grouped }
-                return .listCell().updated(for: UICellConfigurationState(traitCollection: traits))
-            } else {
-                return .listGroupedCell()
-            }
-        }()
+        #if os(tvOS)
+            private static let configuration: UIBackgroundConfiguration = {
+                if #available(tvOS 18.0, *) {
+                    let traits = UITraitCollection { $0.listEnvironment = .grouped }
+                    return .listCell().updated(for: UICellConfigurationState(traitCollection: traits))
+                } else {
+                    return .listGroupedCell()
+                }
+            }()
+        #endif
 
         var body: some View {
-            RoundedRectangle(cornerRadius: Self.configuration.cornerRadius)
-                .fill(Color(uiColor: Self.configuration.resolvedBackgroundColor(for: .clear)))
+            #if os(tvOS)
+                RoundedRectangle(cornerRadius: Self.configuration.cornerRadius)
+                    .fill(Color(uiColor: Self.configuration.resolvedBackgroundColor(for: .clear)))
+            #else
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(Color(uiColor: .secondarySystemGroupedBackground))
+            #endif
         }
     }
+#endif
 
+#if os(tvOS)
     /// The frame has to be applied to the label rather than to the button: the focus engine
     /// takes each button's focus region from the button's own layout frame, so sizing from the
     /// outside leaves the region at the glyph's size while the pill drawn around it is 70x48.

@@ -14,20 +14,22 @@ struct DashboardCardGrid<Content: View>: View {
                 ForEach(DashboardCard.groupIntoRows(cards), id: \.first) { row in
                     HStack(spacing: 16) {
                         ForEach(row) { card in
-                            #if os(tvOS)
-                                content(card)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(EdgeInsets(top: 20, leading: 26, bottom: 20, trailing: 26))
-                                    .background(FormCardBackground())
-                            #else
+                            #if os(macOS)
                                 GroupBox {
                                     content(card)
                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                    #if os(macOS)
                                         .padding(10)
-                                    #endif
                                 }
                                 .frame(maxWidth: .infinity)
+                            #else
+                                content(card)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                #if os(tvOS)
+                                    .padding(EdgeInsets(top: 20, leading: 26, bottom: 20, trailing: 26))
+                                #else
+                                    .padding(16)
+                                #endif
+                                    .background(FormCardBackground())
                             #endif
                         }
                     }
