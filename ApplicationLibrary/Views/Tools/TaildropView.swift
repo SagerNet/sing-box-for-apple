@@ -7,7 +7,6 @@ import UniformTypeIdentifiers
 
 #if os(iOS)
     import QuickLook
-    import UIKit
 #elseif os(macOS)
     import AppKit
 #endif
@@ -26,9 +25,10 @@ import UniformTypeIdentifiers
         @State private var exportFilename = ""
         @State private var exporterPresented = false
         @State private var exportedFile: URL?
-        @State private var previewItem: TaildropPreviewItem?
-        @State private var previewedFile: URL?
-        #if os(macOS)
+        #if os(iOS)
+            @State private var previewItem: URL?
+            @State private var previewedFile: URL?
+        #elseif os(macOS)
             @State private var sharePresented = false
             @State private var shareItemURL: URL?
         #endif
@@ -150,15 +150,11 @@ import UniformTypeIdentifiers
                     }
                 }
                 #if os(iOS)
-                .sheet(item: $previewItem, onDismiss: {
-                    let previewed = previewedFile
+                .quickLookPreview($previewItem)
+                .onChangeCompat(of: previewItem) { item in
+                    guard item == nil, let previewed = previewedFile else { return }
                     previewedFile = nil
-                    if let previewed {
-                        Task { await TaildropInboxViewModel.removeTemporaryFile(previewed) }
-                    }
-                }) { item in
-                    TaildropQuickLookView(url: item.url)
-                        .ignoresSafeArea()
+                    Task { await TaildropInboxViewModel.removeTemporaryFile(previewed) }
                 }
                 #elseif os(macOS)
                 .background(SharingServicePicker($sharePresented, $alert, $shareItemURL))
@@ -281,7 +277,7 @@ import UniformTypeIdentifiers
                     case .open:
                         #if os(iOS)
                             previewedFile = url
-                            previewItem = TaildropPreviewItem(url: url)
+                            previewItem = url
                         #elseif os(macOS)
                             NSWorkspace.shared.open(url)
                         #endif
@@ -361,14 +357,6 @@ import UniformTypeIdentifiers
         }
     }
 
-    private struct TaildropPreviewItem: Identifiable {
-        let url: URL
-
-        var id: String {
-            url.path
-        }
-    }
-
     private struct TaildropFileDocument: FileDocument {
         static var readableContentTypes: [UTType] {
             [.data]
@@ -393,39 +381,5 @@ import UniformTypeIdentifiers
             try FileWrapper(url: url)
         }
     }
-
-    #if os(iOS)
-        private struct TaildropQuickLookView: UIViewControllerRepresentable {
-            let url: URL
-
-            func makeUIViewController(context: Context) -> QLPreviewController {
-                let controller = QLPreviewController()
-                controller.dataSource = context.coordinator
-                return controller
-            }
-
-            func updateUIViewController(_: QLPreviewController, context _: Context) {}
-
-            func makeCoordinator() -> Coordinator {
-                Coordinator(url: url)
-            }
-
-            final class Coordinator: NSObject, QLPreviewControllerDataSource {
-                private let url: URL
-
-                init(url: URL) {
-                    self.url = url
-                }
-
-                func numberOfPreviewItems(in _: QLPreviewController) -> Int {
-                    1
-                }
-
-                func previewController(_: QLPreviewController, previewItemAt _: Int) -> QLPreviewItem {
-                    url as NSURL
-                }
-            }
-        }
-    #endif
 
 #endif
