@@ -101,6 +101,9 @@ public struct QRSDisplayView: View {
                     Slider(value: $sliceSize, in: 100 ... 1500, step: 100)
                 #endif
             }
+            #if os(tvOS)
+            .actionButtonStyle()
+            #endif
             .padding(.horizontal)
 
             HStack(spacing: 12) {
@@ -117,7 +120,9 @@ public struct QRSDisplayView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
+                #if !os(tvOS)
                 .buttonStyle(.bordered)
+                #endif
 
                 Button {
                     dismiss()
@@ -128,8 +133,13 @@ public struct QRSDisplayView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
+                #if !os(tvOS)
                 .buttonStyle(.borderedProminent)
+                #endif
             }
+            #if os(tvOS)
+            .actionButtonStyle()
+            #endif
             .padding(.horizontal)
         }
         #if os(macOS)

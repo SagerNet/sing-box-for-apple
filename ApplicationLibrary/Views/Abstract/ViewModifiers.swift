@@ -171,7 +171,7 @@ public extension View {
 
         func makeBody(configuration: Configuration) -> some View {
             configuration.label
-                .frame(width: 70, height: 48)
+                .frame(minWidth: 70, minHeight: 48)
                 .contentShape(Rectangle())
                 .foregroundStyle(isFocused ? AnyShapeStyle(.black) : AnyShapeStyle(.primary))
                 .background(isFocused ? Color.white : Color.secondary.opacity(0.1))

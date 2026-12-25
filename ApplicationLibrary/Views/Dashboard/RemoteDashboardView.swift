@@ -70,6 +70,7 @@ public struct RemoteDashboardView: View {
                         Image(systemName: "antenna.radiowaves.left.and.right.slash")
                     }
                 }
+                .actionButtonStyle()
                 .focusSection()
             }
             .navigationDestination(isPresented: $showGroups) {
