@@ -412,12 +412,12 @@ open class ExtensionProvider: NEPacketTunnelProvider {
             profileUpdater?.cancel()
             profileUpdater = nil
         #endif
-        await closeSession()
         #if os(iOS)
             if #available(iOS 18.0, *) {
                 ControlCenter.shared.reloadControls(ofKind: ExtensionProfile.controlKind)
             }
         #endif
+        await closeSession()
     }
 
     private func closeSession(startError: Error? = nil) async {

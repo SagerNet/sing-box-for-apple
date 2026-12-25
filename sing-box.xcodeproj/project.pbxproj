@@ -688,8 +688,16 @@
 			membershipExceptions = (
 				Intents.swift,
 				IntentsExtension.swift,
+				ServiceIntents.swift,
 			);
 			target = 3A77016C2A4E6B34008F031F /* IntentsExtension */;
+		};
+		3ADDCFCA2E8B72B4009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				ServiceIntents.swift,
+			);
+			target = 3AEC20F22A459AB400A63465 /* SFI */;
 		};
 		3ADDCFCF2E8B72B8009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
@@ -761,7 +769,7 @@
 		3ADDCFA02E8B72A6009ACE1D /* MacLibrary */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3ADDCFAF2E8B72A6009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 3ADDCFB02E8B72A6009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 3ADDCFB12E8B72A6009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 3ADDCFB22E8B72A6009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 3ADDCFB32E8B72A6009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = MacLibrary; sourceTree = "<group>"; };
 		3ADDCFB72E8B72AB009ACE1D /* Extension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3ADDCFB92E8B72AB009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Extension; sourceTree = "<group>"; };
 		3ADDCFBE2E8B72B0009ACE1D /* SystemExtension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3ADDCFC12E8B72B0009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = SystemExtension; sourceTree = "<group>"; };
-		3ADDCFC62E8B72B4009ACE1D /* IntentsExtension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3ADDCFC92E8B72B4009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = IntentsExtension; sourceTree = "<group>"; };
+		3ADDCFC62E8B72B4009ACE1D /* IntentsExtension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3ADDCFC92E8B72B4009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 3ADDCFCA2E8B72B4009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = IntentsExtension; sourceTree = "<group>"; };
 		3ADDCFCD2E8B72B8009ACE1D /* TVExtension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3ADDCFCF2E8B72B8009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = TVExtension; sourceTree = "<group>"; };
 		3ADDCFD52E8B72BC009ACE1D /* WidgetExtension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3ADDCFDA2E8B72BC009ACE1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = WidgetExtension; sourceTree = "<group>"; };
 		3AE595722F08C34000C13426 /* HelperService */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = HelperService; sourceTree = "<group>"; };
