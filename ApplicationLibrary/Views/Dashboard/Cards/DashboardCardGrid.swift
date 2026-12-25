@@ -50,6 +50,8 @@ struct DashboardCardGrid<Content: View>: View {
                 Color.clear.frame(height: bottomInset)
             }
         }
+        #elseif os(tvOS)
+        .focusSection()
         #endif
     }
 }
