@@ -210,7 +210,7 @@
                 return
             }
 
-            reply(FileHandle(fileDescriptor: fd, closeOnDealloc: false), nil)
+            reply(FileHandle(fileDescriptor: fd, closeOnDealloc: true), nil)
         }
 
         func getWIFIState(reply: @escaping (String?, String?, NSError?) -> Void) {

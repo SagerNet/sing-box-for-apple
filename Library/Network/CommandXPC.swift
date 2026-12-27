@@ -175,7 +175,7 @@
                 ])
             }
 
-            return FileHandle(fileDescriptor: fd, closeOnDealloc: false)
+            return FileHandle(fileDescriptor: fd, closeOnDealloc: true)
         }
     }
 
