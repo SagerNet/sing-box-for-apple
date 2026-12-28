@@ -42,6 +42,7 @@
     @MainActor
     private struct TerminalSessionView: View {
         @StateModel private var viewModel = TerminalWrapperViewModel()
+        @EnvironmentModel private var tailscaleViewModel: TailscaleStatusViewModel
         private let presentedSession: TailscaleSSHPresentedSession
         @Environment(\.dismiss) private var closeWindow
         @Environment(\.openURL) private var openURL
@@ -52,6 +53,7 @@
 
         var body: some View {
             WithPerceptionTracking {
+                let stopped = tailscaleViewModel.endpoint(tag: presentedSession.endpointTag)?.backendState == "Stopped"
                 TerminalSessionContentView(
                     viewModel: viewModel,
                     presentedSession: presentedSession,
@@ -65,8 +67,12 @@
                         openURL(url)
                     }
                 }
-                .task {
-                    await viewModel.start(presentedSession)
+                .task(id: stopped) {
+                    if stopped {
+                        closeWindow()
+                    } else {
+                        await viewModel.start(presentedSession)
+                    }
                 }
                 .onDisappear {
                     Task { await viewModel.disconnect() }

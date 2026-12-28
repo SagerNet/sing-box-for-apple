@@ -9,6 +9,7 @@ struct MainView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @EnvironmentModel private var environments: ExtensionEnvironments
+    @EnvironmentModel private var tailscaleViewModel: TailscaleStatusViewModel
     @EnvironmentModel private var sendManager: TaildropSendManager
 
     @State private var selection: NavigationPage = {
@@ -39,7 +40,7 @@ struct MainView: View {
     }
 
     private var tabViewContent: some View {
-        let toolsBadgeCount = environments.toolsBadgeCount + sendManager.failedSessionCount
+        let toolsBadgeCount = environments.toolsBadgeCount + sendManager.failedSessionCount(in: tailscaleViewModel)
         let accessory = accessoryInset
         return TabView(selection: $selection) {
             ForEach(NavigationPage.tabPages, id: \.self) { page in
@@ -76,7 +77,7 @@ struct MainView: View {
                 } label: {
                     page.label
                 }
-                .badge(page == .tools ? environments.toolsBadgeCount + sendManager.failedSessionCount : 0)
+                .badge(page == .tools ? environments.toolsBadgeCount + sendManager.failedSessionCount(in: tailscaleViewModel) : 0)
             }
         }
         .tabViewStyle(.sidebarAdaptable)

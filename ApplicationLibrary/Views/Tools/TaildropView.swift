@@ -17,6 +17,7 @@ import UniformTypeIdentifiers
     public struct TaildropView: View {
         @EnvironmentModel private var inbox: TaildropInboxViewModel
         @EnvironmentModel private var sendManager: TaildropSendManager
+        @EnvironmentModel private var tailscaleViewModel: TailscaleStatusViewModel
         @Environment(\.dismiss) private var dismiss
         @State private var alert: AlertState?
         @State private var preparingFile: String?
@@ -47,8 +48,9 @@ import UniformTypeIdentifiers
             inbox.inbox(endpointTag: endpointTag)
         }
 
-        private var isEmptyPage: Bool {
-            inboxData.received && inboxData.files.isEmpty && inboxData.receiving.isEmpty && sendingSessions.isEmpty
+        private var shouldDismiss: Bool {
+            tailscaleViewModel.endpoint(tag: endpointTag)?.isRunning != true ||
+                (inboxData.received && inboxData.files.isEmpty && inboxData.receiving.isEmpty && sendingSessions.isEmpty)
         }
 
         public var body: some View {
@@ -113,14 +115,18 @@ import UniformTypeIdentifiers
                     }
                 }
                 .onAppear {
+                    guard !shouldDismiss else {
+                        dismiss()
+                        return
+                    }
                     inbox.open(endpointTag: endpointTag)
                     presentNextFailedSession()
                 }
                 .onDisappear {
                     inbox.close(endpointTag: endpointTag)
                 }
-                .onChangeCompat(of: isEmptyPage) { isEmpty in
-                    if isEmpty {
+                .onChangeCompat(of: shouldDismiss) { shouldDismiss in
+                    if shouldDismiss {
                         dismiss()
                     }
                 }

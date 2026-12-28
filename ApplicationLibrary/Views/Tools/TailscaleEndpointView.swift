@@ -42,7 +42,7 @@ public struct TailscaleEndpointView: View {
                                 Text(endpoint.stateText)
                             }
                         }
-                        if endpoint.backendState == "Running", let selfPeer = endpoint.selfPeer {
+                        if endpoint.isRunning, let selfPeer = endpoint.selfPeer {
                             FormNavigationLink {
                                 TailscalePeerView(viewModel: viewModel, endpointTag: endpointTag, stableID: selfPeer.stableID)
                             } label: {
@@ -55,7 +55,7 @@ public struct TailscaleEndpointView: View {
                                 }
                             }
                         }
-                        if endpoint.backendState == "Running", endpoint.hasExitNodeCandidates {
+                        if endpoint.isRunning, endpoint.hasExitNodeCandidates {
                             FormNavigationLink {
                                 TailscaleExitNodePickerView(viewModel: viewModel, endpointTag: endpointTag)
                             } label: {
@@ -69,7 +69,7 @@ public struct TailscaleEndpointView: View {
                             }
                         }
                         #if !os(tvOS)
-                            if endpoint.backendState == "Running", endpoint.pendingFileCount > 0 || sendManager.hasSessions(endpointTag: endpointTag) {
+                            if endpoint.isRunning, endpoint.pendingFileCount > 0 || sendManager.hasSessions(endpointTag: endpointTag) {
                                 FormNavigationLink {
                                     TaildropView(endpointTag: endpointTag)
                                 } label: {
@@ -125,7 +125,7 @@ public struct TailscaleEndpointView: View {
                     ForEach(endpoint.userGroups) { group in
                         Section {
                             ForEach(group.peers) { peer in
-                                peerLink(peer)
+                                peerLink(peer, endpoint: endpoint)
                             }
                         } header: {
                             Text(group.displayName.isEmpty ? group.loginName : group.displayName)
@@ -147,7 +147,18 @@ public struct TailscaleEndpointView: View {
                     dismiss()
                 }
             }
+            .onChangeCompat(of: endpoint?.authURL.isEmpty) { isEmpty in
+                if isEmpty == true {
+                    showAuthURLQRCode = false
+                }
+            }
             #if !os(tvOS)
+            .onChangeCompat(of: endpoint?.backendState) { state in
+                if state == "Stopped" {
+                    pendingSSHSession = nil
+                    sshPromptPeer = nil
+                }
+            }
             .platformSheet(item: $sshPromptPeer, size: PlatformSheetSize(minWidth: 360, minHeight: 220), onDismiss: {
                 if let session = pendingSSHSession {
                     pendingSSHSession = nil
@@ -161,7 +172,7 @@ public struct TailscaleEndpointView: View {
         }
     }
 
-    private func peerLink(_ peer: TailscalePeerData) -> some View {
+    private func peerLink(_ peer: TailscalePeerData, endpoint: TailscaleEndpointData) -> some View {
         FormNavigationLink {
             TailscalePeerView(viewModel: viewModel, endpointTag: endpointTag, stableID: peer.stableID)
         } label: {
@@ -178,18 +189,14 @@ public struct TailscaleEndpointView: View {
                     }
                     let badges = peerBadges(peer)
                     if !badges.isEmpty {
-                        HStack(spacing: 4) {
-                            ForEach(badges) { badge in
-                                peerBadgeView(badge)
-                            }
-                        }
+                        PeerBadgesView(badges: badges)
                     }
                 }
             }
         }
         #if !os(tvOS)
         .contextMenu {
-            if !peer.sshHostKeys.isEmpty, peer.online, !peer.tailscaleIPs.isEmpty {
+            if endpoint.canSSH(peer) {
                 Button {
                     handleSSHFromPeerList(peer)
                 } label: {
@@ -212,6 +219,7 @@ public struct TailscaleEndpointView: View {
                     #else
                         let forwardAgent = false
                     #endif
+                    guard endpoint?.isRunning == true else { return }
                     sshPresentedSession = TailscaleSSHPresentedSession(
                         endpointTag: endpointTag,
                         peerDisplayName: peer.displayName,
@@ -222,6 +230,7 @@ public struct TailscaleEndpointView: View {
                         forwardAgent: forwardAgent
                     )
                 } else {
+                    guard endpoint?.isRunning == true else { return }
                     sshPromptPeer = peer
                 }
             }
@@ -256,21 +265,6 @@ public struct TailscaleEndpointView: View {
             badges.append(PeerBadge(id: "ssh", text: "SSH", color: .green))
         }
         return badges
-    }
-
-    private func peerBadgeView(_ badge: PeerBadge) -> some View {
-        Text(badge.text)
-            .font(.caption2)
-            .foregroundStyle(.white)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(badge.color, in: Capsule())
-    }
-
-    private struct PeerBadge: Identifiable {
-        let id: String
-        let text: LocalizedStringKey
-        let color: Color
     }
 
     private func stateColor(_ state: String) -> Color {

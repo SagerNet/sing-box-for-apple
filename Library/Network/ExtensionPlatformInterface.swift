@@ -676,7 +676,7 @@ public final class ExtensionPlatformInterface: PlatformInterface, CommandServerH
         #endif
     }
 
-    public func tailscaleHostname() -> String {
+    public func deviceHostname() -> String {
         #if os(iOS) || os(tvOS)
             return Device.current.safeDescription
         #else

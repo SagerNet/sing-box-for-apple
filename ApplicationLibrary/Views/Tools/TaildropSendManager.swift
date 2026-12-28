@@ -44,8 +44,10 @@ import UniformTypeIdentifiers
             sendingSessions.contains { $0.endpointTag == endpointTag && $0.errorMessage != nil }
         }
 
-        public var failedSessionCount: Int {
-            sendingSessions.filter { $0.errorMessage != nil }.count
+        public func failedSessionCount(in viewModel: TailscaleStatusViewModel) -> Int {
+            sendingSessions.count { session in
+                session.errorMessage != nil && viewModel.endpoint(tag: session.endpointTag)?.isRunning == true
+            }
         }
 
         public func start(endpointTag: String, peerStableID: String, peerName: String, urls: [URL]) async throws {

@@ -52,8 +52,13 @@ public struct ToolsView: View {
                                                 Label("Tailscale: \(endpoint.endpointTag)", systemImage: "point.3.filled.connected.trianglepath.dotted")
                                             }
                                         }
+                                        if endpoint.backendState == "Stopped" {
+                                            Spacer()
+                                            Text(endpoint.stateText)
+                                                .foregroundStyle(.secondary)
+                                        }
                                         #if !os(tvOS)
-                                            if sendManager.hasFailedSessions(endpointTag: endpoint.endpointTag) {
+                                            if endpoint.isRunning, sendManager.hasFailedSessions(endpointTag: endpoint.endpointTag) {
                                                 Spacer()
                                                 Image(systemName: "exclamationmark.circle.fill")
                                                     .foregroundStyle(.red)
@@ -66,18 +71,18 @@ public struct ToolsView: View {
                                 }
                                 #if !os(tvOS)
                                 .contextMenu {
-                                    let sshPeers = sshAvailablePeers
+                                    let sshPeers = endpoint.userGroups.flatMap(\.peers).filter(endpoint.canSSH)
                                     if sshPeers.count == 1 {
                                         Button {
-                                            handleSSH(sshPeers[0])
+                                            handleSSH(sshPeers[0], endpointTag: endpoint.endpointTag)
                                         } label: {
                                             Label("Connect via SSH", systemImage: "terminal")
                                         }
                                     } else if sshPeers.count > 1 {
                                         Section("Connect via SSH") {
-                                            ForEach(sshPeers) { info in
-                                                Button(info.peer.displayName) {
-                                                    handleSSH(info)
+                                            ForEach(sshPeers) { peer in
+                                                Button(peer.displayName) {
+                                                    handleSSH(peer, endpointTag: endpoint.endpointTag)
                                                 }
                                             }
                                         }
@@ -86,7 +91,23 @@ public struct ToolsView: View {
                                 #endif
                             }
                         }
-                        ForEach(vpnViewModel.endpoints, id: \.endpointTag) { endpoint in
+                        ForEach(vpnViewModel.endpoints.filter { $0.endpointType == "netbird" }, id: \.endpointTag) { endpoint in
+                            WithPerceptionTracking {
+                                FormNavigationLink {
+                                    NetBirdEndpointView(vpnViewModel: vpnViewModel, endpointTag: endpoint.endpointTag)
+                                } label: {
+                                    HStack {
+                                        Label(vpnViewModel.title(for: endpoint), systemImage: "point.3.filled.connected.trianglepath.dotted")
+                                        if endpoint.state == "suspended" {
+                                            Spacer()
+                                            Text(endpoint.stateText)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        ForEach(vpnViewModel.endpoints.filter { $0.endpointType != "netbird" }, id: \.endpointTag) { endpoint in
                             WithPerceptionTracking {
                                 FormNavigationLink {
                                     VPNEndpointView(viewModel: vpnViewModel, endpointTag: endpoint.endpointTag)
@@ -288,6 +309,12 @@ public struct ToolsView: View {
             .onChangeCompat(of: tailscaleViewModel.endpoints.map(\.endpointTag)) { _ in
                 resolveTaildropNavigation()
             }
+            .onChangeCompat(of: tailscaleViewModel.endpoint(tag: sshPromptEndpointTag)?.backendState) { state in
+                if state == "Stopped" {
+                    pendingSSHSession = nil
+                    sshPromptPeer = nil
+                }
+            }
             .platformSheet(item: $sshPromptPeer, size: PlatformSheetSize(minWidth: 360, minHeight: 220), onDismiss: {
                 if let session = pendingSSHSession {
                     pendingSSHSession = nil
@@ -319,33 +346,15 @@ public struct ToolsView: View {
         private func resolveTaildropNavigation() {
             guard let requested = environments.pendingTaildropEndpointTag, let endpoint = tailscaleViewModel.endpoint(tag: requested) ?? tailscaleViewModel.endpoints.first else { return }
             environments.pendingTaildropEndpointTag = nil
-            taildropEndpointTag = endpoint.endpointTag
-        }
-
-        private struct SSHPeerInfo: Identifiable {
-            var id: String {
-                peer.stableID
-            }
-
-            let peer: TailscalePeerData
-            let endpointTag: String
-        }
-
-        private var sshAvailablePeers: [SSHPeerInfo] {
-            tailscaleViewModel.endpoints.flatMap { endpoint in
-                endpoint.userGroups.flatMap { group in
-                    group.peers.compactMap { peer in
-                        guard peer.online, !peer.sshHostKeys.isEmpty, !peer.tailscaleIPs.isEmpty else { return nil }
-                        return SSHPeerInfo(peer: peer, endpointTag: endpoint.endpointTag)
-                    }
-                }
+            if endpoint.isRunning {
+                taildropEndpointTag = endpoint.endpointTag
             }
         }
 
-        private func handleSSH(_ info: SSHPeerInfo) {
+        private func handleSSH(_ peer: TailscalePeerData, endpointTag: String) {
             Task {
                 let quickPeers = await SharedPreferences.tailscaleSSHQuickConnectPeers.get()
-                if quickPeers.contains(info.peer.stableID) {
+                if quickPeers.contains(peer.stableID) {
                     let usernames = await SharedPreferences.tailscaleSSHRememberedUsernames.get()
                     let termTypes = await SharedPreferences.tailscaleSSHRememberedTerminalTypes.get()
                     #if os(macOS)
@@ -353,18 +362,20 @@ public struct ToolsView: View {
                     #else
                         let forwardAgent = false
                     #endif
+                    guard tailscaleViewModel.endpoint(tag: endpointTag)?.isRunning == true else { return }
                     sshPresentedSession = TailscaleSSHPresentedSession(
-                        endpointTag: info.endpointTag,
-                        peerDisplayName: info.peer.displayName,
-                        peerAddress: info.peer.tailscaleIPs.first!,
-                        username: usernames[info.peer.stableID] ?? "root",
-                        terminalType: termTypes[info.peer.stableID] ?? "xterm-256color",
-                        hostKeys: info.peer.sshHostKeys,
+                        endpointTag: endpointTag,
+                        peerDisplayName: peer.displayName,
+                        peerAddress: peer.tailscaleIPs.first!,
+                        username: usernames[peer.stableID] ?? "root",
+                        terminalType: termTypes[peer.stableID] ?? "xterm-256color",
+                        hostKeys: peer.sshHostKeys,
                         forwardAgent: forwardAgent
                     )
                 } else {
-                    sshPromptEndpointTag = info.endpointTag
-                    sshPromptPeer = info.peer
+                    guard tailscaleViewModel.endpoint(tag: endpointTag)?.isRunning == true else { return }
+                    sshPromptEndpointTag = endpointTag
+                    sshPromptPeer = peer
                 }
             }
         }

@@ -3,12 +3,6 @@ import Library
 import Perception
 import SwiftUI
 
-#if os(iOS) || os(tvOS)
-    import UIKit
-#elseif os(macOS)
-    import AppKit
-#endif
-
 @MainActor
 public struct TailscalePeerView: View {
     let viewModel: TailscaleStatusViewModel
@@ -16,7 +10,6 @@ public struct TailscalePeerView: View {
     let stableID: String
 
     @Environment(\.dismiss) private var dismiss
-    @State private var copiedAddress: String?
     @State private var alert: AlertState?
     @StateModel private var pingViewModel = TailscalePingViewModel()
     #if !os(tvOS)
@@ -40,9 +33,9 @@ public struct TailscalePeerView: View {
     }
 
     private var peer: TailscalePeerData? {
-        guard let endpoint else { return nil }
+        guard let endpoint, endpoint.isRunning else { return nil }
         if isSelf {
-            return endpoint.backendState == "Running" ? endpoint.selfPeer : nil
+            return endpoint.selfPeer
         }
         return endpoint.userGroups.lazy.flatMap(\.peers).first { $0.stableID == stableID }
     }
@@ -54,7 +47,7 @@ public struct TailscalePeerView: View {
                     if isSelf, !endpoint.networkName.isEmpty || !endpoint.keyAuth {
                         Section("Network") {
                             if !endpoint.networkName.isEmpty {
-                                addressRow(endpoint.networkName, label: "Network")
+                                PeerAddressRow(endpoint.networkName, label: "Network")
                             }
                             if !endpoint.keyAuth {
                                 FormButton {
@@ -81,16 +74,16 @@ public struct TailscalePeerView: View {
                     }
                     Section("Tailscale Addresses") {
                         if !peer.dnsName.isEmpty {
-                            addressRow(formatFQDN(peer.dnsName), label: "MagicDNS")
+                            PeerAddressRow(formatFQDN(peer.dnsName), label: "MagicDNS")
                         }
                         if !peer.hostName.isEmpty {
-                            addressRow(peer.hostName, label: String(localized: "Hostname"))
+                            PeerAddressRow(peer.hostName, label: String(localized: "Hostname"))
                         }
                         ForEach(Array(peer.tailscaleIPs.enumerated()), id: \.offset) { _, ip in
                             if ip.contains(":") {
-                                addressRow(ip, label: "IPv6")
+                                PeerAddressRow(ip, label: "IPv6")
                             } else {
-                                addressRow(ip, label: "IPv4")
+                                PeerAddressRow(ip, label: "IPv4")
                             }
                         }
                     }
@@ -110,7 +103,7 @@ public struct TailscalePeerView: View {
                                 }
                             }
                             if pingViewModel.isRunning, pingViewModel.hasResult {
-                                pingChartView
+                                PingChartView(latencyHistory: pingViewModel.latencyHistory, isDirect: pingViewModel.isDirect)
                             }
                             if !pingViewModel.pingError.isEmpty {
                                 Text(pingViewModel.pingError)
@@ -193,7 +186,7 @@ public struct TailscalePeerView: View {
                         }
                         if !peer.sshHostKeys.isEmpty {
                             #if !os(tvOS)
-                                if peer.online, !isSelf, !peer.tailscaleIPs.isEmpty {
+                                if !isSelf, endpoint.canSSH(peer) {
                                     FormButton {
                                         sshPromptPresented = true
                                     } label: {
@@ -255,6 +248,10 @@ public struct TailscalePeerView: View {
                 }
                 .onChangeCompat(of: peer == nil) { isNil in
                     if isNil {
+                        #if !os(tvOS)
+                            pendingSSHSession = nil
+                            sshPromptPresented = false
+                        #endif
                         dismiss()
                     }
                 }
@@ -304,94 +301,10 @@ public struct TailscalePeerView: View {
         }
     }
 
-    private var pingChartView: some View {
-        #if os(tvOS)
-            let chartHeight: CGFloat = 160
-            let labelWidth: CGFloat = 80
-        #else
-            let chartHeight: CGFloat = 80
-            let labelWidth: CGFloat = 50
-        #endif
-        return HStack(alignment: .center) {
-            TrafficLineChart(
-                data: pingViewModel.latencyHistory,
-                lineColor: pingViewModel.isDirect ? .green : .blue,
-                chartHeight: chartHeight
-            )
-            VStack(alignment: .trailing, spacing: 0) {
-                let maxMs = max(Int((pingViewModel.latencyHistory.max() ?? 1) * 1.2), 1)
-                Text(verbatim: "\(maxMs)ms")
-                Spacer()
-                Text(verbatim: "\(maxMs * 2 / 3)ms")
-                Spacer()
-                Text(verbatim: "\(maxMs / 3)ms")
-                Spacer()
-                Text(verbatim: "0ms")
-            }
-            .font(.caption2)
-            .foregroundStyle(.secondary)
-            .frame(width: labelWidth)
-        }
-        .frame(height: chartHeight)
-        #if os(tvOS)
-            .padding(.vertical, 8)
-        #endif
-    }
-
     private func relativeText(_ timestamp: Int64) -> String {
         let date = Date(timeIntervalSince1970: TimeInterval(timestamp))
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .full
         return formatter.localizedString(for: date, relativeTo: Date())
-    }
-
-    private func addressRow(_ address: String, label: String) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(address)
-                Text(label)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            #if !os(tvOS)
-                Button {
-                    copyToClipboard(address)
-                } label: {
-                    if copiedAddress == address {
-                        Image(systemName: "checkmark")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Image(systemName: "doc.on.doc")
-                            .foregroundStyle(.blue)
-                    }
-                }
-                #if os(macOS)
-                .buttonStyle(.plain)
-                #endif
-            #endif
-        }
-    }
-
-    private func copyToClipboard(_ text: String) {
-        #if os(iOS)
-            UIPasteboard.general.string = text
-            let generator = UINotificationFeedbackGenerator()
-            generator.notificationOccurred(.success)
-        #elseif os(macOS)
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(text, forType: .string)
-        #endif
-        withAnimation {
-            copiedAddress = text
-        }
-        Task {
-            try? await Task.sleep(nanoseconds: NSEC_PER_SEC * 2)
-            withAnimation {
-                if copiedAddress == text {
-                    copiedAddress = nil
-                }
-            }
-        }
     }
 }

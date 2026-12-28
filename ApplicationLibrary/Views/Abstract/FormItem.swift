@@ -46,12 +46,18 @@ public struct FormView<Content: View>: View {
 }
 
 public func FormTextItem(_ name: LocalizedStringKey, _ value: String) -> some View {
+    FormTextItem(name) {
+        Text(value)
+    }
+}
+
+public func FormTextItem(_ name: LocalizedStringKey, @ViewBuilder _ value: () -> some View) -> some View {
     #if os(tvOS)
         Button {} label: {
             HStack {
                 Text(name)
                 Spacer()
-                Text(value)
+                value()
                     .multilineTextAlignment(.trailing)
                     .font(Font.system(.caption, design: .monospaced))
             }
@@ -59,7 +65,7 @@ public func FormTextItem(_ name: LocalizedStringKey, _ value: String) -> some Vi
     #else
         HStack(alignment: .firstTextBaseline) {
             Text(name)
-            Text(value)
+            value()
                 .multilineTextAlignment(.trailing)
                 .font(Font.system(.caption, design: .monospaced))
                 .textSelection(.enabled)

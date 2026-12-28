@@ -21,13 +21,14 @@ import SwiftUI
         @Binding var selection: NavigationPage
         @Binding var localSelection: NavigationPage
         let profile: ExtensionProfile
+        @EnvironmentModel private var tailscaleViewModel: TailscaleStatusViewModel
         @EnvironmentModel private var sendManager: TaildropSendManager
         var environments: ExtensionEnvironments
         @State private var hasGroups = false
 
         var body: some View {
             WithPerceptionTracking {
-                let toolsBadgeCount = environments.toolsBadgeCount + sendManager.failedSessionCount
+                let toolsBadgeCount = environments.toolsBadgeCount + sendManager.failedSessionCount(in: tailscaleViewModel)
                 List(selection: $localSelection.optionalSelection) {
                     if profile.status.isConnectedStrict {
                         NavigationPage.dashboard.label.tag(NavigationPage.dashboard)
@@ -87,12 +88,13 @@ import SwiftUI
         @Binding var selection: NavigationPage
         @Binding var localSelection: NavigationPage
         let environments: ExtensionEnvironments
+        @EnvironmentModel private var tailscaleViewModel: TailscaleStatusViewModel
         @EnvironmentModel private var sendManager: TaildropSendManager
         @State private var hasGroups = false
 
         var body: some View {
             WithPerceptionTracking {
-                let toolsBadgeCount = environments.toolsBadgeCount + sendManager.failedSessionCount
+                let toolsBadgeCount = environments.toolsBadgeCount + sendManager.failedSessionCount(in: tailscaleViewModel)
                 List(selection: $localSelection.optionalSelection) {
                     NavigationPage.dashboard.label.tag(NavigationPage.dashboard)
                     if hasGroups {
@@ -153,6 +155,7 @@ import SwiftUI
     public struct SidebarView: View {
         @Binding var selection: NavigationPage
         @EnvironmentModel private var environments: ExtensionEnvironments
+        @EnvironmentModel private var tailscaleViewModel: TailscaleStatusViewModel
         @EnvironmentModel private var sendManager: TaildropSendManager
         @State private var localSelection: NavigationPage = .dashboard
 
@@ -188,7 +191,7 @@ import SwiftUI
         }
 
         private var disconnectedContent: some View {
-            let toolsBadgeCount = environments.toolsBadgeCount + sendManager.failedSessionCount
+            let toolsBadgeCount = environments.toolsBadgeCount + sendManager.failedSessionCount(in: tailscaleViewModel)
             return List(selection: $localSelection.optionalSelection) {
                 ForEach(NavigationPage.allCases.filter { $0.visible(nil) }, id: \.self) { it in
                     it.label

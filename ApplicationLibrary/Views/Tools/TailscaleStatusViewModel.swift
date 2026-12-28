@@ -59,6 +59,14 @@ public struct TailscaleEndpointData: Identifiable {
         Int(waitingFileCount) + Int(receivingFileCount)
     }
 
+    var isRunning: Bool {
+        backendState == "Running"
+    }
+
+    func canSSH(_ peer: TailscalePeerData) -> Bool {
+        isRunning && peer.online && !peer.sshHostKeys.isEmpty && !peer.tailscaleIPs.isEmpty
+    }
+
     public var hasExitNodeCandidates: Bool {
         if exitNode != nil {
             return true
@@ -156,7 +164,7 @@ public final class TailscaleStatusViewModel: BaseViewModel {
         var allSSHPeers: [TailscaleSSHPeerEntry] = []
         for endpoint in endpoints {
             for group in endpoint.userGroups {
-                for peer in group.peers where peer.online && !peer.sshHostKeys.isEmpty && !peer.tailscaleIPs.isEmpty {
+                for peer in group.peers where endpoint.canSSH(peer) {
                     allSSHPeers.append(TailscaleSSHPeerEntry(
                         endpointTag: endpoint.endpointTag,
                         displayName: peer.displayName,
@@ -216,17 +224,17 @@ public final class TailscaleStatusViewModel: BaseViewModel {
                 endpointTag: endpoint.endpointTag,
                 backendState: endpoint.backendState,
                 stateText: endpoint.stateText,
-                authURL: endpoint.authURL,
+                authURL: endpoint.backendState == "Stopped" ? "" : endpoint.authURL,
                 networkName: endpoint.networkName,
                 magicDNSSuffix: endpoint.magicDNSSuffix,
                 selfPeer: endpoint.hasLocalPeer ? convertPeer(endpoint.localPeer) : nil,
                 exitNode: endpoint.hasExitNode ? convertPeer(endpoint.exitNode) : nil,
-                userGroups: endpoint.userGroups.map(convertUserGroup),
+                userGroups: endpoint.backendState == "Running" ? endpoint.userGroups.map(convertUserGroup) : [],
                 keyAuth: endpoint.keyAuth,
                 canShareFiles: endpoint.canShareFiles,
                 waitingFileCount: endpoint.waitingFileCount,
                 receivingFileCount: endpoint.receivingFileCount,
-                unreadFileCount: endpoint.unreadFileCount
+                unreadFileCount: endpoint.backendState == "Running" ? endpoint.unreadFileCount : 0
             )
         }
 

@@ -7,6 +7,7 @@
     @MainActor
     struct TerminalSessionContainerView: View {
         @StateModel private var sessionManager = TerminalSessionManager()
+        @EnvironmentModel private var tailscaleViewModel: TailscaleStatusViewModel
         private let initialSession: TailscaleSSHPresentedSession
         @Environment(\.dismiss) private var dismiss
         @Environment(\.openURL) private var openURL
@@ -79,10 +80,21 @@
                     sessionManager.onDismissAll = { dismiss() }
                     sessionManager.addSession(from: initialSession)
                 }
+                .onChangeCompat(of: stoppedSessions) { ids in
+                    for id in ids {
+                        sessionManager.closeSession(id: id)
+                    }
+                }
                 .onDisappear {
                     sessionManager.disconnectAll()
                 }
             }
+        }
+
+        private var stoppedSessions: [UUID] {
+            sessionManager.sessions.filter { session in
+                tailscaleViewModel.endpoint(tag: session.presentedSession.endpointTag)?.backendState == "Stopped"
+            }.map(\.id)
         }
 
         private func setupCallbacks(for managed: TerminalSessionManager.ManagedSession) {

@@ -134,6 +134,7 @@ public struct MacApplication: Scene {
             WindowGroup(for: TailscaleSSHPresentedSession.self) { $session in
                 TailscaleSSHTerminalWindow(session: session)
                     .environmentModel(peerStore)
+                    .environmentModel(tailscaleViewModel)
             }
             .defaultSize(width: 880, height: 560)
             .commands {
