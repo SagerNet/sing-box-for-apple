@@ -15,7 +15,7 @@
         @State private var errorMessage: String?
 
         let challengeID: String
-        let endpointTag: String
+        let dataStore: WKWebsiteDataStore
         let request: OpenConnectBrowserRequestData
         let onResult: (OpenConnectBrowserResultData) -> Void
 
@@ -33,7 +33,7 @@
                     .background(Color.red.opacity(0.08))
                 }
                 OpenConnectWebView(
-                    endpointTag: endpointTag,
+                    dataStore: dataStore,
                     request: request,
                     onResult: onResult,
                     onError: { errorMessage = $0 }
@@ -831,13 +831,10 @@
     @MainActor
     private func makeWebView(
         coordinator: OpenConnectWebViewCoordinator,
-        endpointTag: String,
-        cacheID: String
+        dataStore: WKWebsiteDataStore
     ) -> WKWebView {
         let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = browserDataStore(
-            for: cacheID.isEmpty ? endpointTag : "\(cacheID):\(endpointTag)"
-        )
+        configuration.websiteDataStore = dataStore
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = true
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = coordinator
@@ -847,29 +844,39 @@
     }
 
     @MainActor
-    private func browserDataStore(for storageKey: String) -> WKWebsiteDataStore {
-        if #available(iOS 17.0, macOS 14.0, *) {
-            return WKWebsiteDataStore(forIdentifier: browserDataStoreIdentifier(for: storageKey))
-        } else {
-            return .default()
-        }
-    }
+    final class OpenConnectBrowserProfile {
+        private var store: WKWebsiteDataStore?
 
-    private func browserDataStoreIdentifier(for storageKey: String) -> UUID {
-        var digest = Array(SHA256.hash(data: Data("openconnect-browser:\(storageKey)".utf8)))
-        digest[6] = (digest[6] & 0x0F) | 0x50
-        digest[8] = (digest[8] & 0x3F) | 0x80
-        return UUID(uuid: (
-            digest[0], digest[1], digest[2], digest[3],
-            digest[4], digest[5], digest[6], digest[7],
-            digest[8], digest[9], digest[10], digest[11],
-            digest[12], digest[13], digest[14], digest[15]
-        ))
+        func dataStore(endpointTag: String, cacheID: String) -> WKWebsiteDataStore {
+            if #available(iOS 17.0, macOS 14.0, *) {
+                let identifier = browserDataStoreIdentifier(for: cacheID.isEmpty ? endpointTag : "\(cacheID):\(endpointTag)")
+                if let store, store.identifier == identifier {
+                    return store
+                }
+                let dataStore = WKWebsiteDataStore(forIdentifier: identifier)
+                store = dataStore
+                return dataStore
+            } else {
+                return .default()
+            }
+        }
+
+        private func browserDataStoreIdentifier(for storageKey: String) -> UUID {
+            var digest = Array(SHA256.hash(data: Data("openconnect-browser:\(storageKey)".utf8)))
+            digest[6] = (digest[6] & 0x0F) | 0x50
+            digest[8] = (digest[8] & 0x3F) | 0x80
+            return UUID(uuid: (
+                digest[0], digest[1], digest[2], digest[3],
+                digest[4], digest[5], digest[6], digest[7],
+                digest[8], digest[9], digest[10], digest[11],
+                digest[12], digest[13], digest[14], digest[15]
+            ))
+        }
     }
 
     #if os(iOS)
         private struct OpenConnectWebView: UIViewRepresentable {
-            let endpointTag: String
+            let dataStore: WKWebsiteDataStore
             let request: OpenConnectBrowserRequestData
             let onResult: (OpenConnectBrowserResultData) -> Void
             let onError: (String?) -> Void
@@ -879,7 +886,7 @@
             }
 
             func makeUIView(context: Context) -> WKWebView {
-                makeWebView(coordinator: context.coordinator, endpointTag: endpointTag, cacheID: request.cacheID)
+                makeWebView(coordinator: context.coordinator, dataStore: dataStore)
             }
 
             func updateUIView(_: WKWebView, context _: Context) {}
@@ -890,7 +897,7 @@
         }
     #elseif os(macOS)
         private struct OpenConnectWebView: NSViewRepresentable {
-            let endpointTag: String
+            let dataStore: WKWebsiteDataStore
             let request: OpenConnectBrowserRequestData
             let onResult: (OpenConnectBrowserResultData) -> Void
             let onError: (String?) -> Void
@@ -900,7 +907,7 @@
             }
 
             func makeNSView(context: Context) -> WKWebView {
-                makeWebView(coordinator: context.coordinator, endpointTag: endpointTag, cacheID: request.cacheID)
+                makeWebView(coordinator: context.coordinator, dataStore: dataStore)
             }
 
             func updateNSView(_: WKWebView, context _: Context) {}

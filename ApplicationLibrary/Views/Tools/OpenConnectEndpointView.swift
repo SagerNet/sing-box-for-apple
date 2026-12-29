@@ -16,6 +16,9 @@ public struct OpenConnectEndpointView: View {
     @Bindable var viewModel: OpenConnectStatusViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var browserSession: OpenConnectBrowserSession?
+    #if !os(tvOS)
+        @State private var browserProfile = OpenConnectBrowserProfile()
+    #endif
     let endpointTag: String
 
     public init(viewModel: OpenConnectStatusViewModel, endpointTag: String) {
@@ -121,7 +124,7 @@ public struct OpenConnectEndpointView: View {
                 .platformSheet(item: $browserSession) { session in
                     OpenConnectBrowserView(
                         challengeID: session.challengeID,
-                        endpointTag: endpointTag,
+                        dataStore: browserProfile.dataStore(endpointTag: endpointTag, cacheID: session.request.cacheID),
                         request: session.request
                     ) { result in
                         guard browserSession?.challengeID == session.challengeID else { return }
