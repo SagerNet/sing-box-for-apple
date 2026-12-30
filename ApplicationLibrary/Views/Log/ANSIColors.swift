@@ -16,6 +16,7 @@ public enum ANSIColors {
     private static let logPurple = Color(red: 0.61, green: 0.35, blue: 0.71)
     private static let logBlueLight = Color(red: 0.36, green: 0.68, blue: 0.89)
     private static let logWhite = Color(red: 0.93, green: 0.94, blue: 0.95)
+    private static let basicColors: [Color] = [.black, logRed, logGreen, logYellow, logBlue, logPurple, logBlueLight, logWhite]
 
     public static func clearCache() {
         cache.removeAllObjects()
@@ -79,65 +80,61 @@ public enum ANSIColors {
     }
 
     private static func parseAnsiCode(_ code: String) -> AttributeContainer? {
-        let codeString = code.dropFirst(2).dropLast()
-        let colorCodes = codeString.split(separator: ";").map { String($0) }
+        let codes = code.dropFirst(2).dropLast().split(separator: ";").compactMap { Int($0) }
 
         var container = AttributeContainer()
         var hasAttribute = false
 
-        for codeStr in colorCodes {
-            switch codeStr {
-            case "0":
+        var index = 0
+        while index < codes.count {
+            let code = codes[index]
+            switch code {
+            case 0:
                 return nil
-            case "1":
+            case 1:
                 container.font = .system(.caption2, design: .monospaced).bold()
                 hasAttribute = true
-            case "3":
+            case 3:
                 container.font = .system(.caption2, design: .monospaced).italic()
                 hasAttribute = true
-            case "4":
+            case 4:
                 container.underlineStyle = .single
                 hasAttribute = true
-            case "30":
-                container.foregroundColor = .black
+            case 30 ... 37:
+                container.foregroundColor = basicColors[code - 30]
                 hasAttribute = true
-            case "31":
-                container.foregroundColor = logRed
-                hasAttribute = true
-            case "32":
-                container.foregroundColor = logGreen
-                hasAttribute = true
-            case "33":
-                container.foregroundColor = logYellow
-                hasAttribute = true
-            case "34":
-                container.foregroundColor = logBlue
-                hasAttribute = true
-            case "35":
-                container.foregroundColor = logPurple
-                hasAttribute = true
-            case "36":
-                container.foregroundColor = logBlueLight
-                hasAttribute = true
-            case "37":
-                container.foregroundColor = logWhite
-                hasAttribute = true
-            default:
-                if let codeInt = Int(codeStr), codeInt >= 38, codeInt <= 125 {
-                    let adjustedCode = codeInt % 125
-                    let row = adjustedCode / 36
-                    let column = adjustedCode % 36
-                    container.foregroundColor = Color(
-                        red: Double(row * 51) / 255.0,
-                        green: Double((column / 6) * 51) / 255.0,
-                        blue: Double((column % 6) * 51) / 255.0
-                    )
+            case 38 where index + 2 < codes.count && codes[index + 1] == 5:
+                if let color = indexedColor(codes[index + 2]) {
+                    container.foregroundColor = color
                     hasAttribute = true
                 }
+                index += 2
+            default:
+                break
             }
+            index += 1
         }
 
         return hasAttribute ? container : nil
+    }
+
+    private static func indexedColor(_ index: Int) -> Color? {
+        switch index {
+        case 0 ... 15:
+            return basicColors[index % 8]
+        case 16 ... 231:
+            let value = index - 16
+            return Color(
+                red: Double(value / 36 * 51) / 255.0,
+                green: Double(value / 6 % 6 * 51) / 255.0,
+                blue: Double(value % 6 * 51) / 255.0
+            )
+        case 232 ... 255:
+            let gray = Double(8 + (index - 232) * 10) / 255.0
+            return Color(red: gray, green: gray, blue: gray)
+        default:
+            return nil
+        }
     }
 }
 
