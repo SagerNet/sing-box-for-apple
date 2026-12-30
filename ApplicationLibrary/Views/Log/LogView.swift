@@ -124,6 +124,7 @@ private struct LogViewContent: View {
                     systemImage: viewModel.isPaused ? "play.circle" : "pause.circle"
                 )
             }
+            .disabled(!viewModel.isPaused && viewModel.commandClient.logBuffer.entries.isEmpty)
         }
 
         private var logMenu: AnyView {
@@ -132,6 +133,7 @@ private struct LogViewContent: View {
                     return AnyView(LogMenuButton(
                         viewModel: viewModel,
                         selectedLogLevel: viewModel.selectedLogLevel,
+                        canExport: !viewModel.dataModel.filteredLogs.isEmpty,
                         remoteServers: remoteControlInToolbar ? [] : remoteServers,
                         activeRemoteServerID: environments.remoteServer?.id,
                         onSelectLocalDevice: { environments.exitRemoteControl() },
@@ -162,6 +164,7 @@ private struct LogViewContent: View {
         private struct LogMenuButton: UIViewRepresentable {
             let viewModel: LogViewModel
             let selectedLogLevel: Int?
+            let canExport: Bool
             let remoteServers: [RemoteServer]
             let activeRemoteServerID: Int64?
             let onSelectLocalDevice: () -> Void
@@ -212,22 +215,26 @@ private struct LogViewContent: View {
                     children: logLevelActions
                 )
 
+                let saveAttributes: UIMenuElement.Attributes = canExport ? [] : .disabled
                 let saveActions = [
                     UIAction(
                         title: NSLocalizedString("To Clipboard", comment: ""),
-                        image: UIImage(systemName: "doc.on.clipboard")
+                        image: UIImage(systemName: "doc.on.clipboard"),
+                        attributes: saveAttributes
                     ) { _ in
                         viewModel.dataModel.copyToClipboard()
                     },
                     UIAction(
                         title: NSLocalizedString("To File", comment: ""),
-                        image: UIImage(systemName: "arrow.down.doc")
+                        image: UIImage(systemName: "arrow.down.doc"),
+                        attributes: saveAttributes
                     ) { _ in
                         Task { await viewModel.dataModel.prepareLogFile(export: true) }
                     },
                     UIAction(
                         title: NSLocalizedString("Share", comment: ""),
-                        image: UIImage(systemName: "square.and.arrow.up")
+                        image: UIImage(systemName: "square.and.arrow.up"),
+                        attributes: saveAttributes
                     ) { _ in
                         Task { await viewModel.dataModel.prepareLogFile() }
                     },
@@ -314,6 +321,7 @@ private struct LogViewContent: View {
                     } label: {
                         Label("Save", systemImage: "square.and.arrow.down")
                     }
+                    .disabled(viewModel.dataModel.filteredLogs.isEmpty)
                     Button(role: .destructive) {
                         viewModel.dataModel.clearLogs()
                     } label: {
