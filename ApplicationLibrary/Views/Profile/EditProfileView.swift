@@ -70,11 +70,23 @@ public struct EditProfileView: View {
                 ProfileActionToolbar(profile: profile, viewModel: viewModel)
             #endif
         }
+        .onChangeCompat(of: profile.name) {
+            viewModel.markAsChanged()
+        }
+        .onChangeCompat(of: profile.remoteURL) {
+            viewModel.markAsChanged()
+        }
+        .onChangeCompat(of: profile.autoUpdate) {
+            viewModel.markAsChanged()
+        }
+        .onChangeCompat(of: profile.autoUpdateInterval) {
+            viewModel.markAsChanged()
+        }
     }
 
     #if os(macOS)
         private var macOSBody: some View {
-            return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text("Edit Profile")
                     .font(.headline)
                     .padding(.horizontal, 20)
@@ -86,30 +98,12 @@ public struct EditProfileView: View {
             .safeAreaInset(edge: .bottom) {
                 ProfileActionToolbar(profile: profile, viewModel: viewModel)
             }
-            .onChangeCompat(of: profile.name) {
-                viewModel.markAsChanged()
-            }
-            .onChangeCompat(of: profile.remoteURL) {
-                viewModel.markAsChanged()
-            }
-            .onChangeCompat(of: profile.autoUpdate) {
-                viewModel.markAsChanged()
-            }
             .disabled(viewModel.isLoading)
             .alert($viewModel.alert)
         }
     #else
         private var iOSBody: some View {
-            return formContent
-                .onChangeCompat(of: profile.name) {
-                    viewModel.markAsChanged()
-                }
-                .onChangeCompat(of: profile.remoteURL) {
-                    viewModel.markAsChanged()
-                }
-                .onChangeCompat(of: profile.autoUpdate) {
-                    viewModel.markAsChanged()
-                }
+            formContent
                 .disabled(viewModel.isLoading)
             #if os(iOS)
                 .toolbar {
