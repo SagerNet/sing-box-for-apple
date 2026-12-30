@@ -169,14 +169,14 @@ public final class NewProfileViewModel: BaseViewModel {
 
         let uniqueProfileName = try await ProfileManager.uniqueName(profileName)
 
-        // Create Profile object - GRDB will set its ID after insertion
+        let isRemote = profileType == .remote
         let profile = Profile(
             name: uniqueProfileName,
             type: profileType,
             path: savePath,
             remoteURL: remoteURL,
-            autoUpdate: autoUpdate,
-            autoUpdateInterval: autoUpdateInterval,
+            autoUpdate: isRemote && autoUpdate,
+            autoUpdateInterval: isRemote ? autoUpdateInterval : 0,
             lastUpdated: lastUpdated
         )
         try await ProfileManager.create(profile)
