@@ -52,37 +52,35 @@ public struct EditGhosttyConfigView: View {
                     .onChangeCompat(of: content) { newValue in
                         scheduleSave(newValue)
                     }
+                #if !os(tvOS)
+                    .onDrop(of: [.data], isTargeted: nil) { providers in
+                        handleDrop(providers)
+                    }
+                    .toolbar {
+                        Menu {
+                            Button {
+                                showFileImporter = true
+                            } label: {
+                                Label("Import from File", systemImage: "doc.badge.plus")
+                            }
+                        } label: {
+                            Label("Others", systemImage: "line.3.horizontal.circle")
+                        }
+                    }
+                    .alert($alert)
+                    .fileImporter(
+                        isPresented: $showFileImporter,
+                        allowedContentTypes: [.item],
+                        allowsMultipleSelection: false
+                    ) { result in
+                        handleFileImport(result)
+                    }
+                #endif
             }
         }
-        #if !os(tvOS)
-        .onDrop(of: [.data], isTargeted: nil) { providers in
-            handleDrop(providers)
-        }
-        #endif
         .navigationTitle(scheme.navigationTitle)
         #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-        #endif
-        #if !os(tvOS)
-        .toolbar {
-            Menu {
-                Button {
-                    showFileImporter = true
-                } label: {
-                    Label("Import from File", systemImage: "doc.badge.plus")
-                }
-            } label: {
-                Label("Others", systemImage: "line.3.horizontal.circle")
-            }
-        }
-        .alert($alert)
-        .fileImporter(
-            isPresented: $showFileImporter,
-            allowedContentTypes: [.item],
-            allowsMultipleSelection: false
-        ) { result in
-            handleFileImport(result)
-        }
         #endif
     }
 

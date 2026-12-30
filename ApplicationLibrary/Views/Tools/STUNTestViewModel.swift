@@ -15,6 +15,7 @@ public final class STUNTestViewModel: BaseViewModel, OutboundSelectable {
     public var natTypeSupported: Bool = false
     public var isRunning = false
     public var selectedOutbound: String = ""
+    public private(set) var isLoadingPreferences = true
 
     public var server: String = LibboxSTUNDefaultServer {
         didSet {
@@ -28,15 +29,14 @@ public final class STUNTestViewModel: BaseViewModel, OutboundSelectable {
         }
     }
 
-    @PerceptionIgnored private var isLoadingPreferences = false
     @PerceptionIgnored private var saveServerTask: Task<Void, Never>?
     @PerceptionIgnored private var standaloneTest: LibboxSTUNTest?
     @PerceptionIgnored private var stunSession: LibboxSTUNTestSession?
     @PerceptionIgnored private var runningTask: Task<Void, Never>?
 
     public func loadPreferences() async {
-        isLoadingPreferences = true
         let saved = await SharedPreferences.stunServer.get()
+        guard !Task.isCancelled else { return }
         if !saved.isEmpty {
             server = saved
         }

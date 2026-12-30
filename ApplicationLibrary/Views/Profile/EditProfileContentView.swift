@@ -30,17 +30,35 @@ public struct EditProfileContentView: View {
                             await viewModel.loadContent()
                         }
                     }
-                } else {
-                    editorView
+                } else if viewModel.profile != nil {
+                    loadedContent
                         .onChangeCompat(of: viewModel.profileContent) {
                             viewModel.markAsChanged()
                         }
+                } else {
+                    Color.clear
                 }
             }
             .alert($viewModel.alert)
             .navigationTitle(navigationTitle)
-            #if os(macOS)
-                .toolbar {
+            #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+            #endif
+        }
+    }
+
+    private var navigationTitle: String {
+        if readOnly {
+            return String(localized: "View Content")
+        } else {
+            return String(localized: "Edit Content")
+        }
+    }
+
+    private var loadedContent: some View {
+        editorView
+            .toolbar {
+                #if os(macOS)
                     ToolbarItemGroup(placement: .navigation) {
                         if !readOnly {
                             Button {
@@ -59,9 +77,7 @@ public struct EditProfileContentView: View {
                             }
                         }
                     }
-                }
-            #elseif os(iOS)
-                .toolbar {
+                #elseif os(iOS)
                     ToolbarItem(placement: .navigationBarTrailing) {
                         if !readOnly {
                             Button("Save") {
@@ -75,10 +91,7 @@ public struct EditProfileContentView: View {
                             }
                         }
                     }
-                }
-                .navigationBarTitleDisplayMode(.inline)
-            #elseif os(tvOS)
-                .toolbar {
+                #elseif os(tvOS)
                     ToolbarItem(placement: .navigationBarTrailing) {
                         if !readOnly {
                             TVToolbarButton(title: String(localized: "Save"), isEnabled: viewModel.isChanged) {
@@ -88,17 +101,8 @@ public struct EditProfileContentView: View {
                             }
                         }
                     }
-                }
-            #endif
-        }
-    }
-
-    private var navigationTitle: String {
-        if readOnly {
-            return String(localized: "View Content")
-        } else {
-            return String(localized: "Edit Content")
-        }
+                #endif
+            }
     }
 
     @ViewBuilder

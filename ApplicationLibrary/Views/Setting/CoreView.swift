@@ -22,9 +22,7 @@ public struct CoreView: View {
     @State private var dataSize: String?
     @State private var dataSizeLoaded = false
 
-    #if os(macOS)
-        @State private var helperUnavailable = false
-    #endif
+    @State private var helperUnavailable: Bool?
 
     public init() {}
     public var body: some View {
@@ -87,14 +85,16 @@ public struct CoreView: View {
                                 }
                             }
                         #endif
-                        FormButton(role: .destructive) {
-                            Task {
-                                await confirmDestroyWorkingDirectory()
+                        if !Variant.useSystemExtension || helperUnavailable != nil {
+                            FormButton(role: .destructive) {
+                                Task {
+                                    await confirmDestroyWorkingDirectory()
+                                }
+                            } label: {
+                                Label("Destroy", systemImage: "trash.fill")
                             }
-                        } label: {
-                            Label("Destroy", systemImage: "trash.fill")
+                            .foregroundColor(.red)
                         }
-                        .foregroundColor(.red)
                     }
                 }
             }
@@ -152,6 +152,9 @@ public struct CoreView: View {
         }
         #if os(macOS)
             let helperUnavailable = Variant.useSystemExtension && HelperServiceManager.rootHelperStatus != .enabled
+            await MainActor.run {
+                self.helperUnavailable = helperUnavailable
+            }
         #endif
         let workingDirectory = FilePath.workingDirectory
         let dataSize: String? = await BlockingIO.run {
@@ -172,9 +175,6 @@ public struct CoreView: View {
             #endif
         }
         await MainActor.run {
-            #if os(macOS)
-                self.helperUnavailable = helperUnavailable
-            #endif
             self.dataSize = dataSize
             dataSizeLoaded = true
         }
@@ -182,7 +182,7 @@ public struct CoreView: View {
 
     private func confirmDestroyWorkingDirectory() async {
         #if os(macOS)
-            if helperUnavailable {
+            if helperUnavailable == true {
                 alert = helperRequiredAlert()
                 return
             }

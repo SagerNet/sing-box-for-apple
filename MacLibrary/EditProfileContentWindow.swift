@@ -31,11 +31,34 @@ struct EditProfileContentWindow: View {
                         .task {
                             await viewModel.loadContent()
                         }
-                } else {
+                } else if viewModel.profile != nil {
                     editorView
                         .onChangeCompat(of: viewModel.profileContent) {
                             viewModel.markAsChanged()
                         }
+                        .toolbar {
+                            ToolbarItemGroup(placement: .navigation) {
+                                if !readOnly {
+                                    Button {
+                                        Task {
+                                            await viewModel.saveContent()
+                                        }
+                                    } label: {
+                                        Label("Save", image: "save")
+                                    }
+                                    .keyboardShortcut("s", modifiers: .command)
+                                    .disabled(!viewModel.isChanged)
+                                } else {
+                                    Button {
+                                        NSPasteboard.general.setString(viewModel.profileContent, forType: .string)
+                                    } label: {
+                                        Label("Copy", systemImage: "doc.on.clipboard")
+                                    }
+                                }
+                            }
+                        }
+                } else {
+                    Color.clear
                 }
             }
             .frame(minWidth: 600, minHeight: 400)
@@ -87,27 +110,6 @@ struct EditProfileContentWindow: View {
             }
             .alert($viewModel.alert)
             .navigationTitle(navigationTitle)
-            .toolbar {
-                ToolbarItemGroup(placement: .navigation) {
-                    if !readOnly {
-                        Button {
-                            Task {
-                                await viewModel.saveContent()
-                            }
-                        } label: {
-                            Label("Save", image: "save")
-                        }
-                        .keyboardShortcut("s", modifiers: .command)
-                        .disabled(!viewModel.isChanged)
-                    } else {
-                        Button {
-                            NSPasteboard.general.setString(viewModel.profileContent, forType: .string)
-                        } label: {
-                            Label("Copy", systemImage: "doc.on.clipboard")
-                        }
-                    }
-                }
-            }
         }
     }
 

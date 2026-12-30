@@ -33,6 +33,7 @@ public final class NetworkQualityViewModel: BaseViewModel, OutboundSelectable {
     public var uploadRPMAccuracy: Int32 = 0
     public var isRunning = false
     public var selectedOutbound: String = ""
+    public private(set) var isLoadingPreferences = true
 
     public var configURL: String = LibboxNetworkQualityDefaultConfigURL {
         didSet {
@@ -73,20 +74,22 @@ public final class NetworkQualityViewModel: BaseViewModel, OutboundSelectable {
         }
     }
 
-    @PerceptionIgnored private var isLoadingPreferences = false
     @PerceptionIgnored private var saveConfigURLTask: Task<Void, Never>?
     @PerceptionIgnored private var standaloneTest: LibboxNetworkQualityTest?
     @PerceptionIgnored private var nqSession: LibboxNetworkQualityTestSession?
     @PerceptionIgnored private var runningTask: Task<Void, Never>?
+
     public func loadPreferences() async {
-        isLoadingPreferences = true
         let savedURL = await SharedPreferences.nqConfigURL.get()
+        let savedSerial = await SharedPreferences.nqSerial.get()
+        let savedHTTP3 = await SharedPreferences.nqHttp3.get()
+        let savedRuntime = await SharedPreferences.nqMaxRuntime.get()
+        guard !Task.isCancelled else { return }
         if !savedURL.isEmpty {
             configURL = savedURL
         }
-        serial = await SharedPreferences.nqSerial.get()
-        http3 = await SharedPreferences.nqHttp3.get()
-        let savedRuntime = await SharedPreferences.nqMaxRuntime.get()
+        serial = savedSerial
+        http3 = savedHTTP3
         maxRuntime = MaxRuntimeOption(rawValue: savedRuntime) ?? .thirty
         isLoadingPreferences = false
     }

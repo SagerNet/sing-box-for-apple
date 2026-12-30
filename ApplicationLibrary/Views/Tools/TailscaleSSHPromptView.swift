@@ -10,6 +10,7 @@ public struct TailscaleSSHPromptView: View {
     @EnvironmentModel private var peerStore: TailscaleSSHPeerStore
     @Environment(\.dismiss) private var dismiss
 
+    @State private var isLoading = true
     @State private var username: String = "root"
     @State private var rememberedMap: [String: String] = [:]
     @State private var terminalType: String = defaultTerminalType
@@ -32,6 +33,34 @@ public struct TailscaleSSHPromptView: View {
     }
 
     public var body: some View {
+        Group {
+            if isLoading {
+                ProgressView()
+                    .task {
+                        await loadRemembered()
+                    }
+            } else {
+                form
+            }
+        }
+        .navigationTitle(peer.displayName)
+        #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+        #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    if !isLoading {
+                        Button("Connect") { connect() }
+                            .disabled(trimmedUsername.isEmpty)
+                    }
+                }
+            }
+    }
+
+    private var form: some View {
         FormView {
             Section {
                 FormItem(String(localized: "Username")) {
@@ -88,22 +117,6 @@ public struct TailscaleSSHPromptView: View {
                 #endif
             }
         }
-        .navigationTitle(peer.displayName)
-        #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-        #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Connect") { connect() }
-                        .disabled(trimmedUsername.isEmpty)
-                }
-            }
-            .task {
-                await loadRemembered()
-            }
     }
 
     private var trimmedUsername: String {
@@ -115,19 +128,26 @@ public struct TailscaleSSHPromptView: View {
     }
 
     private func loadRemembered() async {
-        rememberedMap = await SharedPreferences.tailscaleSSHRememberedUsernames.get()
+        let usernames = await SharedPreferences.tailscaleSSHRememberedUsernames.get()
+        let terminalTypes = await SharedPreferences.tailscaleSSHRememberedTerminalTypes.get()
+        let quickPeers = await SharedPreferences.tailscaleSSHQuickConnectPeers.get()
+        #if os(macOS)
+            let savedForwardAgent = await SharedPreferences.tailscaleSSHForwardAgent.get()
+        #endif
+        guard !Task.isCancelled else { return }
+        rememberedMap = usernames
         if let saved = rememberedMap[peer.stableID], !saved.isEmpty {
             username = saved
         }
-        rememberedTerminalTypes = await SharedPreferences.tailscaleSSHRememberedTerminalTypes.get()
+        rememberedTerminalTypes = terminalTypes
         if let saved = rememberedTerminalTypes[peer.stableID], !saved.isEmpty {
             terminalType = saved
         }
-        let quickPeers = await SharedPreferences.tailscaleSSHQuickConnectPeers.get()
         rememberSSHOptions = quickPeers.contains(peer.stableID)
         #if os(macOS)
-            forwardAgent = await SharedPreferences.tailscaleSSHForwardAgent.get()
+            forwardAgent = savedForwardAgent
         #endif
+        isLoading = false
     }
 
     private func connect() {
