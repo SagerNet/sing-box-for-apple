@@ -321,6 +321,7 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
         tunnel.writeMessage(message)
     }
 
+    private let nwMonitorQueue = DispatchQueue(label: "io.nekohasekai.sfamt.nw-monitor")
     private var nwMonitor: NWPathMonitor?
     private var lastNetworkPath: String?
 
@@ -338,7 +339,7 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
                 self.onUpdateDefaultInterface(listener, path)
             }
         }
-        monitor.start(queue: DispatchQueue.global())
+        monitor.start(queue: nwMonitorQueue)
         semaphore.wait()
     }
 
