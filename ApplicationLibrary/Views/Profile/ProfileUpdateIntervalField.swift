@@ -8,7 +8,7 @@ struct ProfileUpdateIntervalField: View {
     var body: some View {
         FormItem(String(localized: "Auto Update Interval")) {
             HStack(spacing: 4) {
-                TextField("Auto Update Interval", text: $interval.stringBinding(defaultValue: 60))
+                TextField("Auto Update Interval", text: $interval.stringBinding(), prompt: Text(verbatim: "60"))
                     .multilineTextAlignment(.trailing)
                 #if !os(macOS)
                     .keyboardType(.numberPad)

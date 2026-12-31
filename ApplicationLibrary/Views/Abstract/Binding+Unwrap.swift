@@ -11,19 +11,11 @@ public extension Binding {
 }
 
 public extension Binding where Value == Int32 {
-    func stringBinding(defaultValue: Int32) -> Binding<String> {
+    func stringBinding() -> Binding<String> {
         Binding<String> {
-            var intValue = wrappedValue
-            if intValue == 0 {
-                intValue = defaultValue
-            }
-            return String(intValue)
+            wrappedValue == 0 ? "" : String(wrappedValue)
         } set: { newValue in
-            var newIntValue = Int32(newValue) ?? defaultValue
-            if newIntValue == 0 {
-                newIntValue = defaultValue
-            }
-            wrappedValue = newIntValue
+            wrappedValue = Int32(newValue) ?? 0
         }
     }
 }
