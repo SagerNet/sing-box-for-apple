@@ -116,6 +116,17 @@ public struct EditProfileView: View {
                         }.disabled(!viewModel.isChanged)
                     }
                 }
+            #elseif os(tvOS)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        TVToolbarButton(title: String(localized: "Save"), isEnabled: viewModel.isChanged) {
+                            viewModel.isLoading = true
+                            Task {
+                                await viewModel.saveProfile(profile, environments: environments)
+                            }
+                        }
+                    }
+                }
             #endif
                 .alert($viewModel.alert)
                 .navigationTitle("Edit Profile")
