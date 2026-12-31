@@ -1,7 +1,6 @@
 import Foundation
 import Libbox
 import NetworkExtension
-import os.log
 #if os(iOS)
     import WidgetKit
 #endif
@@ -10,8 +9,6 @@ import os.log
 #endif
 
 open class ExtensionProvider: NEPacketTunnelProvider {
-    private static let logger = Logger(category: "ExtensionProvider")
-
     private let stateLock = NSLock()
     private var storedCommandServer: LibboxCommandServer?
     public private(set) var commandServer: LibboxCommandServer? {
@@ -136,23 +133,30 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         } catch {
             throw ExtensionStartupError("(packet-tunnel) error: load start options: \(error.localizedDescription)")
         }
-        guard var options = persistedOptions else {
+        guard var options = persistedOptions ?? (Variant.useSystemExtension ? nil : [:]) else {
             throw ExtensionStartupError("(packet-tunnel) error: missing start options")
         }
         if let startOptions {
             options.merge(startOptions) { _, new in new }
         }
-        #if os(iOS) || os(tvOS)
-            do {
-                let profileID = await SharedPreferences.selectedProfileID.get()
-                if let profile = try await ProfileManager.get(profileID), profile.type != .icloud {
-                    options["configContent"] = try await NSString(string: profile.readAsync())
-                    options["profileID"] = NSNumber(value: profileID)
-                }
-            } catch {
-                Self.logger.error("read profile failed, using snapshot: \(error.localizedDescription, privacy: .public)")
+        if Variant.useSystemExtension {
+            return options
+        }
+        let profileID = await SharedPreferences.selectedProfileID.get()
+        do {
+            guard let profile = try await ProfileManager.get(profileID) else {
+                throw ExtensionStartupError("missing selected profile")
             }
-        #endif
+            if profile.type != .icloud {
+                options["configContent"] = try await NSString(string: profile.readAsync())
+                options["profileID"] = NSNumber(value: profileID)
+            } else if let snapshotProfileID = options["profileID"] as? NSNumber, snapshotProfileID.int64Value != profileID {
+                throw ExtensionStartupError("iCloud profile must be started from the app first")
+            }
+        } catch {
+            throw ExtensionStartupError("(packet-tunnel) error: read profile: \(error.localizedDescription)")
+        }
+        await ExtensionStartOptions.populatePreferences(into: &options)
         return options
     }
 

@@ -251,25 +251,7 @@ public class ExtensionProfile {
         options["configContent"] = NSString(string: configContent)
         options["profileID"] = NSNumber(value: profileID)
 
-        #if os(macOS)
-            options["oomKillerEnabled"] = await NSNumber(value: SharedPreferences.oomKillerEnabled.get())
-            options["oomMemoryLimitMB"] = await NSNumber(value: SharedPreferences.oomMemoryLimitMB.get())
-            options["oomKillerKillConnections"] = await NSNumber(value: SharedPreferences.oomKillerKillConnections.get())
-        #endif
-        options["powerReportEnabled"] = await NSNumber(value: SharedPreferences.powerReportEnabled.get())
-        options["systemProxyEnabled"] = await NSNumber(value: SharedPreferences.systemProxyEnabled.get())
-        options["excludeDefaultRoute"] = await NSNumber(value: SharedPreferences.excludeDefaultRoute.get())
-        options["autoRouteUseSubRangesByDefault"] = await NSNumber(value: SharedPreferences.autoRouteUseSubRangesByDefault.get())
-        options["excludeAPNsRoute"] = await NSNumber(value: SharedPreferences.excludeAPNsRoute.get())
-
-        #if !os(tvOS)
-            options["includeAllNetworks"] = await NSNumber(value: SharedPreferences.includeAllNetworks.get())
-        #endif
-
-        #if os(tvOS)
-            options["commandServerPort"] = await NSNumber(value: SharedPreferences.commandServerPort.get())
-            options["commandServerSecret"] = await NSString(string: SharedPreferences.commandServerSecret.get())
-        #endif
+        await ExtensionStartOptions.populatePreferences(into: &options)
 
         return options
     }
